@@ -356,6 +356,14 @@
       margin-left: 2px;
     }
 
+    .warn-box { background: var(--danger-soft); border: 1px solid var(--danger-border); color: var(--danger);
+      border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; line-height: 1.4; }
+    .chart-track { height: 10px; border-radius: 999px; background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle); overflow: hidden; }
+    .chart-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .due-box { background: var(--amber-soft, rgba(245,158,11,0.14)); border: 1px solid rgba(245,158,11,0.45);
+      border-radius: 14px; padding: 11px 12px; }
+
     /* Pantry Quantity Controls */
     .qty-pill {
       padding: 4px 9px;
@@ -634,6 +642,8 @@
           </div>
         </div>
 
+        <div id="cash-negative-warning" class="warn-box hidden"></div>
+
         <!-- Quick Actions -->
         <div class="grid-3" style="margin-top: 4px;">
           <button onclick="openIncomeModal()" class="btn-soft-accent text-xs">+ Ingreso</button>
@@ -671,6 +681,39 @@
         <div id="apartados-list" class="stack-sm">
           <!-- Rendered by JS -->
         </div>
+      </section>
+
+      <!-- Gastos Recurrentes -->
+      <section class="card stack-sm">
+        <div class="row-between">
+          <div>
+            <h2 class="text-base font-extrabold c-primary" style="margin: 0;">Gastos Recurrentes</h2>
+            <p class="text-xs c-secondary" style="margin: 2px 0 0;">Renta y pagos de cada mes, con aviso al vencer</p>
+          </div>
+          <button onclick="openRecurringModal()" class="btn-soft-accent text-xs">+ Recurrente</button>
+        </div>
+        <div id="recurring-list" class="stack-sm"></div>
+      </section>
+
+      <!-- Gráfica por categoría -->
+      <section class="card stack-sm">
+        <div>
+          <h2 class="text-base font-extrabold c-primary" style="margin: 0;">Gastos del Mes por Categoría</h2>
+          <p class="text-xs c-secondary" style="margin: 2px 0 0;">En qué se te ha ido el dinero este mes</p>
+        </div>
+        <div id="category-chart" class="stack-sm"></div>
+      </section>
+
+      <!-- Metas de Ahorro -->
+      <section class="card stack-sm">
+        <div class="row-between">
+          <div>
+            <h2 class="text-base font-extrabold c-primary" style="margin: 0;">Metas de Ahorro</h2>
+            <p class="text-xs c-secondary" style="margin: 2px 0 0;">Cuánto llevas juntado y cuánto te falta</p>
+          </div>
+          <button onclick="openSavingsGoalModal()" class="btn-soft-accent text-xs">+ Meta</button>
+        </div>
+        <div id="savings-goals-list" class="stack-sm"></div>
       </section>
 
     </div>
@@ -1119,7 +1162,7 @@
   <div id="modal-withdraw" class="modal-backdrop hidden">
     <div class="modal-panel stack-md">
       <div class="row-between">
-        <h3 class="text-lg font-extrabold c-primary" style="margin: 0;">Retirar Efectivo</h3>
+        <h3 id="modal-withdraw-title" class="text-lg font-extrabold c-primary" style="margin: 0;">Retirar Efectivo</h3>
         <button onclick="closeModal('modal-withdraw')" class="btn-icon" aria-label="Cerrar">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
@@ -1127,6 +1170,7 @@
       <p class="text-xs c-secondary" style="margin: 0;">Pasa dinero de tu tarjeta a efectivo sin contarlo como gasto.</p>
 
       <form onsubmit="handleWithdrawSubmit(event)" class="stack-sm">
+        <input type="hidden" id="with-edit-id" />
         <div>
           <label for="with-bank-id" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Tarjeta de origen</label>
           <select id="with-bank-id" class="input-field"></select>
@@ -1148,7 +1192,7 @@
           <input type="text" id="with-note" placeholder="Ej. Retiro en cajero" class="input-field" />
         </div>
 
-        <button type="submit" class="btn-soft-blue text-sm" style="width: 100%; padding: 13px;">
+        <button type="submit" id="btn-withdraw-submit" class="btn-soft-blue text-sm" style="width: 100%; padding: 13px;">
           Confirmar Retiro
         </button>
       </form>
@@ -1161,7 +1205,7 @@
   <div id="modal-transfer" class="modal-backdrop hidden">
     <div class="modal-panel stack-md">
       <div class="row-between">
-        <h3 class="text-lg font-extrabold c-primary" style="margin: 0;">Transferir entre Bancos</h3>
+        <h3 id="modal-transfer-title" class="text-lg font-extrabold c-primary" style="margin: 0;">Transferir entre Bancos</h3>
         <button onclick="closeModal('modal-transfer')" class="btn-icon" aria-label="Cerrar">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
@@ -1169,6 +1213,7 @@
       <p class="text-xs c-secondary" style="margin: 0;">Mueve saldo entre tus propias tarjetas sin contarlo como gasto.</p>
 
       <form onsubmit="handleTransferSubmit(event)" class="stack-sm">
+        <input type="hidden" id="tr-edit-id" />
         <div class="grid-2">
           <div>
             <label for="tr-from-bank" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Desde</label>
@@ -1191,7 +1236,7 @@
           </div>
         </div>
 
-        <button type="submit" class="btn-accent text-sm" style="width: 100%; padding: 13px;">
+        <button type="submit" id="btn-transfer-submit" class="btn-accent text-sm" style="width: 100%; padding: 13px;">
           Confirmar Transferencia
         </button>
       </form>
@@ -1273,6 +1318,89 @@
         <div class="row gap-2" style="margin-top: 4px;">
           <button type="button" id="btn-delete-apartado" onclick="deleteCurrentApartado()" class="btn-danger-soft text-xs hidden">Eliminar</button>
           <button type="submit" class="btn-accent text-sm" style="flex: 1; padding: 13px;">Guardar Apartado</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GASTO RECURRENTE -->
+  <div id="modal-recurring" class="modal-backdrop hidden">
+    <div class="modal-panel stack-md">
+      <div class="row-between">
+        <h3 id="modal-recurring-title" class="text-lg font-extrabold c-primary" style="margin: 0;">Gasto Recurrente</h3>
+        <button onclick="closeModal('modal-recurring')" class="btn-icon" aria-label="Cerrar">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form onsubmit="handleRecurringSubmit(event)" class="stack-sm">
+        <input type="hidden" id="rec-edit-id" />
+        <div>
+          <label for="rec-name" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Nombre</label>
+          <input type="text" id="rec-name" required placeholder="Ej. Renta, Internet, Gym..." class="input-field" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="rec-amount" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Monto ($)</label>
+            <input type="number" inputmode="decimal" id="rec-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
+          </div>
+          <div>
+            <label for="rec-day" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Día del mes (1-31)</label>
+            <input type="number" inputmode="numeric" id="rec-day" min="1" max="31" step="1" required placeholder="1" class="input-field font-extrabold tabular-nums" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="rec-method" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Se paga con</label>
+            <select id="rec-method" class="input-field" onchange="toggleRecurringBankRow()">
+              <option value="card">Tarjeta / Banco</option>
+              <option value="cash">Efectivo</option>
+            </select>
+          </div>
+          <div>
+            <label for="rec-category-id" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Categoría</label>
+            <select id="rec-category-id" class="input-field"></select>
+          </div>
+        </div>
+        <div id="rec-bank-row">
+          <label for="rec-bank-id" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Banco</label>
+          <select id="rec-bank-id" class="input-field"></select>
+        </div>
+        <div class="row gap-2" style="margin-top: 4px;">
+          <button type="button" id="btn-delete-recurring" onclick="deleteCurrentRecurring()" class="btn-danger-soft text-xs hidden">Eliminar</button>
+          <button type="submit" class="btn-accent text-sm" style="flex: 1; padding: 13px;">Guardar Recurrente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: META DE AHORRO -->
+  <div id="modal-savings-goal" class="modal-backdrop hidden">
+    <div class="modal-panel stack-md">
+      <div class="row-between">
+        <h3 id="modal-savings-title" class="text-lg font-extrabold c-primary" style="margin: 0;">Meta de Ahorro</h3>
+        <button onclick="closeModal('modal-savings-goal')" class="btn-icon" aria-label="Cerrar">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form onsubmit="handleSavingsGoalSubmit(event)" class="stack-sm">
+        <input type="hidden" id="goal-edit-id" />
+        <div>
+          <label for="goal-name" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Nombre de la meta</label>
+          <input type="text" id="goal-name" required placeholder="Ej. Viaje, Celular, Emergencias..." class="input-field" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="goal-target" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Objetivo ($)</label>
+            <input type="number" inputmode="decimal" id="goal-target" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
+          </div>
+          <div>
+            <label for="goal-saved" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Ya ahorrado ($)</label>
+            <input type="number" inputmode="decimal" id="goal-saved" step="0.01" min="0" value="0" required class="input-field font-extrabold tabular-nums" />
+          </div>
+        </div>
+        <div class="row gap-2" style="margin-top: 4px;">
+          <button type="button" id="btn-delete-goal" onclick="deleteCurrentSavingsGoal()" class="btn-danger-soft text-xs hidden">Eliminar</button>
+          <button type="submit" class="btn-accent text-sm" style="flex: 1; padding: 13px;">Guardar Meta</button>
         </div>
       </form>
     </div>
@@ -1664,6 +1792,8 @@
         banks: [{ id: 'bank-default', name: 'Tarjeta Principal', initialBalance: 0, color: '#3b82f6' }],
         categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
         apartados: [],
+        recurring: [],
+        savingsGoals: [],
         transactions: [],
         pantry: [],
         aiLearnedRules: {},
@@ -1730,6 +1860,26 @@
         status: it.status === 'in_home' ? 'in_home' : 'to_buy'
       }));
       remap(pantry, 'pantry');
+      const periodOk = (v) => /^\d{4}-\d{2}$/.test(String(v || '')) ? String(v) : '';
+      const recurring = objs(candidate.recurring).map(r => ({
+        ...r,
+        name: String(r.name || 'Recurrente'),
+        amount: Math.abs(Number(r.amount) || 0),
+        day: Math.min(31, Math.max(1, Math.round(Number(r.day) || 1))),
+        method: r.method === 'cash' ? 'cash' : 'card',
+        bankId: bankMap[r.bankId] || r.bankId || null,
+        categoryId: catMap[r.categoryId] || r.categoryId || null,
+        lastPaidPeriod: periodOk(r.lastPaidPeriod),
+        skippedPeriod: periodOk(r.skippedPeriod)
+      }));
+      remap(recurring, 'rec');
+      const savingsGoals = objs(candidate.savingsGoals).map(g => ({
+        ...g,
+        name: String(g.name || 'Meta'),
+        target: Math.abs(Number(g.target) || 0),
+        saved: Math.max(0, Number(g.saved) || 0)
+      }));
+      remap(savingsGoals, 'goal');
       const prefs = { ...base.preferences, ...(candidate.preferences && typeof candidate.preferences === 'object' ? candidate.preferences : {}) };
       if (!['resumen', 'movimientos', 'mandado'].includes(prefs.activeTab)) prefs.activeTab = 'resumen';
       // Filtros siempre limpios al abrir: nada de pantallas vacías sin explicación
@@ -1738,7 +1888,7 @@
         ...base,
         banks: banks.length ? banks : base.banks,
         categories: categories.length ? categories : base.categories,
-        apartados, transactions, pantry,
+        apartados, recurring, savingsGoals, transactions, pantry,
         aiLearnedRules: candidate.aiLearnedRules && typeof candidate.aiLearnedRules === 'object' && !Array.isArray(candidate.aiLearnedRules) ? candidate.aiLearnedRules : {},
         theme: {
           mode: candidate.theme?.mode === 'light' ? 'light' : 'dark',
@@ -2023,8 +2173,21 @@
         addBankShortcut.classList.remove('hidden');
       }
 
+      const cashWarn = document.getElementById('cash-negative-warning');
+      if (cashWarn) {
+        if (bal.cashBalance < 0) {
+          cashWarn.textContent = `Ojo: tu efectivo quedó en negativo (${formatMoney(bal.cashBalance)}). Revisa si te faltó registrar un retiro o ingreso en efectivo.`;
+          cashWarn.classList.remove('hidden');
+        } else {
+          cashWarn.classList.add('hidden');
+        }
+      }
+
       renderBanksList(bal.bankBalances);
       renderApartadosList(bal.apartadoSpent);
+      renderRecurring();
+      renderCategoryChart();
+      renderSavingsGoals();
       populateFilterDropdowns();
       renderTransactions();
       renderPantry();
@@ -2116,6 +2279,347 @@
         `;
         container.appendChild(card);
       });
+    }
+
+    // =========================================================
+    // GASTOS RECURRENTES, GRÁFICA Y METAS DE AHORRO
+    // =========================================================
+    function currentPeriod() { return getTodayISO().slice(0, 7); }
+
+    function recurringDueDay(rec) {
+      const now = new Date();
+      const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      return Math.min(rec.day || 1, lastDay);
+    }
+
+    function isRecurringDue(rec) {
+      const period = currentPeriod();
+      return new Date().getDate() >= recurringDueDay(rec)
+        && rec.lastPaidPeriod !== period
+        && rec.skippedPeriod !== period;
+    }
+
+    function renderRecurring() {
+      const container = document.getElementById('recurring-list');
+      if (!container) return;
+      const list = [...(state.recurring || [])].sort((a, b) => (a.day || 1) - (b.day || 1));
+      if (!list.length) {
+        container.innerHTML = `<div class="subcard text-center" style="padding: 16px 12px;">
+          <div class="text-xs font-semibold c-secondary">Sin gastos recurrentes</div>
+          <div class="text-xs c-muted" style="margin-top: 2px;">Agrega tu renta u otro pago mensual y te aviso aquí cuando venza.</div>
+        </div>`;
+        return;
+      }
+      const period = currentPeriod();
+      container.innerHTML = '';
+      list.forEach(rec => {
+        const due = isRecurringDue(rec);
+        const bank = state.banks.find(b => b.id === rec.bankId);
+        const cat = state.categories.find(c => c.id === rec.categoryId);
+        const payLabel = rec.method === 'cash' ? 'Efectivo' : (bank?.name || 'Tarjeta');
+        let status;
+        if (due) status = `Venció el día ${recurringDueDay(rec)} de este mes`;
+        else if (rec.lastPaidPeriod === period) status = 'Pagado este mes';
+        else if (rec.skippedPeriod === period) status = 'Pospuesto este mes';
+        else status = `Cada día ${rec.day} del mes`;
+        const card = document.createElement('div');
+        card.className = due ? 'due-box stack-xs' : 'subcard stack-xs';
+        card.innerHTML = `
+          <div class="row-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-bold c-primary truncate">${escapeHtml(rec.name)}</div>
+              <div class="text-xs c-secondary">${escapeHtml(status)} · ${escapeHtml(payLabel)}${cat ? ' · ' + escapeHtml(cat.name) : ''}</div>
+            </div>
+            <div class="row gap-1 shrink-0">
+              <span class="text-sm font-extrabold c-primary tabular-nums">${formatMoney(rec.amount)}</span>
+              <button type="button" onclick="openRecurringModal('${rec.id}')" class="btn-icon" style="width: 28px; height: 28px;" title="Editar recurrente" aria-label="Editar recurrente">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              </button>
+            </div>
+          </div>
+          ${due ? `<div class="row gap-2" style="margin-top: 6px;">
+            <button type="button" onclick="registerRecurring('${rec.id}')" class="btn-accent text-xs" style="flex: 1; padding: 10px;">Registrar pago</button>
+            <button type="button" onclick="skipRecurring('${rec.id}')" class="btn-surface text-xs" style="padding: 10px 14px;">Posponer este mes</button>
+          </div>` : ''}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function registerRecurring(id) {
+      const rec = (state.recurring || []).find(r => r.id === id);
+      if (!rec) return;
+      state.transactions.push({
+        id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        type: 'expense',
+        name: rec.name,
+        amount: rec.amount,
+        date: getTodayISO(),
+        method: rec.method === 'cash' ? 'cash' : 'card',
+        bankId: rec.method === 'cash' ? null : (rec.bankId || state.banks[0]?.id),
+        categoryId: rec.categoryId || 'cat-general',
+        apartadoId: null,
+        timestamp: Date.now()
+      });
+      rec.lastPaidPeriod = currentPeriod();
+      saveState();
+      renderAll();
+      warnIfCashNegative(`Pago de ${rec.name} registrado`);
+    }
+
+    function skipRecurring(id) {
+      const rec = (state.recurring || []).find(r => r.id === id);
+      if (!rec) return;
+      rec.skippedPeriod = currentPeriod();
+      saveState();
+      renderAll();
+      showToast(`${rec.name} pospuesto este mes`);
+    }
+
+    function toggleRecurringBankRow() {
+      const method = document.getElementById('rec-method').value;
+      document.getElementById('rec-bank-row').classList.toggle('hidden', method === 'cash');
+    }
+
+    function openRecurringModal(recId = null) {
+      populateBankSelect(document.getElementById('rec-bank-id'));
+      populateCategorySelect(document.getElementById('rec-category-id'), 'cat-general');
+      const delBtn = document.getElementById('btn-delete-recurring');
+      if (recId) {
+        const rec = (state.recurring || []).find(r => r.id === recId);
+        if (!rec) return;
+        document.getElementById('modal-recurring-title').textContent = 'Editar Recurrente';
+        document.getElementById('rec-edit-id').value = rec.id;
+        document.getElementById('rec-name').value = rec.name;
+        document.getElementById('rec-amount').value = rec.amount;
+        document.getElementById('rec-day').value = rec.day;
+        document.getElementById('rec-method').value = rec.method === 'cash' ? 'cash' : 'card';
+        if (rec.bankId) document.getElementById('rec-bank-id').value = rec.bankId;
+        if (rec.categoryId) document.getElementById('rec-category-id').value = rec.categoryId;
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('modal-recurring-title').textContent = 'Nuevo Gasto Recurrente';
+        document.getElementById('rec-edit-id').value = '';
+        document.getElementById('rec-name').value = '';
+        document.getElementById('rec-amount').value = '';
+        document.getElementById('rec-day').value = '';
+        document.getElementById('rec-method').value = 'card';
+        delBtn.classList.add('hidden');
+      }
+      toggleRecurringBankRow();
+      openModal('modal-recurring');
+    }
+
+    function handleRecurringSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('rec-edit-id').value;
+      const name = document.getElementById('rec-name').value.trim();
+      const amount = parseFloat(document.getElementById('rec-amount').value);
+      const day = Math.min(31, Math.max(1, Math.round(parseFloat(document.getElementById('rec-day').value) || 1)));
+      const method = document.getElementById('rec-method').value === 'cash' ? 'cash' : 'card';
+      const bankId = method === 'cash' ? null : (document.getElementById('rec-bank-id').value || state.banks[0]?.id);
+      const categoryId = document.getElementById('rec-category-id').value || null;
+      if (!name || isNaN(amount) || amount <= 0) return;
+      if (!Array.isArray(state.recurring)) state.recurring = [];
+      if (editId) {
+        const rec = state.recurring.find(r => r.id === editId);
+        if (rec) Object.assign(rec, { name, amount, day, method, bankId, categoryId });
+        showToast('Recurrente actualizado');
+      } else {
+        state.recurring.push({
+          id: 'rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name, amount, day, method, bankId, categoryId,
+          lastPaidPeriod: '', skippedPeriod: ''
+        });
+        showToast('Gasto recurrente agregado');
+      }
+      saveState();
+      renderAll();
+      closeModal('modal-recurring');
+    }
+
+    function deleteCurrentRecurring() {
+      const id = document.getElementById('rec-edit-id').value;
+      const rec = (state.recurring || []).find(r => r.id === id);
+      if (!rec) return;
+      if (!confirm(`¿Eliminar el recurrente "${rec.name}"? Los pagos ya registrados se quedan.`)) return;
+      state.recurring = state.recurring.filter(r => r.id !== id);
+      saveState();
+      renderAll();
+      closeModal('modal-recurring');
+      showToast('Recurrente eliminado');
+    }
+
+    function renderCategoryChart() {
+      const container = document.getElementById('category-chart');
+      if (!container) return;
+      const prefix = currentPeriod();
+      const totals = {};
+      let grand = 0;
+      state.transactions.forEach(tx => {
+        if (tx.type !== 'expense' || !String(tx.date || '').startsWith(prefix)) return;
+        const amt = Number(tx.amount) || 0;
+        totals[tx.categoryId || 'cat-general'] = (totals[tx.categoryId || 'cat-general'] || 0) + amt;
+        grand += amt;
+      });
+      const rows = Object.entries(totals)
+        .map(([catId, amt]) => ({ cat: state.categories.find(c => c.id === catId), amt }))
+        .sort((a, b) => b.amt - a.amt);
+      if (!rows.length || grand <= 0) {
+        container.innerHTML = `<div class="subcard text-center" style="padding: 16px 12px;">
+          <div class="text-xs c-secondary">Todavía no hay gastos este mes.</div>
+        </div>`;
+        return;
+      }
+      const max = rows[0].amt;
+      container.innerHTML = '';
+      rows.forEach(({ cat, amt }) => {
+        const pct = Math.round((amt / grand) * 100);
+        const width = Math.max(3, Math.round((amt / max) * 100));
+        const color = /^#[0-9a-fA-F]{3,8}$/.test(String(cat?.color || '')) ? cat.color : '#94a3b8';
+        const row = document.createElement('div');
+        row.className = 'stack-xs';
+        row.innerHTML = `
+          <div class="row-between gap-2">
+            <span class="text-xs font-bold c-primary truncate">${escapeHtml(cat?.name || 'General')}</span>
+            <span class="text-xs font-extrabold c-primary tabular-nums shrink-0">${formatMoney(amt)} · ${pct}%</span>
+          </div>
+          <div class="chart-track"><div class="chart-fill" style="width: ${width}%; background-color: ${escapeHtml(color)};"></div></div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function renderSavingsGoals() {
+      const container = document.getElementById('savings-goals-list');
+      if (!container) return;
+      const list = state.savingsGoals || [];
+      if (!list.length) {
+        container.innerHTML = `<div class="subcard text-center" style="padding: 16px 12px;">
+          <div class="text-xs font-semibold c-secondary">Sin metas todavía</div>
+          <div class="text-xs c-muted" style="margin-top: 2px;">Crea una meta y ve abonando de a poco.</div>
+        </div>`;
+        return;
+      }
+      container.innerHTML = '';
+      list.forEach(goal => {
+        const target = Number(goal.target) || 0;
+        const saved = Number(goal.saved) || 0;
+        const remaining = Math.max(0, target - saved);
+        const pct = target > 0 ? Math.max(0, Math.min(100, (saved / target) * 100)) : 0;
+        const card = document.createElement('div');
+        card.className = 'subcard stack-xs';
+        card.innerHTML = `
+          <div class="row-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-bold c-primary truncate">${escapeHtml(goal.name)}</div>
+              <div class="text-xs c-secondary tabular-nums">${formatMoney(saved)} de ${formatMoney(target)}${remaining > 0 ? ` · te faltan ${formatMoney(remaining)}` : ' · ¡Meta cumplida!'}</div>
+            </div>
+            <div class="row gap-1 shrink-0">
+              <span class="text-xs font-extrabold tabular-nums" style="color: var(--accent);">${Math.round(pct)}%</span>
+              <button type="button" onclick="openSavingsGoalModal('${goal.id}')" class="btn-icon" style="width: 28px; height: 28px;" title="Editar meta" aria-label="Editar meta">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div class="battery-wrap">
+            <div class="battery-body">
+              <div class="battery-fill" style="width: ${pct}%; background-color: var(--accent);"></div>
+              <div class="battery-text tabular-nums">${Math.round(pct)}% ahorrado</div>
+            </div>
+            <div class="battery-tip"></div>
+          </div>
+          <div class="row gap-2" style="margin-top: 6px;">
+            <button type="button" onclick="addToSavingsGoal('${goal.id}', 50)" class="btn-soft-accent text-xs" style="padding: 9px 12px;">+$50</button>
+            <button type="button" onclick="addToSavingsGoal('${goal.id}', 100)" class="btn-soft-accent text-xs" style="padding: 9px 12px;">+$100</button>
+            <input type="number" inputmode="decimal" id="goal-add-${goal.id}" step="0.01" min="0.01" placeholder="Otra cantidad" class="input-field tabular-nums" style="flex: 1; min-width: 0;" aria-label="Cantidad a abonar a ${escapeHtml(goal.name)}" />
+            <button type="button" onclick="addToSavingsGoal('${goal.id}')" class="btn-surface text-xs" style="padding: 9px 14px;">Abonar</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function addToSavingsGoal(id, fixedAmount) {
+      const goal = (state.savingsGoals || []).find(g => g.id === id);
+      if (!goal) return;
+      let amount = fixedAmount;
+      if (amount === undefined) {
+        const input = document.getElementById('goal-add-' + id);
+        amount = parseFloat(input?.value);
+        if (isNaN(amount) || amount <= 0) { showToast('Escribe cuánto vas a abonar'); input?.focus(); return; }
+      }
+      goal.saved = Math.round(((Number(goal.saved) || 0) + amount) * 100) / 100;
+      saveState();
+      renderAll();
+      showToast(`+${formatMoney(amount)} a ${goal.name}`);
+    }
+
+    function openSavingsGoalModal(goalId = null) {
+      const delBtn = document.getElementById('btn-delete-goal');
+      if (goalId) {
+        const goal = (state.savingsGoals || []).find(g => g.id === goalId);
+        if (!goal) return;
+        document.getElementById('modal-savings-title').textContent = 'Editar Meta';
+        document.getElementById('goal-edit-id').value = goal.id;
+        document.getElementById('goal-name').value = goal.name;
+        document.getElementById('goal-target').value = goal.target;
+        document.getElementById('goal-saved').value = goal.saved;
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('modal-savings-title').textContent = 'Nueva Meta de Ahorro';
+        document.getElementById('goal-edit-id').value = '';
+        document.getElementById('goal-name').value = '';
+        document.getElementById('goal-target').value = '';
+        document.getElementById('goal-saved').value = '0';
+        delBtn.classList.add('hidden');
+      }
+      openModal('modal-savings-goal');
+    }
+
+    function handleSavingsGoalSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('goal-edit-id').value;
+      const name = document.getElementById('goal-name').value.trim();
+      const target = parseFloat(document.getElementById('goal-target').value);
+      const saved = Math.max(0, parseFloat(document.getElementById('goal-saved').value) || 0);
+      if (!name || isNaN(target) || target <= 0) return;
+      if (!Array.isArray(state.savingsGoals)) state.savingsGoals = [];
+      if (editId) {
+        const goal = state.savingsGoals.find(g => g.id === editId);
+        if (goal) Object.assign(goal, { name, target, saved });
+        showToast('Meta actualizada');
+      } else {
+        state.savingsGoals.push({
+          id: 'goal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name, target, saved
+        });
+        showToast('Meta de ahorro creada');
+      }
+      saveState();
+      renderAll();
+      closeModal('modal-savings-goal');
+    }
+
+    function deleteCurrentSavingsGoal() {
+      const id = document.getElementById('goal-edit-id').value;
+      const goal = (state.savingsGoals || []).find(g => g.id === id);
+      if (!goal) return;
+      if (!confirm(`¿Eliminar la meta "${goal.name}"?`)) return;
+      state.savingsGoals = state.savingsGoals.filter(g => g.id !== id);
+      saveState();
+      renderAll();
+      closeModal('modal-savings-goal');
+      showToast('Meta eliminada');
+    }
+
+    function warnIfCashNegative(okMessage) {
+      const bal = calculateAllBalances();
+      if (bal.cashBalance < 0) {
+        showToast(`Ojo: tu efectivo quedó en negativo (${formatMoney(bal.cashBalance)})`);
+      } else if (okMessage) {
+        showToast(okMessage);
+      }
     }
 
     // =========================================================
@@ -2338,6 +2842,7 @@
       saveState();
       renderAll();
       closeModal('modal-expense');
+      if (method === 'cash') warnIfCashNegative(null);
     }
 
     function openIncomeModal(editTxId = null) {
@@ -2418,23 +2923,49 @@
       closeModal('modal-income');
     }
 
-    function openWithdrawModal() {
+    function openWithdrawModal(editTxId = null) {
       populateBankSelect(document.getElementById('with-bank-id'));
-      document.getElementById('with-amount').value = '';
-      document.getElementById('with-date').value = getTodayISO();
-      document.getElementById('with-note').value = '';
+      if (editTxId) {
+        const tx = state.transactions.find(t => t.id === editTxId);
+        if (!tx) return;
+        document.getElementById('modal-withdraw-title').textContent = 'Editar Retiro';
+        document.getElementById('btn-withdraw-submit').textContent = 'Guardar Cambios';
+        document.getElementById('with-edit-id').value = tx.id;
+        if (tx.bankId) document.getElementById('with-bank-id').value = tx.bankId;
+        document.getElementById('with-amount').value = tx.amount;
+        document.getElementById('with-date').value = tx.date || getTodayISO();
+        document.getElementById('with-note').value = tx.name === 'Retiro de efectivo' ? '' : (tx.name || '');
+      } else {
+        document.getElementById('modal-withdraw-title').textContent = 'Retirar Efectivo';
+        document.getElementById('btn-withdraw-submit').textContent = 'Confirmar Retiro';
+        document.getElementById('with-edit-id').value = '';
+        document.getElementById('with-amount').value = '';
+        document.getElementById('with-date').value = getTodayISO();
+        document.getElementById('with-note').value = '';
+      }
       openModal('modal-withdraw');
       setTimeout(() => document.getElementById('with-amount').focus(), 80);
     }
 
     function handleWithdrawSubmit(e) {
       e.preventDefault();
+      const editId = document.getElementById('with-edit-id').value;
       const bankId = document.getElementById('with-bank-id').value || state.banks[0]?.id;
       const amount = parseFloat(document.getElementById('with-amount').value);
       const date = document.getElementById('with-date').value || getTodayISO();
       const note = document.getElementById('with-note').value.trim() || 'Retiro de efectivo';
 
       if (isNaN(amount) || amount <= 0) return;
+
+      if (editId) {
+        const existing = state.transactions.find(t => t.id === editId);
+        if (existing) Object.assign(existing, { name: note, amount, date, bankId });
+        saveState();
+        renderAll();
+        closeModal('modal-withdraw');
+        showToast('Retiro actualizado');
+        return;
+      }
 
       state.transactions.push({
         id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -2452,22 +2983,38 @@
       showToast(`Retiro de ${formatMoney(amount)} pasado a efectivo`);
     }
 
-    function openTransferModal() {
-      if (state.banks.length < 2) {
+    function openTransferModal(editTxId = null) {
+      if (state.banks.length < 2 && !editTxId) {
         showToast('Agrega al menos 2 bancos para transferir');
         return;
       }
       const fromSel = document.getElementById('tr-from-bank');
       const toSel = document.getElementById('tr-to-bank');
-      populateBankSelect(fromSel, state.banks[0].id);
-      populateBankSelect(toSel, state.banks[1].id);
-      document.getElementById('tr-amount').value = '';
-      document.getElementById('tr-date').value = getTodayISO();
+      populateBankSelect(fromSel, state.banks[0]?.id);
+      populateBankSelect(toSel, state.banks[1]?.id || state.banks[0]?.id);
+      if (editTxId) {
+        const tx = state.transactions.find(t => t.id === editTxId);
+        if (!tx) return;
+        document.getElementById('modal-transfer-title').textContent = 'Editar Transferencia';
+        document.getElementById('btn-transfer-submit').textContent = 'Guardar Cambios';
+        document.getElementById('tr-edit-id').value = tx.id;
+        if (tx.fromBankId) fromSel.value = tx.fromBankId;
+        if (tx.toBankId) toSel.value = tx.toBankId;
+        document.getElementById('tr-amount').value = tx.amount;
+        document.getElementById('tr-date').value = tx.date || getTodayISO();
+      } else {
+        document.getElementById('modal-transfer-title').textContent = 'Transferir entre Bancos';
+        document.getElementById('btn-transfer-submit').textContent = 'Confirmar Transferencia';
+        document.getElementById('tr-edit-id').value = '';
+        document.getElementById('tr-amount').value = '';
+        document.getElementById('tr-date').value = getTodayISO();
+      }
       openModal('modal-transfer');
     }
 
     function handleTransferSubmit(e) {
       e.preventDefault();
+      const editId = document.getElementById('tr-edit-id').value;
       const fromBankId = document.getElementById('tr-from-bank').value;
       const toBankId = document.getElementById('tr-to-bank').value;
       const amount = parseFloat(document.getElementById('tr-amount').value);
@@ -2481,6 +3028,21 @@
 
       const fromBank = state.banks.find(b => b.id === fromBankId);
       const toBank = state.banks.find(b => b.id === toBankId);
+
+      if (editId) {
+        const existing = state.transactions.find(t => t.id === editId);
+        if (existing) {
+          Object.assign(existing, {
+            name: `Transferencia: ${fromBank?.name || ''} a ${toBank?.name || ''}`,
+            amount, date, fromBankId, toBankId
+          });
+        }
+        saveState();
+        renderAll();
+        closeModal('modal-transfer');
+        showToast('Transferencia actualizada');
+        return;
+      }
 
       state.transactions.push({
         id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -2848,15 +3410,17 @@
           subtitle = `Retiro de ${bank?.name || 'Tarjeta'} a Efectivo · ${dateStr}`;
           amountStr = formatMoney(tx.amount);
           amountColor = 'var(--blue)';
+          canEdit = true;
         } else {
           badgeColor = 'var(--blue)';
           subtitle = `Movimiento entre bancos · ${dateStr}`;
           amountStr = formatMoney(tx.amount);
           amountColor = 'var(--blue)';
+          canEdit = true;
         }
 
         const editBtnHtml = canEdit
-          ? `<button type="button" onclick="${tx.type === 'expense' ? `openExpenseModal('${tx.id}')` : `openIncomeModal('${tx.id}')`}" class="btn-icon" style="width: 30px; height: 30px;" title="Editar" aria-label="Editar">
+          ? `<button type="button" onclick="${tx.type === 'expense' ? `openExpenseModal('${tx.id}')` : tx.type === 'income' ? `openIncomeModal('${tx.id}')` : tx.type === 'withdraw' ? `openWithdrawModal('${tx.id}')` : `openTransferModal('${tx.id}')`}" class="btn-icon" style="width: 30px; height: 30px;" title="Editar" aria-label="Editar">
               <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 20h9"></path>
                 <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
@@ -3663,6 +4227,16 @@
         const apIds = new Set(state.apartados.map(a => a.id));
         (incoming.apartados || []).forEach(a => {
           if (!apIds.has(a.id)) { apIds.add(a.id); state.apartados.push(a); }
+        });
+        if (!Array.isArray(state.recurring)) state.recurring = [];
+        const recIds = new Set(state.recurring.map(r => r.id));
+        (incoming.recurring || []).forEach(r => {
+          if (!recIds.has(r.id)) { recIds.add(r.id); state.recurring.push(r); }
+        });
+        if (!Array.isArray(state.savingsGoals)) state.savingsGoals = [];
+        const goalIds = new Set(state.savingsGoals.map(g => g.id));
+        (incoming.savingsGoals || []).forEach(g => {
+          if (!goalIds.has(g.id)) { goalIds.add(g.id); state.savingsGoals.push(g); }
         });
         const pantryNames = new Set(state.pantry.map(p => normalizeText(p.name) + '|' + p.status));
         (incoming.pantry || []).forEach(p => {
