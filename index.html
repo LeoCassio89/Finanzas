@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mis Finanzas — Control Diario, Bancos, IA y Despensa</title>
+  <title>Mis Finanzas — Control Diario, Bancos y Categorías</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,7 +60,6 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* Smooth modal transitions */
     .modal-backdrop {
       transition: opacity 0.2s ease-out;
     }
@@ -75,7 +74,7 @@
       transform: translateY(16px) scale(0.98);
       opacity: 0;
     }
-    /* Battery style progress indicator */
+    /* Battery progress bar for optional apartados */
     .battery-shell {
       position: relative;
       display: flex;
@@ -119,12 +118,12 @@
 <body class="bg-oled-bg text-neutral-100 min-h-screen pb-nav-safe selection:bg-emerald-500/30 selection:text-emerald-200">
 
   <!-- ========================================================= -->
-  <!-- TOP HEADER WITH LIVE DEVICE DATE & STORAGE INDICATOR      -->
+  <!-- TOP HEADER: LIVE DATE + LOCAL STORAGE STATUS + BACKUP     -->
   <!-- ========================================================= -->
   <header class="sticky top-0 z-30 bg-black/90 backdrop-blur-md border-b border-oled-border">
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-blue-500 flex items-center justify-center shadow-lg shadow-emerald-500/15 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/15 shrink-0">
           <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3" />
           </svg>
@@ -166,14 +165,14 @@
   <main class="max-w-3xl mx-auto px-4 pt-4">
 
     <!-- ========================================================= -->
-    <!-- PESTAÑA 1: RESUMEN (SALDOS, BANCOS/TARJETAS Y APARTADOS)  -->
+    <!-- PESTAÑA 1: RESUMEN                                        -->
     <!-- ========================================================= -->
-    <div id="view-resumen" class="space-y-5">
+    <div id="view-resumen" class="space-y-6">
 
-      <!-- Main Balance & Activity Card -->
+      <!-- 1. Main Balance Card -->
       <section class="bg-oled-card border border-oled-border rounded-3xl p-5 sm:p-6 relative overflow-hidden">
         <div class="absolute -top-24 -right-24 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -196,17 +195,17 @@
 
         <div class="h-px bg-oled-border my-5"></div>
 
-        <!-- Split Summary: Total Tarjetas vs Efectivo -->
+        <!-- Split Summary: Total en Tarjetas vs Efectivo -->
         <div class="grid grid-cols-2 gap-3 sm:gap-4">
           <div class="bg-oled-elevated border border-oled-border rounded-2xl p-3.5 sm:p-4">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-medium text-neutral-400 flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-blue-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
                 </svg>
-                <span id="resumen-cards-label">Total Tarjetas</span>
+                <span id="resumen-cards-label">Total en Tarjetas</span>
               </span>
-              <span id="resumen-cards-count-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">1 cuenta</span>
+              <span id="resumen-cards-count-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">1 cuenta</span>
             </div>
             <div id="resumen-card-balance" class="text-xl sm:text-2xl font-bold text-white tabular-nums">$0.00</div>
           </div>
@@ -214,7 +213,7 @@
           <div class="bg-oled-elevated border border-oled-border rounded-2xl p-3.5 sm:p-4">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-medium text-neutral-400 flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z" />
                 </svg>
                 <span>Efectivo</span>
@@ -225,38 +224,43 @@
           </div>
         </div>
 
-        <!-- Quick Action Buttons -->
-        <div class="grid grid-cols-2 gap-3 mt-4">
-          <button onclick="openIncomeModal()" class="py-3 px-4 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
+        <!-- Quick Action Buttons: + Ingreso, Retirar efectivo, Transferir entre bancos -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4">
+          <button onclick="openIncomeModal()" class="py-3 px-3.5 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
             <span>+ Ingreso</span>
           </button>
 
-          <button onclick="openWithdrawModal()" class="py-3 px-4 rounded-2xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-blue-400 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <button onclick="openWithdrawModal('withdraw')" class="py-3 px-3.5 rounded-2xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9" />
+            </svg>
+            <span>Retirar efectivo</span>
+          </button>
+
+          <button onclick="openWithdrawModal('transfer')" class="py-3 px-3.5 rounded-2xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-400 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
             </svg>
-            <span id="btn-withdraw-transfer-label">Retiro / Transferir</span>
+            <span>Transferir bancos</span>
           </button>
         </div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- SECCIÓN: MIS BANCOS / TARJETAS                            -->
-      <!-- ========================================================= -->
+      <!-- 2. MIS BANCOS / TARJETAS -->
       <section class="space-y-3">
         <div class="flex items-center justify-between px-1">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Mis Bancos / Tarjetas</h2>
-            <p id="banks-section-subtitle" class="text-xs text-neutral-400">Saldo desglosado por cuenta bancaria o tarjeta</p>
+            <p id="banks-section-subtitle" class="text-xs text-neutral-400">Saldo individual por tarjeta o cuenta bancaria</p>
           </div>
-          <button onclick="openAddBankModal()" class="px-3 py-1.5 rounded-xl bg-oled-card hover:bg-oled-elevated border border-oled-border text-xs font-semibold text-blue-400 flex items-center gap-1.5 transition active:scale-95">
+          <button onclick="openAddBankModal()" class="px-3 py-1.5 rounded-xl bg-oled-card hover:bg-oled-elevated border border-oled-border text-xs font-semibold text-cyan-400 flex items-center gap-1.5 transition active:scale-95">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
-            <span>+ Banco / Tarjeta</span>
+            <span>+ Agregar banco</span>
           </button>
         </div>
 
@@ -265,36 +269,49 @@
         </div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- SECCIÓN: APARTADOS (SOBRES VIRTUALES)                     -->
-      <!-- ========================================================= -->
+      <!-- 3. DESGLOSE VISUAL DE GASTOS POR CATEGORÍA -->
       <section class="space-y-3">
         <div class="flex items-center justify-between px-1">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Apartados</h2>
-            <p class="text-xs text-neutral-400">Presupuestos virtuales con indicador de nivel</p>
+            <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Gastos por Categoría</h2>
+            <p class="text-xs text-neutral-400">Reflejo acumulado de tus gastos clasificados</p>
           </div>
-          <button onclick="openAddApartadoModal()" class="px-3 py-1.5 rounded-xl bg-oled-card hover:bg-oled-elevated border border-oled-border text-xs font-semibold text-emerald-400 flex items-center gap-1.5 transition active:scale-95">
+          <button onclick="openCategoryModal()" class="px-3 py-1.5 rounded-xl bg-oled-card hover:bg-oled-elevated border border-oled-border text-xs font-semibold text-emerald-400 flex items-center gap-1.5 transition active:scale-95">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
-            <span>+ Apartado</span>
+            <span>+ Nueva categoría</span>
           </button>
         </div>
 
-        <div class="bg-oled-card border border-oled-border rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs">
-          <span class="text-neutral-400">Gastado acumulado en apartados:</span>
-          <span id="total-envelopes-spent" class="font-bold text-neutral-200 tabular-nums">$0.00 / $0.00</span>
+        <div id="categories-breakdown-container" class="bg-oled-card border border-oled-border rounded-3xl p-4 sm:p-5">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- 4. APARTADOS ESPECÍFICOS (OPCIONAL - INICIA VACÍO) -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Apartados específicos (Opcional)</h2>
+            <p class="text-xs text-neutral-400">Controla metas o presupuestos puntuales cuando tú quieras</p>
+          </div>
+          <button onclick="openAddApartadoModal()" class="px-3 py-1.5 rounded-xl bg-oled-card hover:bg-oled-elevated border border-oled-border text-xs font-semibold text-amber-400 flex items-center gap-1.5 transition active:scale-95">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>+ Crear apartado</span>
+          </button>
         </div>
 
-        <div id="apartados-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- Rendered by JS -->
+        <div id="apartados-container">
+          <!-- Rendered by JS: Empty state card if 0 apartados, or battery cards if user created some -->
         </div>
       </section>
     </div>
 
     <!-- ========================================================= -->
-    <!-- PESTAÑA 2: MOVIMIENTOS (HISTORIAL AL DÍA Y FILTROS)       -->
+    <!-- PESTAÑA 2: MOVIMIENTOS (AL DÍA Y BÚSQUEDA AVANZADA)       -->
     <!-- ========================================================= -->
     <div id="view-movimientos" class="hidden space-y-4">
 
@@ -306,8 +323,8 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
           </svg>
           <input type="text" id="mov-search" oninput="renderTransactions()"
-            placeholder="Buscar por concepto, banco o apartado..."
-            class="w-full bg-oled-elevated border border-oled-border focus:border-blue-500 rounded-2xl pl-10 pr-9 py-2.5 text-white placeholder-neutral-500 text-xs sm:text-sm outline-none transition" />
+            placeholder="Buscar por concepto, categoría, banco o apartado..."
+            class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl pl-10 pr-9 py-2.5 text-white placeholder-neutral-500 text-xs sm:text-sm outline-none transition" />
           <button id="btn-clear-search" onclick="clearSearchText()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white text-xs font-bold">
             ✕
           </button>
@@ -317,7 +334,7 @@
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-semibold text-neutral-400">Filtrar por fecha:</span>
-            <button id="btn-reset-date-filter" onclick="setDatePreset('all')" class="hidden text-[11px] font-semibold text-blue-400 hover:underline">
+            <button id="btn-reset-date-filter" onclick="setDatePreset('all')" class="hidden text-[11px] font-semibold text-cyan-400 hover:underline">
               Ver todos los días
             </button>
           </div>
@@ -340,33 +357,54 @@
           </div>
         </div>
 
-        <!-- Daily / Filtered Summary Banner -->
-        <div class="bg-oled-elevated border border-oled-border rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <span id="mov-summary-label" class="text-xs font-bold text-neutral-200">Total acumulado:</span>
-          <div class="flex items-center gap-3 text-xs sm:text-sm font-extrabold tabular-nums">
-            <span id="mov-filtered-spent" class="text-rose-400">-$0.00 gastado</span>
-            <span class="text-neutral-700">/</span>
-            <span id="mov-filtered-income" class="text-emerald-400">+$0.00 ingresado</span>
+        <!-- Category & Account Selectors -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="mov-category-filter" class="block text-[11px] font-semibold text-neutral-400 mb-1">Categoría</label>
+            <select id="mov-category-filter" onchange="handleCategoryFilterChange(this.value)"
+              class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-xl px-3 py-2 text-white text-xs font-semibold outline-none transition">
+              <option value="all">Todas las categorías</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="mov-account-filter" class="block text-[11px] font-semibold text-neutral-400 mb-1">Cuenta / Banco</label>
+            <select id="mov-account-filter" onchange="handleAccountFilterChange(this.value)"
+              class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-xl px-3 py-2 text-white text-xs font-semibold outline-none transition">
+              <option value="all">Todas las cuentas</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dynamic Filter Summary Card (Ingresos, Gastos y Balance del filtro activo) -->
+        <div class="bg-oled-elevated border border-oled-border rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="mov-summary-label" class="text-xs font-bold text-neutral-200">Resumen del filtro activo:</span>
+            <span id="tx-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-oled-card border border-oled-border text-neutral-400 tabular-nums">0 mov.</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-1 border-t border-oled-border/80 text-xs tabular-nums">
+            <div>
+              <span class="text-[10px] text-neutral-400 block">Ingresos</span>
+              <span id="mov-filtered-income" class="font-bold text-emerald-400">+$0.00</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-neutral-400 block">Gastos</span>
+              <span id="mov-filtered-spent" class="font-bold text-rose-400">-$0.00</span>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] text-neutral-400 block">Balance</span>
+              <span id="mov-filtered-balance" class="font-extrabold text-white">$0.00</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Type & Account/Bank Filters -->
-      <section class="space-y-2">
-        <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-          <div class="flex items-center gap-1.5">
-            <button data-type-filter="all" onclick="setTypeFilter('all')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-black transition">Todos</button>
-            <button data-type-filter="expense" onclick="setTypeFilter('expense')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-card text-neutral-400 border border-oled-border hover:text-white transition">Gastos</button>
-            <button data-type-filter="income" onclick="setTypeFilter('income')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-card text-neutral-400 border border-oled-border hover:text-white transition">Ingresos</button>
-            <button data-type-filter="withdraw" onclick="setTypeFilter('withdraw')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-card text-neutral-400 border border-oled-border hover:text-white transition">Retiros / Transf.</button>
-          </div>
-          <span id="tx-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-oled-card border border-oled-border text-neutral-400 tabular-nums shrink-0">0</span>
-        </div>
-
-        <!-- Dynamic Account / Bank Pills -->
-        <div id="account-filter-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <!-- Rendered dynamically by JS -->
-        </div>
+      <!-- Type Quick Filter Pills -->
+      <section class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button data-type-filter="all" onclick="setTypeFilter('all')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-black transition">Todos</button>
+        <button data-type-filter="expense" onclick="setTypeFilter('expense')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-card text-neutral-400 border border-oled-border hover:text-white transition">Gastos</button>
+        <button data-type-filter="income" onclick="setTypeFilter('income')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-card text-neutral-400 border border-oled-border hover:text-white transition">Ingresos</button>
+        <button data-type-filter="withdraw" onclick="setTypeFilter('withdraw')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-card text-neutral-400 border border-oled-border hover:text-white transition">Retiros / Transf.</button>
       </section>
 
       <!-- Chronological Transactions List -->
@@ -443,7 +481,7 @@
         <button onclick="openPantryCheckoutModal()" class="w-full bg-oled-card hover:bg-oled-elevated border border-emerald-500/35 rounded-2xl p-3.5 flex items-center justify-between gap-3 transition active:scale-[0.99]">
           <div class="text-left min-w-0">
             <p class="text-xs font-bold text-emerald-400">Registrar compra en gastos</p>
-            <p id="pantry-checkout-subtitle" class="text-[11px] text-neutral-400 truncate">Anota el total pagado directo en el apartado Mandado</p>
+            <p id="pantry-checkout-subtitle" class="text-[11px] text-neutral-400 truncate">Anota el total pagado con categoría Mandado y Súper</p>
           </div>
           <span class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-500 text-black text-xs font-extrabold">
             + Gasto
@@ -509,7 +547,7 @@
       <!-- Floating Prominent "+ Gasto" Button -->
       <div class="flex items-center justify-center">
         <button onclick="openExpenseModal()" aria-label="Registrar nuevo gasto"
-          class="-mt-5 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-blue-500 hover:from-emerald-400 hover:to-blue-400 text-black font-extrabold text-xs sm:text-sm shadow-xl shadow-emerald-500/25 flex items-center gap-1.5 transition transform active:scale-95">
+          class="-mt-5 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-black font-extrabold text-xs sm:text-sm shadow-xl shadow-emerald-500/25 flex items-center gap-1.5 transition transform active:scale-95">
           <svg class="w-4 h-4 stroke-[2.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
@@ -520,7 +558,7 @@
   </nav>
 
   <!-- ========================================================= -->
-  <!-- MODAL 1: NUEVO / EDITAR GASTO (CON IA LOCAL Y BANCO)      -->
+  <!-- MODAL 1: NUEVO / EDITAR GASTO (CATEGORÍA + IA + APARTADO) -->
   <!-- ========================================================= -->
   <div id="modal-expense" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="modal-panel bg-oled-card border-t sm:border border-oled-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
@@ -537,12 +575,12 @@
         <div>
           <div class="flex items-center justify-between mb-1.5 gap-2">
             <label for="exp-name" class="text-xs font-semibold text-neutral-300">Concepto / Nombre del gasto</label>
-            <span id="ai-status-badge" class="hidden text-[10px] font-semibold text-blue-400 bg-blue-500/10 border border-blue-500/30 px-2 py-0.5 rounded-full ai-badge-pulse">
-              ✨ IA detectó: <span id="ai-detected-name">Apartado</span>
+            <span id="ai-status-badge" class="hidden text-[10px] font-semibold text-cyan-400 bg-cyan-500/10 border border-cyan-500/30 px-2 py-0.5 rounded-full ai-badge-pulse">
+              IA detectó: <span id="ai-detected-name">Categoría</span>
             </span>
           </div>
           <input type="text" id="exp-name" required autocomplete="off"
-            placeholder="Ej. Tacos, Súper, Uber, Recibo de luz..."
+            placeholder="Ej. Tacos, Súper, Gasolina, Regalo de cumpleaños..."
             oninput="handleExpenseNameInput(this.value)"
             class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-4 py-3 text-white placeholder-neutral-500 text-sm outline-none transition" />
         </div>
@@ -568,15 +606,29 @@
           </div>
         </div>
 
+        <!-- Category Selector + Quick "+ Nueva categoría" button -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="exp-category" class="text-xs font-semibold text-neutral-300">Categoría</label>
+            <button type="button" onclick="openCategoryModal(true)" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300">
+              + Nueva categoría
+            </button>
+          </div>
+          <select id="exp-category" onchange="handleManualCategoryChange()"
+            class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
+          </select>
+        </div>
+
+        <!-- Payment Method -->
         <div>
           <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Método de pago</label>
           <div class="grid grid-cols-2 gap-2.5">
             <label class="cursor-pointer">
               <input type="radio" name="exp-method" value="card" checked onchange="toggleExpenseBankSelector(); checkExpenseBalanceWarning();" class="peer sr-only" />
-              <div class="p-3 rounded-2xl bg-oled-elevated border border-oled-border peer-checked:border-blue-500 peer-checked:bg-blue-500/10 transition flex flex-col">
+              <div class="p-3 rounded-2xl bg-oled-elevated border border-oled-border peer-checked:border-cyan-500 peer-checked:bg-cyan-500/10 transition flex flex-col">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-bold text-white">💳 Tarjeta</span>
-                  <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                  <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
                 </div>
                 <span id="modal-card-avail" class="text-[11px] text-neutral-400 tabular-nums mt-1">Disp: $0.00</span>
               </div>
@@ -587,7 +639,7 @@
               <div class="p-3 rounded-2xl bg-oled-elevated border border-oled-border peer-checked:border-emerald-500 peer-checked:bg-emerald-500/10 transition flex flex-col">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-bold text-white">💵 Efectivo</span>
-                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                 </div>
                 <span id="modal-cash-avail" class="text-[11px] text-neutral-400 tabular-nums mt-1">Disp: $0.00</span>
               </div>
@@ -595,11 +647,11 @@
           </div>
         </div>
 
-        <!-- Bank Selector for Card Expense (shown automatically when 2+ banks exist) -->
+        <!-- Bank Selector for Card Expense (auto-hidden when only 1 bank exists) -->
         <div id="exp-bank-container" class="hidden">
           <label for="exp-bank-id" class="block text-xs font-semibold text-neutral-300 mb-1.5">¿De qué banco / tarjeta salió?</label>
           <select id="exp-bank-id" onchange="checkExpenseBalanceWarning()"
-            class="w-full bg-oled-elevated border border-oled-border focus:border-blue-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
+            class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
           </select>
         </div>
 
@@ -607,17 +659,18 @@
           ⚠️ Este monto supera el saldo disponible en la cuenta elegida (se registrará igualmente).
         </p>
 
+        <!-- Optional Apartado Link -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label for="exp-apartado" class="text-xs font-semibold text-neutral-300">Apartado</label>
-            <span class="text-[11px] text-neutral-500">Si lo cambias, la IA aprende</span>
+            <label for="exp-apartado" class="text-xs font-semibold text-neutral-300">Vincular a un apartado (opcional)</label>
           </div>
-          <select id="exp-apartado" onchange="handleManualApartadoChange()"
-            class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
+          <select id="exp-apartado"
+            class="w-full bg-oled-elevated border border-oled-border focus:border-amber-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
+            <option value="">Ninguno (solo categoría)</option>
           </select>
         </div>
 
-        <button type="submit" id="btn-submit-expense" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-blue-500 hover:from-emerald-400 hover:to-blue-400 text-black font-bold text-sm shadow-lg shadow-emerald-500/20 transition active:scale-[0.98] mt-1">
+        <button type="submit" id="btn-submit-expense" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-black font-bold text-sm shadow-lg shadow-emerald-500/20 transition active:scale-[0.98] mt-1">
           Guardar Gasto
         </button>
       </form>
@@ -625,7 +678,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 2: AGREGAR / EDITAR INGRESO                         -->
+  <!-- MODAL 2: REGISTRAR / EDITAR INGRESO                       -->
   <!-- ========================================================= -->
   <div id="modal-income" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="modal-panel bg-oled-card border-t sm:border border-oled-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl">
@@ -670,7 +723,7 @@
           <div class="grid grid-cols-2 gap-2.5">
             <label class="cursor-pointer">
               <input type="radio" name="inc-method" value="card" checked onchange="toggleIncomeBankSelector()" class="peer sr-only" />
-              <div class="p-3 rounded-2xl bg-oled-elevated border border-oled-border peer-checked:border-blue-500 peer-checked:bg-blue-500/10 transition text-center">
+              <div class="p-3 rounded-2xl bg-oled-elevated border border-oled-border peer-checked:border-cyan-500 peer-checked:bg-cyan-500/10 transition text-center">
                 <span class="text-xs font-bold text-white">💳 Tarjeta</span>
               </div>
             </label>
@@ -688,7 +741,7 @@
         <div id="inc-bank-container" class="hidden">
           <label for="inc-bank-id" class="block text-xs font-semibold text-neutral-300 mb-1.5">¿A qué banco / tarjeta cayó?</label>
           <select id="inc-bank-id"
-            class="w-full bg-oled-elevated border border-oled-border focus:border-blue-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
+            class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
           </select>
         </div>
 
@@ -705,7 +758,7 @@
   <div id="modal-withdraw" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="modal-panel bg-oled-card border-t sm:border border-oled-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
-        <h3 id="modal-withdraw-title" class="text-lg font-bold text-white">Retiro / Transferencia</h3>
+        <h3 id="modal-withdraw-title" class="text-lg font-bold text-white">Retirar Efectivo</h3>
         <button onclick="closeModal('modal-withdraw')" class="p-2 rounded-xl bg-oled-elevated text-neutral-400 hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
         </button>
@@ -714,40 +767,43 @@
       <form id="form-withdraw" onsubmit="handleWithdrawSubmit(event)" class="space-y-4">
         <input type="hidden" id="with-edit-id" />
 
-        <!-- Mode Switcher: Retiro Efectivo vs Transferencia entre Bancos (visible when 2+ banks exist) -->
-        <div id="transfer-mode-selector" class="hidden grid grid-cols-2 gap-2 bg-oled-elevated p-1 rounded-2xl border border-oled-border">
+        <!-- Mode Switcher: Retiro Efectivo vs Transferir entre Bancos -->
+        <div class="grid grid-cols-2 gap-2 bg-oled-elevated p-1 rounded-2xl border border-oled-border">
           <label class="cursor-pointer">
             <input type="radio" name="with-mode" value="withdraw" checked onchange="toggleTransferModeUI()" class="peer sr-only" />
-            <span class="block py-2 px-2 rounded-xl text-center text-xs font-bold text-neutral-400 peer-checked:bg-blue-500/20 peer-checked:text-blue-400 transition">
-              🏧 Retiro Efectivo
+            <span class="block py-2 px-2 rounded-xl text-center text-xs font-bold text-neutral-400 peer-checked:bg-cyan-500/20 peer-checked:text-cyan-400 transition">
+              🏧 Retirar efectivo
             </span>
           </label>
           <label class="cursor-pointer">
             <input type="radio" name="with-mode" value="transfer" onchange="toggleTransferModeUI()" class="peer sr-only" />
             <span class="block py-2 px-2 rounded-xl text-center text-xs font-bold text-neutral-400 peer-checked:bg-purple-500/20 peer-checked:text-purple-400 transition">
-              ⇄ Entre Bancos
+              ⇄ Entre bancos
             </span>
           </label>
         </div>
 
         <p id="withdraw-mode-desc" class="text-xs text-neutral-400">
-          Transfiere saldo de <span class="text-blue-400 font-semibold">Tarjeta</span> a <span class="text-emerald-400 font-semibold">Efectivo</span> sin contarlo como un gasto.
+          Transfiere saldo de <span class="text-cyan-400 font-semibold">Tarjeta</span> a <span class="text-emerald-400 font-semibold">Efectivo</span> sin contarlo como un gasto.
         </p>
 
         <!-- Source Bank Selector -->
-        <div id="with-from-bank-container">
-          <label for="with-from-bank-id" class="block text-xs font-semibold text-neutral-300 mb-1.5">Desde banco / tarjeta</label>
+        <div>
+          <label for="with-from-bank-id" class="block text-xs font-semibold text-neutral-300 mb-1.5">Desde banco / tarjeta origen</label>
           <select id="with-from-bank-id"
-            class="w-full bg-oled-elevated border border-oled-border focus:border-blue-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
+            class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
           </select>
         </div>
 
         <!-- Destination Bank Selector (for inter-bank transfers) -->
-        <div id="with-to-bank-container" class="hidden">
-          <label for="with-to-bank-id" class="block text-xs font-semibold text-neutral-300 mb-1.5">Hacia banco / tarjeta destino</label>
+        <div id="with-to-bank-container" class="hidden space-y-1.5">
+          <label for="with-to-bank-id" class="block text-xs font-semibold text-neutral-300">Hacia banco / tarjeta destino</label>
           <select id="with-to-bank-id"
             class="w-full bg-oled-elevated border border-oled-border focus:border-purple-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
           </select>
+          <p id="single-bank-transfer-hint" class="hidden text-[11px] text-amber-400">
+            Solo tienes 1 banco registrado. Agrega otro banco en Resumen para transferir entre cuentas.
+          </p>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -756,7 +812,7 @@
             <div class="relative">
               <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 font-bold">$</span>
               <input type="number" id="with-amount" step="0.01" min="0.01" required placeholder="0.00"
-                class="w-full bg-oled-elevated border border-oled-border focus:border-blue-500 rounded-2xl pl-8 pr-3 py-3 text-white placeholder-neutral-500 text-base font-bold tabular-nums outline-none transition" />
+                class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl pl-8 pr-3 py-3 text-white placeholder-neutral-500 text-base font-bold tabular-nums outline-none transition" />
             </div>
           </div>
 
@@ -766,17 +822,17 @@
               <span id="with-date-tag" class="text-[10px] font-bold text-emerald-400">Hoy</span>
             </div>
             <input type="date" id="with-date" required onchange="updateModalDateTag('with-date', 'with-date-tag')"
-              class="w-full bg-oled-elevated border border-oled-border focus:border-blue-500 rounded-2xl px-3 py-3 text-white text-xs sm:text-sm outline-none transition" />
+              class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl px-3 py-3 text-white text-xs sm:text-sm outline-none transition" />
           </div>
         </div>
 
         <div>
-          <label for="with-note" class="block text-xs font-semibold text-neutral-300 mb-1.5">Nota (Opcional)</label>
-          <input type="text" id="with-note" placeholder="Ej. Retiro en cajero automático"
-            class="w-full bg-oled-elevated border border-oled-border focus:border-blue-500 rounded-2xl px-4 py-2.5 text-white placeholder-neutral-500 text-sm outline-none transition" />
+          <label for="with-note" class="block text-xs font-semibold text-neutral-300 mb-1.5">Concepto / Nota (Opcional)</label>
+          <input type="text" id="with-note" placeholder="Ej. Retiro en cajero"
+            class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl px-4 py-2.5 text-white placeholder-neutral-500 text-sm outline-none transition" />
         </div>
 
-        <button type="submit" id="btn-submit-withdraw" class="w-full py-3.5 rounded-2xl bg-blue-500 hover:bg-blue-400 text-black font-bold text-sm shadow-lg shadow-blue-500/20 transition active:scale-[0.98]">
+        <button type="submit" id="btn-submit-withdraw" class="w-full py-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm shadow-lg shadow-cyan-500/20 transition active:scale-[0.98]">
           Confirmar Movimiento
         </button>
       </form>
@@ -800,8 +856,8 @@
 
         <div>
           <label for="bank-name" class="block text-xs font-semibold text-neutral-300 mb-1.5">Nombre del Banco o Tarjeta</label>
-          <input type="text" id="bank-name" required placeholder="Ej. BBVA, Nu, Mercado Pago, Santander, Débito..."
-            class="w-full bg-oled-elevated border border-oled-border focus:border-blue-500 rounded-2xl px-4 py-3 text-white placeholder-neutral-500 text-sm outline-none transition" />
+          <input type="text" id="bank-name" required placeholder="Ej. BBVA, Nu, Mercado Pago, Santander..."
+            class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl px-4 py-3 text-white placeholder-neutral-500 text-sm outline-none transition" />
         </div>
 
         <div>
@@ -811,10 +867,10 @@
           <div class="relative">
             <span class="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 font-bold">$</span>
             <input type="number" id="bank-balance-input" step="0.01" placeholder="0.00"
-              class="w-full bg-oled-elevated border border-oled-border focus:border-blue-500 rounded-2xl pl-9 pr-4 py-3 text-white placeholder-neutral-500 text-lg font-bold tabular-nums outline-none transition" />
+              class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl pl-9 pr-4 py-3 text-white placeholder-neutral-500 text-lg font-bold tabular-nums outline-none transition" />
           </div>
           <p class="text-[11px] text-neutral-400 mt-1">
-            Si editas este monto, se ajustará automáticamente para que tu tarjeta refleje este saldo exacto.
+            Puedes iniciar en $0.00 o escribir el saldo actual que tienes en esta tarjeta.
           </p>
         </div>
 
@@ -822,7 +878,13 @@
           <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Color identificador</label>
           <div class="grid grid-cols-6 gap-2">
             <label class="cursor-pointer">
-              <input type="radio" name="bank-color" value="blue" checked class="peer sr-only" />
+              <input type="radio" name="bank-color" value="cyan" checked class="peer sr-only" />
+              <div class="h-9 rounded-xl bg-cyan-500/20 border-2 border-transparent peer-checked:border-cyan-400 flex items-center justify-center">
+                <span class="w-4 h-4 rounded-full bg-cyan-400"></span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="bank-color" value="blue" class="peer sr-only" />
               <div class="h-9 rounded-xl bg-blue-500/20 border-2 border-transparent peer-checked:border-blue-400 flex items-center justify-center">
                 <span class="w-4 h-4 rounded-full bg-blue-500"></span>
               </div>
@@ -851,12 +913,6 @@
                 <span class="w-4 h-4 rounded-full bg-amber-500"></span>
               </div>
             </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="bank-color" value="cyan" class="peer sr-only" />
-              <div class="h-9 rounded-xl bg-cyan-500/20 border-2 border-transparent peer-checked:border-cyan-400 flex items-center justify-center">
-                <span class="w-4 h-4 rounded-full bg-cyan-500"></span>
-              </div>
-            </label>
           </div>
         </div>
 
@@ -864,7 +920,7 @@
           <button type="button" id="btn-delete-bank" onclick="deleteCurrentBank()" class="hidden py-3 px-4 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-semibold text-xs transition">
             Eliminar
           </button>
-          <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-blue-500 hover:bg-blue-400 text-black font-bold text-sm transition active:scale-[0.98]">
+          <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm transition active:scale-[0.98]">
             Guardar Banco / Tarjeta
           </button>
         </div>
@@ -873,12 +929,93 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 5: CREAR / EDITAR APARTADO                          -->
+  <!-- MODAL 5: CREAR NUEVA CATEGORÍA PERSONALIZADA              -->
+  <!-- ========================================================= -->
+  <div id="modal-category" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel bg-oled-card border-t sm:border border-oled-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white">Nueva Categoría</h3>
+        <button onclick="closeModal('modal-category')" class="p-2 rounded-xl bg-oled-elevated text-neutral-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <form id="form-category" onsubmit="handleCategorySubmit(event)" class="space-y-4">
+        <div class="grid grid-cols-4 gap-3">
+          <div>
+            <label for="cat-icon" class="block text-xs font-semibold text-neutral-300 mb-1.5">Ícono</label>
+            <input type="text" id="cat-icon" required maxlength="4" value="🏷️"
+              class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-2 py-3 text-center text-xl outline-none transition" />
+          </div>
+          <div class="col-span-3">
+            <label for="cat-name" class="block text-xs font-semibold text-neutral-300 mb-1.5">Nombre de la categoría</label>
+            <input type="text" id="cat-name" required placeholder="Ej. Mascotas, Gym, Herramientas..."
+              class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-4 py-3 text-white placeholder-neutral-500 text-sm outline-none transition" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Color de insignia</label>
+          <div class="grid grid-cols-6 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="cat-color" value="emerald" checked class="peer sr-only" />
+              <div class="h-9 rounded-xl bg-emerald-500/20 border-2 border-transparent peer-checked:border-emerald-400 flex items-center justify-center">
+                <span class="w-4 h-4 rounded-full bg-emerald-500"></span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="cat-color" value="cyan" class="peer sr-only" />
+              <div class="h-9 rounded-xl bg-cyan-500/20 border-2 border-transparent peer-checked:border-cyan-400 flex items-center justify-center">
+                <span class="w-4 h-4 rounded-full bg-cyan-400"></span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="cat-color" value="purple" class="peer sr-only" />
+              <div class="h-9 rounded-xl bg-purple-500/20 border-2 border-transparent peer-checked:border-purple-400 flex items-center justify-center">
+                <span class="w-4 h-4 rounded-full bg-purple-500"></span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="cat-color" value="pink" class="peer sr-only" />
+              <div class="h-9 rounded-xl bg-pink-500/20 border-2 border-transparent peer-checked:border-pink-400 flex items-center justify-center">
+                <span class="w-4 h-4 rounded-full bg-pink-500"></span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="cat-color" value="amber" class="peer sr-only" />
+              <div class="h-9 rounded-xl bg-amber-500/20 border-2 border-transparent peer-checked:border-amber-400 flex items-center justify-center">
+                <span class="w-4 h-4 rounded-full bg-amber-500"></span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="cat-color" value="rose" class="peer sr-only" />
+              <div class="h-9 rounded-xl bg-rose-500/20 border-2 border-transparent peer-checked:border-rose-400 flex items-center justify-center">
+                <span class="w-4 h-4 rounded-full bg-rose-500"></span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label for="cat-keywords" class="block text-xs font-semibold text-neutral-300 mb-1.5">Palabras clave para la IA (opcional)</label>
+          <input type="text" id="cat-keywords" placeholder="Ej. croquetas, veterinario, perro, gato"
+            class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-4 py-2.5 text-white placeholder-neutral-500 text-xs outline-none transition" />
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm transition active:scale-[0.98]">
+          Crear Categoría
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 6: CREAR / EDITAR APARTADO ESPECÍFICO (OPCIONAL)    -->
   <!-- ========================================================= -->
   <div id="modal-apartado" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="modal-panel bg-oled-card border-t sm:border border-oled-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h3 id="modal-apartado-title" class="text-lg font-bold text-white">Configurar Apartado</h3>
+        <h3 id="modal-apartado-title" class="text-lg font-bold text-white">Crear Apartado Específico</h3>
         <button onclick="closeModal('modal-apartado')" class="p-2 rounded-xl bg-oled-elevated text-neutral-400 hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
         </button>
@@ -890,36 +1027,30 @@
         <div class="grid grid-cols-4 gap-3">
           <div>
             <label for="ap-icon" class="block text-xs font-semibold text-neutral-300 mb-1.5">Ícono</label>
-            <input type="text" id="ap-icon" required maxlength="4" value="📦"
-              class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-2 py-3 text-center text-xl outline-none transition" />
+            <input type="text" id="ap-icon" required maxlength="4" value="🎯"
+              class="w-full bg-oled-elevated border border-oled-border focus:border-amber-500 rounded-2xl px-2 py-3 text-center text-xl outline-none transition" />
           </div>
           <div class="col-span-3">
             <label for="ap-name" class="block text-xs font-semibold text-neutral-300 mb-1.5">Nombre del Apartado</label>
-            <input type="text" id="ap-name" required placeholder="Ej. Mandado, Salidas, Transporte..."
-              class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-4 py-3 text-white placeholder-neutral-500 text-sm outline-none transition" />
+            <input type="text" id="ap-name" required placeholder="Ej. Regalo especial, Viaje, Súper del mes..."
+              class="w-full bg-oled-elevated border border-oled-border focus:border-amber-500 rounded-2xl px-4 py-3 text-white placeholder-neutral-500 text-sm outline-none transition" />
           </div>
         </div>
 
         <div>
-          <label for="ap-budget" class="block text-xs font-semibold text-neutral-300 mb-1.5">Presupuesto asignado ($)</label>
+          <label for="ap-budget" class="block text-xs font-semibold text-neutral-300 mb-1.5">Presupuesto objetivo ($)</label>
           <div class="relative">
             <span class="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 font-bold">$</span>
-            <input type="number" id="ap-budget" step="0.01" min="0" required placeholder="0.00"
-              class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl pl-9 pr-4 py-3 text-white placeholder-neutral-500 text-lg font-bold tabular-nums outline-none transition" />
+            <input type="number" id="ap-budget" step="0.01" min="0.01" required placeholder="0.00"
+              class="w-full bg-oled-elevated border border-oled-border focus:border-amber-500 rounded-2xl pl-9 pr-4 py-3 text-white placeholder-neutral-500 text-lg font-bold tabular-nums outline-none transition" />
           </div>
-        </div>
-
-        <div>
-          <label for="ap-keywords" class="block text-xs font-semibold text-neutral-300 mb-1.5">Palabras clave automáticas (separadas por coma)</label>
-          <input type="text" id="ap-keywords" placeholder="Ej. gimnasio, gym, suplementos, deporte"
-            class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-4 py-2.5 text-white placeholder-neutral-500 text-xs outline-none transition" />
         </div>
 
         <div class="flex items-center gap-2.5 pt-1">
           <button type="button" id="btn-delete-apartado" onclick="deleteCurrentApartado()" class="hidden py-3 px-4 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-semibold text-xs transition">
             Eliminar
           </button>
-          <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm transition active:scale-[0.98]">
+          <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition active:scale-[0.98]">
             Guardar Apartado
           </button>
         </div>
@@ -928,21 +1059,21 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 6: RESPALDO BLINDADO Y DIAGNÓSTICO DE DATOS         -->
+  <!-- MODAL 7: DATOS / RESPALDO Y DIAGNÓSTICO LOCAL             -->
   <!-- ========================================================= -->
   <div id="modal-settings" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="modal-panel bg-oled-card border-t sm:border border-oled-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-lg font-bold text-white">Datos y Respaldo Local</h3>
-          <p class="text-[11px] text-neutral-400 mt-0.5">Almacenamiento redundante blindado en este navegador</p>
+          <p class="text-[11px] text-neutral-400 mt-0.5">Almacenamiento redundante blindado en este dispositivo</p>
         </div>
         <button onclick="closeModal('modal-settings')" class="p-2 rounded-xl bg-oled-elevated text-neutral-400 hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
         </button>
       </div>
 
-      <!-- Storage Status & Diagnostics Card -->
+      <!-- Storage Diagnostics Card -->
       <div class="bg-oled-elevated border border-oled-border rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -950,30 +1081,34 @@
             Diagnóstico de Almacenamiento
           </span>
           <span id="storage-persist-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
-            Espejo activo
+            Local + Espejo
           </span>
         </div>
 
         <div class="grid grid-cols-3 gap-2 text-xs">
           <div class="bg-oled-card border border-oled-border rounded-xl p-2.5">
-            <span class="text-[10px] text-neutral-400 block">Bancos</span>
-            <span id="diag-banks-count" class="text-sm font-bold text-blue-400 tabular-nums">1</span>
-          </div>
-          <div class="bg-oled-card border border-oled-border rounded-xl p-2.5">
             <span class="text-[10px] text-neutral-400 block">Movimientos</span>
             <span id="diag-tx-count" class="text-sm font-bold text-white tabular-nums">0</span>
           </div>
           <div class="bg-oled-card border border-oled-border rounded-xl p-2.5">
-            <span class="text-[10px] text-neutral-400 block">Apartados</span>
-            <span id="diag-ap-count" class="text-sm font-bold text-white tabular-nums">0</span>
+            <span class="text-[10px] text-neutral-400 block">Bancos</span>
+            <span id="diag-banks-count" class="text-sm font-bold text-cyan-400 tabular-nums">1</span>
           </div>
-          <div class="bg-oled-card border border-oled-border rounded-xl p-2.5 col-span-2">
-            <span class="text-[10px] text-neutral-400 block">Artículos de Mandado</span>
-            <span id="diag-pantry-count" class="text-sm font-bold text-amber-400 tabular-nums">0</span>
+          <div class="bg-oled-card border border-oled-border rounded-xl p-2.5">
+            <span class="text-[10px] text-neutral-400 block">Categorías</span>
+            <span id="diag-cat-count" class="text-sm font-bold text-emerald-400 tabular-nums">11</span>
+          </div>
+          <div class="bg-oled-card border border-oled-border rounded-xl p-2.5">
+            <span class="text-[10px] text-neutral-400 block">Apartados</span>
+            <span id="diag-ap-count" class="text-sm font-bold text-amber-400 tabular-nums">0</span>
+          </div>
+          <div class="bg-oled-card border border-oled-border rounded-xl p-2.5">
+            <span class="text-[10px] text-neutral-400 block">Mandado</span>
+            <span id="diag-pantry-count" class="text-sm font-bold text-white tabular-nums">0</span>
           </div>
           <div class="bg-oled-card border border-oled-border rounded-xl p-2.5">
             <span class="text-[10px] text-neutral-400 block">Reglas IA</span>
-            <span id="diag-ai-count" class="text-sm font-bold text-emerald-400 tabular-nums">0</span>
+            <span id="diag-ai-count" class="text-sm font-bold text-purple-400 tabular-nums">0</span>
           </div>
         </div>
 
@@ -992,7 +1127,7 @@
           <div class="inline-flex rounded-xl bg-oled-card p-0.5 border border-oled-border">
             <label class="cursor-pointer">
               <input type="radio" name="import-mode" value="replace" checked class="peer sr-only" />
-              <span class="block px-2.5 py-1 rounded-lg text-[11px] font-semibold text-neutral-400 peer-checked:bg-blue-500/20 peer-checked:text-blue-400 transition">
+              <span class="block px-2.5 py-1 rounded-lg text-[11px] font-semibold text-neutral-400 peer-checked:bg-cyan-500/20 peer-checked:text-cyan-400 transition">
                 Reemplazar todo
               </span>
             </label>
@@ -1011,7 +1146,7 @@
             Exportar JSON
           </button>
 
-          <label class="cursor-pointer py-3 px-3 rounded-2xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/35 text-xs font-bold text-blue-400 flex items-center justify-center gap-2 transition active:scale-95">
+          <label class="cursor-pointer py-3 px-3 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-xs font-bold text-cyan-400 flex items-center justify-center gap-2 transition active:scale-95">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" /></svg>
             Importar JSON
             <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
@@ -1019,38 +1154,33 @@
         </div>
       </div>
 
-      <!-- AI Learning Memory & Demo Loader -->
+      <!-- AI Learning Memory -->
       <div class="bg-oled-elevated border border-oled-border rounded-2xl p-3.5 flex items-center justify-between gap-2">
         <div>
-          <p class="text-xs font-semibold text-white">Memoria IA y Datos de Prueba</p>
-          <p class="text-[11px] text-neutral-400 mt-0.5">Carga ejemplo multi-banco o limpia IA</p>
+          <p class="text-xs font-semibold text-white">Aprendizaje de IA Local</p>
+          <p class="text-[11px] text-neutral-400 mt-0.5">Reinicia las asociaciones aprendidas</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="loadDemoData(); closeModal('modal-settings');" class="px-2.5 py-1.5 rounded-xl bg-oled-card border border-oled-border text-[11px] font-semibold text-blue-400 hover:text-blue-300">
-            Ejemplo
-          </button>
-          <button onclick="resetAILearning()" class="px-2.5 py-1.5 rounded-xl bg-oled-card border border-oled-border text-[11px] font-semibold text-neutral-400 hover:text-white">
-            Limpiar IA
-          </button>
-        </div>
+        <button onclick="resetAILearning()" class="px-3 py-1.5 rounded-xl bg-oled-card border border-oled-border text-xs font-semibold text-neutral-300 hover:text-white">
+          Limpiar IA
+        </button>
       </div>
 
-      <!-- Protected Factory Reset (Double Confirmation) -->
+      <!-- Protected Factory Reset to $0.00 (Double Confirmation) -->
       <div class="pt-3 border-t border-oled-border space-y-2.5">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-bold uppercase tracking-wider text-rose-400">Zona de Restablecimiento</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-rose-400">Restablecimiento a $0.00</p>
           <span class="text-[10px] text-neutral-500">Doble confirmación</span>
         </div>
 
         <div id="factory-step-0">
           <button type="button" onclick="setFactoryResetStep(1)" class="w-full py-2.5 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-400 transition">
-            Restablecer de fábrica (empezar de cero)
+            Restablecer de fábrica a $0.00
           </button>
         </div>
 
         <div id="factory-step-1" class="hidden bg-rose-950/30 border border-rose-500/35 rounded-2xl p-3 space-y-2.5">
           <p class="text-xs text-rose-200 font-medium">
-            ¿Seguro que deseas borrar tus bancos, movimientos, saldos, apartados personalizados y lista de mandado?
+            ¿Seguro que deseas borrar todos tus movimientos, bancos extra, apartados y lista de mandado para empezar de cero en $0.00?
           </p>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="setFactoryResetStep(0)" class="py-2 rounded-xl bg-oled-elevated text-neutral-300 text-xs font-semibold">
@@ -1064,14 +1194,14 @@
 
         <div id="factory-step-2" class="hidden bg-rose-950/50 border border-rose-500/60 rounded-2xl p-3 space-y-2.5">
           <p class="text-xs text-white font-bold">
-            ⚠️ Última advertencia: Esta acción eliminará el almacenamiento principal y el espejo de respaldo permanentemente.
+            ⚠️ Última confirmación: Se eliminarán permanentemente los datos principales y el espejo de respaldo.
           </p>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="setFactoryResetStep(0)" class="py-2 rounded-xl bg-oled-elevated text-neutral-300 text-xs font-semibold">
               No, conservar
             </button>
             <button type="button" onclick="executeFactoryReset()" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">
-              Sí, borrar todo (2/2)
+              Sí, dejar en $0.00 (2/2)
             </button>
           </div>
         </div>
@@ -1083,115 +1213,126 @@
   <!-- JAVASCRIPT APPLICATION LOGIC                              -->
   <!-- ========================================================= -->
   <script>
-    const PRIMARY_STORAGE_KEY = 'mis_finanzas_v5_data';
-    const MIRROR_STORAGE_KEY = 'mis_finanzas_v5_backup_mirror';
-    const LEGACY_KEYS = ['mis_finanzas_v4_data', 'mis_finanzas_diario_v5', 'finanzas_periodos_despensa_v3'];
+    const PRIMARY_STORAGE_KEY = 'mis_finanzas_v6_data';
+    const MIRROR_STORAGE_KEY = 'mis_finanzas_v6_backup_mirror';
 
-    const BANK_COLOR_STYLES = {
-      blue:    { dot: 'bg-blue-500',    badge: 'bg-blue-500/15 text-blue-400 border-blue-500/30',       border: 'border-blue-500/30' },
-      purple:  { dot: 'bg-purple-500',  badge: 'bg-purple-500/15 text-purple-400 border-purple-500/30', border: 'border-purple-500/30' },
-      emerald: { dot: 'bg-emerald-500', badge: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', border: 'border-emerald-500/30' },
-      rose:    { dot: 'bg-rose-500',    badge: 'bg-rose-500/15 text-rose-400 border-rose-500/30',       border: 'border-rose-500/30' },
-      amber:   { dot: 'bg-amber-500',   badge: 'bg-amber-500/15 text-amber-400 border-amber-500/30',    border: 'border-amber-500/30' },
-      cyan:    { dot: 'bg-cyan-500',    badge: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',       border: 'border-cyan-500/30' }
+    const COLOR_PALETTE = {
+      cyan:    { dot: 'bg-cyan-400',    bar: 'bg-cyan-400',    badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',       border: 'border-cyan-500/30' },
+      blue:    { dot: 'bg-blue-500',    bar: 'bg-blue-500',    badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30',       border: 'border-blue-500/30' },
+      purple:  { dot: 'bg-purple-500',  bar: 'bg-purple-500',  badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30', border: 'border-purple-500/30' },
+      emerald: { dot: 'bg-emerald-500', bar: 'bg-emerald-500', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', border: 'border-emerald-500/30' },
+      pink:    { dot: 'bg-pink-500',    bar: 'bg-pink-500',    badge: 'bg-pink-500/15 text-pink-300 border-pink-500/30',       border: 'border-pink-500/30' },
+      rose:    { dot: 'bg-rose-500',    bar: 'bg-rose-500',    badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',       border: 'border-rose-500/30' },
+      amber:   { dot: 'bg-amber-500',   bar: 'bg-amber-500',   badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',    border: 'border-amber-500/30' },
+      indigo:  { dot: 'bg-indigo-500',  bar: 'bg-indigo-500',  badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30', border: 'border-indigo-500/30' },
+      teal:    { dot: 'bg-teal-400',    bar: 'bg-teal-400',    badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30',       border: 'border-teal-500/30' },
+      orange:  { dot: 'bg-orange-500',  bar: 'bg-orange-500',  badge: 'bg-orange-500/15 text-orange-300 border-orange-500/30', border: 'border-orange-500/30' },
+      slate:   { dot: 'bg-neutral-400', bar: 'bg-neutral-400', badge: 'bg-neutral-500/15 text-neutral-300 border-neutral-500/30', border: 'border-neutral-500/30' }
     };
 
     const DEFAULT_BANKS = [
       {
-        id: 'bank-default',
+        id: 'bank-principal',
         name: 'Tarjeta Principal',
         initialBalance: 0,
-        color: 'blue'
+        color: 'cyan'
       }
     ];
 
-    const DEFAULT_APARTADOS = [
+    const DEFAULT_CATEGORIES = [
       {
-        id: 'ap-mandado',
-        name: 'Mandado',
+        id: 'cat-mandado',
+        name: 'Mandado y Súper',
         icon: '🛒',
-        budget: 2500,
-        resetAt: 0,
-        keywords: [
-          'mandado', 'super', 'súper', 'despensa', 'walmart', 'soriana', 'heb', 'chedraui', 'aurrera',
-          'costco', 'sams', 'fruta', 'frutas', 'verduras', 'carne', 'pollo', 'leche', 'huevo', 'huevos',
-          'pan', 'tortillas', 'abarrotes', 'carniceria', 'mercado', 'tianguis', 'garrafon', 'garrafón',
-          'limpieza', 'jabon', 'jabón', 'shampoo', 'champu', 'papel', 'papel higienico', 'detergente',
-          'suavitel', 'cloro', 'pasta dental', 'desodorante', 'arroz', 'frijol', 'aceite', 'cereal'
-        ]
+        color: 'emerald',
+        keywords: ['super', 'súper', 'mandado', 'despensa', 'walmart', 'soriana', 'chedraui', 'aurrera', 'costco', 'sams', 'fruta', 'frutas', 'verduras', 'leche', 'huevo', 'huevos', 'carne', 'tortilla', 'tortillas', 'pan']
       },
       {
-        id: 'ap-comida',
-        name: 'Comida / Salidas',
+        id: 'cat-comida',
+        name: 'Comida y Bebidas',
         icon: '🍔',
-        budget: 1800,
-        resetAt: 0,
-        keywords: [
-          'comida', 'tacos', 'hamburguesa', 'hamburguesas', 'pizza', 'sushi', 'alitas', 'boneless',
-          'cafe', 'café', 'starbucks', 'desayuno', 'cena', 'lonche', 'burritos', 'mariscos', 'restaurante',
-          'salida', 'salidas', 'cine', 'boletos', 'bar', 'cerveza', 'antojo', 'nieve', 'helado',
-          'postre', 'pastel', 'didi food', 'uber eats', 'rappi', 'oxxo', 'seven', 'botana', 'refresco'
-        ]
+        color: 'amber',
+        keywords: ['tacos', 'comida', 'cena', 'desayuno', 'almuerzo', 'restaurante', 'hamburguesa', 'pizza', 'cafe', 'café', 'cafeteria', 'refresco', 'agua', 'snack', 'antojito', 'postres', 'postre', 'sushi']
       },
       {
-        id: 'ap-transporte',
-        name: 'Transporte',
+        id: 'cat-transporte',
+        name: 'Transporte y Gasolina',
         icon: '⛽',
-        budget: 1200,
-        resetAt: 0,
-        keywords: [
-          'gasolina', 'gas', 'combustible', 'uber', 'didi', 'indriver', 'taxi', 'camion', 'camión',
-          'ruta', 'metro', 'pasaje', 'estacionamiento', 'caseta', 'peaje', 'lavado', 'autolavado',
-          'llanta', 'taller', 'transporte', 'viaje'
-        ]
+        color: 'cyan',
+        keywords: ['gasolina', 'uber', 'didi', 'taxi', 'camion', 'camión', 'ruta', 'metro', 'pasaje', 'estacionamiento', 'caseta', 'aceite', 'lavado', 'llanta']
       },
       {
-        id: 'ap-servicios',
-        name: 'Servicios',
+        id: 'cat-servicios',
+        name: 'Servicios y Hogar',
         icon: '⚡',
-        budget: 1500,
-        resetAt: 0,
-        keywords: [
-          'luz', 'agua', 'cfe', 'recibo', 'internet', 'telmex', 'totalplay', 'izzi', 'megacable',
-          'telefono', 'teléfono', 'telcel', 'att', 'movistar', 'recarga', 'saldo', 'plan', 'renta',
-          'predial', 'netflix', 'spotify', 'youtube', 'disney', 'hbo', 'max', 'prime', 'amazon',
-          'suscripcion', 'suscripción', 'gas natural'
-        ]
+        color: 'blue',
+        keywords: ['luz', 'agua', 'gas', 'internet', 'telefono', 'teléfono', 'recarga', 'renta', 'mantenimiento', 'limpieza', 'jabon', 'jabón', 'detergente', 'ferreteria', 'ferretería']
       },
       {
-        id: 'ap-general',
+        id: 'cat-regalos',
+        name: 'Regalos y Detalles',
+        icon: '🎁',
+        color: 'pink',
+        keywords: ['regalo', 'cumpleanos', 'cumpleaños', 'aniversario', 'flores', 'pastel', 'detalle', 'obsequio', 'envoltorio', 'tarjeta']
+      },
+      {
+        id: 'cat-entretenimiento',
+        name: 'Entretenimiento y Salidas',
+        icon: '🎬',
+        color: 'purple',
+        keywords: ['cine', 'concierto', 'salida', 'bar', 'fiesta', 'boleteria', 'boletos', 'videojuego', 'juego', 'parque', 'museo', 'boliche']
+      },
+      {
+        id: 'cat-salud',
+        name: 'Salud y Farmacia',
+        icon: '💊',
+        color: 'rose',
+        keywords: ['farmacia', 'medicina', 'medicamento', 'doctor', 'consulta', 'dentista', 'laboratorio', 'analisis', 'análisis', 'vitaminas', 'hospital']
+      },
+      {
+        id: 'cat-ropa',
+        name: 'Ropa y Personal',
+        icon: '👕',
+        color: 'teal',
+        keywords: ['ropa', 'tenis', 'zapatos', 'camisa', 'pantalon', 'pantalón', 'corte', 'cabello', 'barberia', 'barbería', 'estetica', 'estética', 'perfume', 'crema', 'shampoo']
+      },
+      {
+        id: 'cat-educacion',
+        name: 'Educación y Trabajo',
+        icon: '📚',
+        color: 'indigo',
+        keywords: ['libro', 'cuaderno', 'impresion', 'impresión', 'copias', 'curso', 'colegiatura', 'inscripcion', 'inscripción', 'papeleria', 'papelería', 'oficina']
+      },
+      {
+        id: 'cat-suscripciones',
+        name: 'Suscripciones y Apps',
+        icon: '📱',
+        color: 'orange',
+        keywords: ['netflix', 'spotify', 'youtube', 'prime', 'disney', 'icloud', 'google', 'suscripcion', 'suscripción', 'membresia', 'membresía', 'app']
+      },
+      {
+        id: 'cat-general',
         name: 'Gastos Generales',
         icon: '📦',
-        budget: 1000,
-        resetAt: 0,
-        keywords: [
-          'general', 'varios', 'farmacia', 'medicina', 'doctor', 'consulta', 'ropa', 'tenis', 'zapatos',
-          'regalo', 'corte', 'barberia', 'peluqueria', 'gym', 'gimnasio', 'papeleria', 'copias', 'comision'
-        ]
+        color: 'slate',
+        keywords: ['general', 'varios', 'otro', 'comision', 'comisión']
       }
-    ];
-
-    const DEFAULT_PANTRY = [
-      { id: 'p-1', name: 'Shampoo', status: 'needed', updatedAt: Date.now() - 3600000 },
-      { id: 'p-2', name: 'Leche', status: 'needed', updatedAt: Date.now() - 1800000 },
-      { id: 'p-3', name: 'Huevos', status: 'needed', updatedAt: Date.now() - 900000 },
-      { id: 'p-4', name: 'Arroz', status: 'home', updatedAt: Date.now() - 86400000 },
-      { id: 'p-5', name: 'Jabón', status: 'home', updatedAt: Date.now() - 72000000 },
-      { id: 'p-6', name: 'Aceite', status: 'home', updatedAt: Date.now() - 50000000 }
     ];
 
     let state = {
       banks: [],
-      apartados: [],
-      transactions: [],
-      pantry: [],
+      categories: [],
+      apartados: [], // Starts empty (0 apartados)
+      transactions: [], // Starts empty ($0.00)
+      pantry: [], // Starts empty (0 items)
       aiLearnedRules: {},
       preferences: {
         activeTab: 'resumen',
         datePreset: 'all',
         exactDate: '',
         typeFilter: 'all',
-        accountFilter: 'all', // 'all', 'cash', 'all_cards', or specific bank.id
+        categoryFilter: 'all',
+        accountFilter: 'all',
         mandadoSubtab: 'needed'
       },
       lastSavedAt: null
@@ -1199,7 +1340,8 @@
 
     let isPersistentStorageGranted = false;
     let userManuallyOverrodeCategory = false;
-    let lastClassificationSource = 'keyword'; // 'keyword' or 'learned'
+    let lastClassificationSource = 'keyword';
+    let returnToExpenseAfterNewCat = false;
 
     // =========================================================
     // DEVICE CLOCK & DATE HELPERS
@@ -1274,7 +1416,7 @@
         tag.className = 'text-[10px] font-bold text-emerald-400';
       } else if (val === yesterday) {
         tag.textContent = 'Ayer';
-        tag.className = 'text-[10px] font-bold text-blue-400';
+        tag.className = 'text-[10px] font-bold text-cyan-400';
       } else {
         tag.textContent = formatShortDate(val);
         tag.className = 'text-[10px] font-semibold text-neutral-400';
@@ -1336,25 +1478,34 @@
     function validateAndNormalizePayload(parsed) {
       if (!parsed || typeof parsed !== 'object') return null;
 
-      const hasValidApartados = Array.isArray(parsed.apartados) && parsed.apartados.length > 0;
-      const hasValidTransactions = Array.isArray(parsed.transactions);
-      const hasValidPantry = Array.isArray(parsed.pantry);
       const hasValidBanks = Array.isArray(parsed.banks) && parsed.banks.length > 0;
+      const hasValidCategories = Array.isArray(parsed.categories) && parsed.categories.length > 0;
+      const hasValidTransactions = Array.isArray(parsed.transactions);
+      const hasValidApartados = Array.isArray(parsed.apartados);
+      const hasValidPantry = Array.isArray(parsed.pantry);
 
-      if (!hasValidApartados && !hasValidTransactions && !hasValidPantry && !hasValidBanks) {
+      if (!hasValidBanks && !hasValidCategories && !hasValidTransactions && !hasValidApartados && !hasValidPantry) {
         return null;
       }
 
       const banks = hasValidBanks
         ? parsed.banks
         : JSON.parse(JSON.stringify(DEFAULT_BANKS));
+      const categories = hasValidCategories
+        ? parsed.categories
+        : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
       const defaultBankId = banks[0].id;
+      const defaultCatId = categories.find(c => c.id === 'cat-general')?.id || categories[0].id;
 
-      // Normalize transactions so every card tx has a valid bankId
       const normalizedTxs = (hasValidTransactions ? parsed.transactions : []).map(tx => {
         const copy = { ...tx };
-        if (copy.type === 'expense' && copy.method === 'card' && !copy.bankId) {
-          copy.bankId = defaultBankId;
+        if (copy.type === 'expense') {
+          if (!copy.categoryId || !categories.some(c => c.id === copy.categoryId)) {
+            copy.categoryId = defaultCatId;
+          }
+          if (copy.method === 'card' && !copy.bankId) {
+            copy.bankId = defaultBankId;
+          }
         }
         if (copy.type === 'income' && copy.method === 'card' && !copy.bankId) {
           copy.bankId = defaultBankId;
@@ -1367,21 +1518,21 @@
 
       return {
         banks,
+        categories,
         apartados: hasValidApartados
           ? parsed.apartados.map(a => ({ resetAt: 0, ...a }))
-          : JSON.parse(JSON.stringify(DEFAULT_APARTADOS)),
+          : [],
         transactions: normalizedTxs,
-        pantry: hasValidPantry
-          ? parsed.pantry
-          : JSON.parse(JSON.stringify(DEFAULT_PANTRY)),
+        pantry: hasValidPantry ? parsed.pantry : [],
         aiLearnedRules: (parsed.aiLearnedRules && typeof parsed.aiLearnedRules === 'object')
           ? parsed.aiLearnedRules
-          : (parsed.learnedKeywords && typeof parsed.learnedKeywords === 'object' ? parsed.learnedKeywords : {}),
+          : {},
         preferences: {
           activeTab: parsed.preferences?.activeTab || 'resumen',
           datePreset: parsed.preferences?.datePreset || 'all',
           exactDate: parsed.preferences?.exactDate || '',
           typeFilter: parsed.preferences?.typeFilter || 'all',
+          categoryFilter: parsed.preferences?.categoryFilter || 'all',
           accountFilter: parsed.preferences?.accountFilter || 'all',
           mandadoSubtab: parsed.preferences?.mandadoSubtab || 'needed'
         },
@@ -1409,13 +1560,6 @@
         if (validData) recoveredFromMirror = true;
       }
 
-      if (!validData) {
-        for (const legacyKey of LEGACY_KEYS) {
-          validData = tryParseKey(legacyKey);
-          if (validData) break;
-        }
-      }
-
       if (validData) {
         state = validData;
         saveState(false);
@@ -1423,16 +1567,19 @@
           setTimeout(() => showToast('Datos restaurados desde el espejo local'), 400);
         }
       } else {
+        // Fresh start from $0.00, 0 apartados, 0 transactions, 0 pantry items
         state.banks = JSON.parse(JSON.stringify(DEFAULT_BANKS));
-        state.apartados = JSON.parse(JSON.stringify(DEFAULT_APARTADOS));
+        state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+        state.apartados = [];
         state.transactions = [];
-        state.pantry = JSON.parse(JSON.stringify(DEFAULT_PANTRY));
+        state.pantry = [];
         state.aiLearnedRules = {};
         state.preferences = {
           activeTab: 'resumen',
           datePreset: 'all',
           exactDate: '',
           typeFilter: 'all',
+          categoryFilter: 'all',
           accountFilter: 'all',
           mandadoSubtab: 'needed'
         };
@@ -1446,8 +1593,9 @@
           state.lastSavedAt = Date.now();
         }
         const serialized = JSON.stringify({
-          version: 5,
+          version: 6,
           banks: state.banks,
+          categories: state.categories,
           apartados: state.apartados,
           transactions: state.transactions,
           pantry: state.pantry,
@@ -1498,11 +1646,11 @@
           el.classList.remove('hidden');
           navBtn.classList.remove('text-neutral-500', 'hover:text-neutral-300');
           if (v === 'resumen') navBtn.classList.add('text-emerald-400');
-          if (v === 'movimientos') navBtn.classList.add('text-blue-400');
+          if (v === 'movimientos') navBtn.classList.add('text-cyan-400');
           if (v === 'mandado') navBtn.classList.add('text-amber-400');
         } else {
           el.classList.add('hidden');
-          navBtn.classList.remove('text-emerald-400', 'text-blue-400', 'text-amber-400');
+          navBtn.classList.remove('text-emerald-400', 'text-cyan-400', 'text-amber-400');
           navBtn.classList.add('text-neutral-500', 'hover:text-neutral-300');
         }
       });
@@ -1512,7 +1660,7 @@
         titleEl.textContent = 'Mis Finanzas';
       } else if (tabName === 'movimientos') {
         titleEl.textContent = 'Movimientos';
-        renderAccountFilterPills();
+        populateMovementFilters();
         renderTransactions();
       } else if (tabName === 'mandado') {
         titleEl.textContent = 'Mandado';
@@ -1523,7 +1671,7 @@
     }
 
     // =========================================================
-    // FORMATTING & TEXT HELPERS
+    // FORMATTING & LOOKUP HELPERS
     // =========================================================
     function formatMoney(amount) {
       const num = Number(amount) || 0;
@@ -1554,21 +1702,25 @@
     }
 
     function getBankById(bankId) {
-      return state.banks.find(b => b.id === bankId) || state.banks[0] || { id: 'bank-default', name: 'Tarjeta Principal', color: 'blue', initialBalance: 0 };
+      return state.banks.find(b => b.id === bankId) || state.banks[0] || { id: 'bank-principal', name: 'Tarjeta Principal', color: 'cyan', initialBalance: 0 };
+    }
+
+    function getCategoryById(catId) {
+      return state.categories.find(c => c.id === catId) || state.categories.find(c => c.id === 'cat-general') || state.categories[0];
     }
 
     // =========================================================
-    // LOCAL AI EXPENSE CLASSIFIER
+    // LOCAL AI CATEGORY CLASSIFIER + LEARNING ENGINE
     // =========================================================
-    function classifyExpense(inputText) {
+    function classifyExpenseCategory(inputText) {
       const clean = normalizeText(inputText);
       if (!clean || clean.length < 2) return null;
 
       const words = clean.split(/\s+/);
 
-      // 1. Check user's learned rules first
+      // 1. Check user's learned rules first (exact phrase then individual words)
       if (state.aiLearnedRules[clean]) {
-        const exists = state.apartados.find(a => a.id === state.aiLearnedRules[clean]);
+        const exists = state.categories.find(c => c.id === state.aiLearnedRules[clean]);
         if (exists) {
           lastClassificationSource = 'learned';
           return exists;
@@ -1576,7 +1728,7 @@
       }
       for (const word of words) {
         if (word.length >= 3 && state.aiLearnedRules[word]) {
-          const exists = state.apartados.find(a => a.id === state.aiLearnedRules[word]);
+          const exists = state.categories.find(c => c.id === state.aiLearnedRules[word]);
           if (exists) {
             lastClassificationSource = 'learned';
             return exists;
@@ -1584,20 +1736,21 @@
         }
       }
 
-      // 2. Score against each Apartado's keyword list
+      // 2. Score against each category's keywords
       let bestMatch = null;
       let highestScore = 0;
 
-      for (const ap of state.apartados) {
+      for (const cat of state.categories) {
+        if (cat.id === 'cat-general') continue;
         let score = 0;
-        const apKeywords = (ap.keywords || []).map(k => normalizeText(k));
-        const apNameNorm = normalizeText(ap.name);
+        const catKeywords = (cat.keywords || []).map(k => normalizeText(k));
+        const catNameNorm = normalizeText(cat.name);
 
-        if (clean.includes(apNameNorm) || apNameNorm.includes(clean)) {
+        if (clean.includes(catNameNorm) || catNameNorm.includes(clean)) {
           score += 5;
         }
 
-        for (const kw of apKeywords) {
+        for (const kw of catKeywords) {
           if (!kw) continue;
           if (clean === kw) {
             score += 10;
@@ -1614,7 +1767,7 @@
 
         if (score > highestScore) {
           highestScore = score;
-          bestMatch = ap;
+          bestMatch = cat;
         }
       }
 
@@ -1623,10 +1776,10 @@
         return bestMatch;
       }
 
-      // 3. Fallback to Gastos Generales
-      if (clean.length >= 3) {
+      // 3. Default fallback: Gastos Generales
+      if (clean.length >= 2) {
         lastClassificationSource = 'keyword';
-        return state.apartados.find(a => a.id === 'ap-general') || state.apartados[state.apartados.length - 1] || null;
+        return state.categories.find(c => c.id === 'cat-general') || state.categories[state.categories.length - 1] || null;
       }
 
       return null;
@@ -1635,28 +1788,28 @@
     function handleExpenseNameInput(val) {
       if (userManuallyOverrodeCategory) return;
 
-      const detected = classifyExpense(val);
+      const detected = classifyExpenseCategory(val);
       const badge = document.getElementById('ai-status-badge');
-      const select = document.getElementById('exp-apartado');
+      const select = document.getElementById('exp-category');
 
       if (detected) {
         select.value = detected.id;
         badge.innerHTML = lastClassificationSource === 'learned'
-          ? `🧠 Aprendido por IA: <span>${escapeHtml(detected.name)}</span>`
-          : `✨ IA detectó: <span>${escapeHtml(detected.name)}</span>`;
+          ? `IA aprendió: <span>${escapeHtml(detected.name)}</span>`
+          : `IA detectó: <span>${escapeHtml(detected.name)}</span>`;
         badge.classList.remove('hidden');
       } else {
         badge.classList.add('hidden');
       }
     }
 
-    function handleManualApartadoChange() {
+    function handleManualCategoryChange() {
       userManuallyOverrodeCategory = true;
       document.getElementById('ai-status-badge').classList.add('hidden');
     }
 
     // =========================================================
-    // BALANCE CALCULATIONS (PER BANK, CASH, TODAY & APARTADOS)
+    // BALANCE & BREAKDOWN CALCULATIONS
     // =========================================================
     function calculateBalances() {
       const today = getTodayISO();
@@ -1669,13 +1822,20 @@
       let cashBalance = 0;
       let todayIncome = 0;
       let todaySpent = 0;
-      const spentByApartado = {};
+      let totalExpensesAllTime = 0;
 
+      const spentByCategory = {};
+      state.categories.forEach(c => {
+        spentByCategory[c.id] = 0;
+      });
+
+      const spentByApartado = {};
       state.apartados.forEach(ap => {
         spentByApartado[ap.id] = 0;
       });
 
-      const defaultBankId = state.banks[0]?.id || 'bank-default';
+      const defaultBankId = state.banks[0]?.id || 'bank-principal';
+      const defaultCatId = state.categories.find(c => c.id === 'cat-general')?.id || state.categories[0]?.id;
 
       for (const tx of state.transactions) {
         const amt = Number(tx.amount) || 0;
@@ -1693,6 +1853,8 @@
           }
         } else if (tx.type === 'expense') {
           if (txDate === today) todaySpent += amt;
+          totalExpensesAllTime += amt;
+
           if (tx.method === 'card') {
             const targetBankId = (tx.bankId && Object.prototype.hasOwnProperty.call(bankBalances, tx.bankId))
               ? tx.bankId
@@ -1702,6 +1864,15 @@
             cashBalance -= amt;
           }
 
+          // Category spending breakdown
+          const catId = (tx.categoryId && Object.prototype.hasOwnProperty.call(spentByCategory, tx.categoryId))
+            ? tx.categoryId
+            : defaultCatId;
+          if (catId) {
+            spentByCategory[catId] = (spentByCategory[catId] || 0) + amt;
+          }
+
+          // Optional Apartado spending
           if (tx.apartadoId && Object.prototype.hasOwnProperty.call(spentByApartado, tx.apartadoId)) {
             const ap = state.apartados.find(a => a.id === tx.apartadoId);
             const resetAt = ap?.resetAt || 0;
@@ -1739,6 +1910,8 @@
         cashBalance,
         todayIncome,
         todaySpent,
+        totalExpensesAllTime,
+        spentByCategory,
         spentByApartado
       };
     }
@@ -1755,18 +1928,18 @@
       document.getElementById('resumen-cash-balance').textContent = formatMoney(balances.cashBalance);
 
       const bankCount = state.banks.length;
-      document.getElementById('resumen-cards-label').textContent = bankCount === 1 ? state.banks[0].name : 'Total Tarjetas';
-      document.getElementById('resumen-cards-count-badge').textContent = bankCount === 1 ? '1 tarjeta' : `${bankCount} bancos`;
-      document.getElementById('btn-withdraw-transfer-label').textContent = bankCount > 1 ? 'Retiro / Transferir' : 'Retirar Efectivo';
+      document.getElementById('resumen-cards-label').textContent = bankCount === 1 ? state.banks[0].name : 'Total en Tarjetas';
+      document.getElementById('resumen-cards-count-badge').textContent = bankCount === 1 ? '1 cuenta' : `${bankCount} bancos`;
 
       document.getElementById('today-income-pill').textContent = `+${formatMoney(balances.todayIncome)}`;
       document.getElementById('today-spent-pill').textContent = `-${formatMoney(balances.todaySpent)}`;
 
       renderBanksList(balances.bankBalances);
-      renderApartados(balances.spentByApartado);
+      renderCategoriesBreakdown(balances.spentByCategory, balances.totalExpensesAllTime);
+      renderApartadosSection(balances.spentByApartado);
 
       // Tab 2: Movimientos
-      renderAccountFilterPills();
+      populateMovementFilters();
       renderTransactions();
 
       // Tab 3: Mandado
@@ -1779,14 +1952,14 @@
       container.innerHTML = '';
 
       if (state.banks.length === 1) {
-        subtitle.textContent = 'Tienes 1 tarjeta registrada (se selecciona automáticamente)';
+        subtitle.textContent = '1 tarjeta activa (se selecciona automáticamente al registrar)';
       } else {
-        subtitle.textContent = `Tienes ${state.banks.length} cuentas/tarjetas separadas`;
+        subtitle.textContent = `${state.banks.length} cuentas/tarjetas separadas`;
       }
 
       state.banks.forEach(bank => {
         const bal = bankBalances[bank.id] || 0;
-        const style = BANK_COLOR_STYLES[bank.color] || BANK_COLOR_STYLES.blue;
+        const style = COLOR_PALETTE[bank.color] || COLOR_PALETTE.cyan;
 
         const card = document.createElement('div');
         card.className = `bg-oled-card border ${style.border} rounded-2xl p-4 flex items-center justify-between gap-3 transition hover:bg-oled-elevated/60`;
@@ -1797,9 +1970,7 @@
               <span class="w-3.5 h-3.5 rounded-full ${style.dot}"></span>
             </div>
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <h3 class="text-sm font-bold text-white truncate">${escapeHtml(bank.name)}</h3>
-              </div>
+              <h3 class="text-sm font-bold text-white truncate">${escapeHtml(bank.name)}</h3>
               <p class="text-lg font-extrabold text-white tabular-nums mt-0.5">${formatMoney(bal)}</p>
             </div>
           </div>
@@ -1814,19 +1985,79 @@
       });
     }
 
-    function renderApartados(spentByApartado) {
-      const container = document.getElementById('apartados-list');
+    function renderCategoriesBreakdown(spentByCategory, totalExpenses) {
+      const container = document.getElementById('categories-breakdown-container');
       container.innerHTML = '';
 
-      let totalAllocated = 0;
-      let totalSpentAllEnvelopes = 0;
+      const activeCats = state.categories
+        .map(cat => ({ ...cat, spent: spentByCategory[cat.id] || 0 }))
+        .filter(cat => cat.spent > 0)
+        .sort((a, b) => b.spent - a.spent);
+
+      if (activeCats.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-4 space-y-2">
+            <p class="text-xs sm:text-sm font-medium text-neutral-400">Aún no hay gastos registrados</p>
+            <p class="text-[11px] text-neutral-500">Tienes ${state.categories.length} categorías listas. Cuando registres tu primer gasto, aquí verás el desglose visual por categoría.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const list = document.createElement('div');
+      list.className = 'space-y-3.5';
+
+      activeCats.forEach(cat => {
+        const pct = totalExpenses > 0 ? Math.round((cat.spent / totalExpenses) * 100) : 0;
+        const style = COLOR_PALETTE[cat.color] || COLOR_PALETTE.slate;
+
+        const row = document.createElement('div');
+        row.className = 'space-y-1.5';
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-base">${escapeHtml(cat.icon)}</span>
+              <span class="font-semibold text-white truncate">${escapeHtml(cat.name)}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${style.badge} tabular-nums">${pct}%</span>
+            </div>
+            <span class="font-bold text-neutral-200 tabular-nums shrink-0">${formatMoney(cat.spent)}</span>
+          </div>
+          <div class="w-full h-2 bg-oled-elevated rounded-full overflow-hidden">
+            <div class="h-full rounded-full ${style.bar} transition-all duration-500" style="width: ${pct}%"></div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      container.appendChild(list);
+    }
+
+    function renderApartadosSection(spentByApartado) {
+      const container = document.getElementById('apartados-container');
+      container.innerHTML = '';
+
+      if (state.apartados.length === 0) {
+        container.innerHTML = `
+          <div class="bg-oled-card border border-oled-border rounded-3xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <p class="text-sm font-semibold text-neutral-200">Sin apartados activos</p>
+              <p class="text-xs text-neutral-400">Tus gastos funcionan directo con categorías. Si deseas vigilar un presupuesto puntual (ej. un regalo o un viaje), créalo aquí.</p>
+            </div>
+            <button onclick="openAddApartadoModal()" class="shrink-0 px-4 py-2.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-400 text-xs font-bold transition active:scale-95">
+              + Crear apartado
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
 
       state.apartados.forEach(ap => {
         const budget = Number(ap.budget) || 0;
         const spent = spentByApartado[ap.id] || 0;
         const remaining = budget - spent;
-        totalAllocated += budget;
-        totalSpentAllEnvelopes += spent;
 
         let pctRemaining = 0;
         if (budget > 0) {
@@ -1869,7 +2100,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
                 </svg>
               </button>
-              <button onclick="openEditApartadoModal('${ap.id}')" title="Editar apartado" class="p-1.5 rounded-lg text-neutral-500 hover:text-white hover:bg-oled-elevated transition">
+              <button onclick="openEditApartadoModal('${ap.id}')" title="Editar o eliminar apartado" class="p-1.5 rounded-lg text-neutral-500 hover:text-white hover:bg-oled-elevated transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
                 </svg>
@@ -1898,11 +2129,10 @@
           </div>
         `;
 
-        container.appendChild(card);
+        grid.appendChild(card);
       });
 
-      document.getElementById('total-envelopes-spent').textContent =
-        `${formatMoney(totalSpentAllEnvelopes)} / ${formatMoney(totalAllocated)}`;
+      container.appendChild(grid);
     }
 
     function resetApartadoCounter(id) {
@@ -1923,7 +2153,7 @@
       document.getElementById('bank-name').value = '';
       document.getElementById('bank-balance-label').textContent = 'Saldo inicial ($)';
       document.getElementById('bank-balance-input').value = '';
-      document.querySelector('input[name="bank-color"][value="blue"]').checked = true;
+      document.querySelector('input[name="bank-color"][value="cyan"]').checked = true;
       document.getElementById('btn-delete-bank').classList.add('hidden');
       openModal('modal-bank');
       setTimeout(() => document.getElementById('bank-name').focus(), 100);
@@ -1942,7 +2172,7 @@
       document.getElementById('bank-balance-label').textContent = 'Saldo actual en esta tarjeta ($)';
       document.getElementById('bank-balance-input').value = currentBal.toFixed(2);
 
-      const colorRadio = document.querySelector(`input[name="bank-color"][value="${bank.color || 'blue'}"]`);
+      const colorRadio = document.querySelector(`input[name="bank-color"][value="${bank.color || 'cyan'}"]`);
       if (colorRadio) colorRadio.checked = true;
 
       const delBtn = document.getElementById('btn-delete-bank');
@@ -1957,7 +2187,7 @@
       const id = document.getElementById('bank-id').value;
       const name = document.getElementById('bank-name').value.trim();
       const desiredBalance = parseFloat(document.getElementById('bank-balance-input').value) || 0;
-      const color = document.querySelector('input[name="bank-color"]:checked')?.value || 'blue';
+      const color = document.querySelector('input[name="bank-color"]:checked')?.value || 'cyan';
 
       if (!name) return;
 
@@ -1994,7 +2224,6 @@
       state.banks = state.banks.filter(b => b.id !== id);
       const fallbackBankId = state.banks[0].id;
 
-      // Reassign orphaned transactions to remaining primary bank
       state.transactions.forEach(tx => {
         if (tx.bankId === id) tx.bankId = fallbackBankId;
         if (tx.fromBankId === id) tx.fromBankId = fallbackBankId;
@@ -2012,8 +2241,97 @@
     }
 
     // =========================================================
-    // TAB 2: MOVIMIENTOS (DAY, EXPENSE & BANK SEARCH)
+    // CUSTOM CATEGORY CREATION
     // =========================================================
+    function openCategoryModal(fromExpense = false) {
+      returnToExpenseAfterNewCat = fromExpense;
+      document.getElementById('form-category').reset();
+      document.getElementById('cat-icon').value = '🏷️';
+      document.querySelector('input[name="cat-color"][value="emerald"]').checked = true;
+      openModal('modal-category');
+      setTimeout(() => document.getElementById('cat-name').focus(), 100);
+    }
+
+    function handleCategorySubmit(e) {
+      e.preventDefault();
+      const icon = document.getElementById('cat-icon').value.trim() || '🏷️';
+      const name = document.getElementById('cat-name').value.trim();
+      const color = document.querySelector('input[name="cat-color"]:checked')?.value || 'emerald';
+      const keywords = document.getElementById('cat-keywords').value
+        .split(',')
+        .map(k => k.trim().toLowerCase())
+        .filter(Boolean);
+
+      if (!name) return;
+
+      const newCat = {
+        id: 'cat-' + Date.now(),
+        name,
+        icon,
+        color,
+        keywords
+      };
+
+      state.categories.push(newCat);
+      saveState();
+      renderAll();
+      closeModal('modal-category');
+      showToast(`Categoría "${name}" creada`);
+
+      if (returnToExpenseAfterNewCat) {
+        populateExpenseCategorySelect();
+        document.getElementById('exp-category').value = newCat.id;
+        userManuallyOverrodeCategory = true;
+        document.getElementById('ai-status-badge').classList.add('hidden');
+        returnToExpenseAfterNewCat = false;
+      }
+    }
+
+    // =========================================================
+    // TAB 2: MOVIMIENTOS (COMBINABLE FILTERS & DYNAMIC SUMMARY)
+    // =========================================================
+    function populateMovementFilters() {
+      const catSelect = document.getElementById('mov-category-filter');
+      const accSelect = document.getElementById('mov-account-filter');
+      if (!catSelect || !accSelect) return;
+
+      const savedCat = state.preferences.categoryFilter || 'all';
+      catSelect.innerHTML = '<option value="all">Todas las categorías</option>';
+      state.categories.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = `${c.icon} ${c.name}`;
+        catSelect.appendChild(opt);
+      });
+      catSelect.value = state.categories.some(c => c.id === savedCat) ? savedCat : 'all';
+
+      const savedAcc = state.preferences.accountFilter || 'all';
+      accSelect.innerHTML = `
+        <option value="all">Todas las cuentas</option>
+        <option value="cash">💵 Efectivo</option>
+        <option value="all_cards">💳 Todas las tarjetas</option>
+      `;
+      state.banks.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        opt.textContent = `🏦 ${b.name}`;
+        accSelect.appendChild(opt);
+      });
+      accSelect.value = savedAcc;
+    }
+
+    function handleCategoryFilterChange(val) {
+      state.preferences.categoryFilter = val;
+      saveState(false);
+      renderTransactions();
+    }
+
+    function handleAccountFilterChange(val) {
+      state.preferences.accountFilter = val;
+      saveState(false);
+      renderTransactions();
+    }
+
     function setDatePreset(preset, shouldSave = true) {
       state.preferences.datePreset = preset;
       const exactInput = document.getElementById('mov-exact-date');
@@ -2069,43 +2387,6 @@
       renderTransactions();
     }
 
-    function renderAccountFilterPills() {
-      const container = document.getElementById('account-filter-pills');
-      if (!container) return;
-
-      const currentAcc = state.preferences.accountFilter || 'all';
-      const pills = [
-        { id: 'all', label: 'Todas las cuentas' },
-        { id: 'cash', label: '💵 Efectivo' },
-        { id: 'all_cards', label: '💳 Todas las tarjetas' }
-      ];
-
-      if (state.banks.length > 1) {
-        state.banks.forEach(b => {
-          pills.push({ id: b.id, label: `🏦 ${b.name}` });
-        });
-      }
-
-      container.innerHTML = '';
-      pills.forEach(p => {
-        const btn = document.createElement('button');
-        const active = currentAcc === p.id;
-        btn.className = active
-          ? 'shrink-0 px-3 py-1 rounded-lg text-xs font-semibold bg-blue-500/20 text-blue-400 border border-blue-500/40 transition'
-          : 'shrink-0 px-3 py-1 rounded-lg text-xs font-semibold bg-oled-card text-neutral-400 border border-oled-border hover:text-white transition';
-        btn.textContent = p.label;
-        btn.onclick = () => setAccountFilter(p.id);
-        container.appendChild(btn);
-      });
-    }
-
-    function setAccountFilter(accId) {
-      state.preferences.accountFilter = accId;
-      saveState(false);
-      renderAccountFilterPills();
-      renderTransactions();
-    }
-
     function setTypeFilter(type, shouldSave = true) {
       state.preferences.typeFilter = type;
       document.querySelectorAll('.type-filter-btn').forEach(btn => {
@@ -2136,38 +2417,19 @@
       const yesterday = addDaysISO(today, -1);
       const sevenDaysAgo = addDaysISO(today, -6);
       const currentMonthPrefix = today.slice(0, 7);
-      const { datePreset, exactDate, typeFilter, accountFilter } = state.preferences;
+      const { datePreset, exactDate, typeFilter, categoryFilter, accountFilter } = state.preferences;
 
-      const dateFiltered = state.transactions.filter(tx => {
+      const filtered = state.transactions.filter(tx => {
         const txDate = tx.date || today;
-        if (datePreset === 'today') return txDate === today;
-        if (datePreset === 'yesterday') return txDate === yesterday;
-        if (datePreset === 'last7') return txDate >= sevenDaysAgo && txDate <= today;
-        if (datePreset === 'month') return txDate.startsWith(currentMonthPrefix);
-        if (datePreset === 'exact' && exactDate) return txDate === exactDate;
-        return true;
-      });
 
-      let rangeSpent = 0;
-      let rangeIncome = 0;
-      dateFiltered.forEach(tx => {
-        const amt = Number(tx.amount) || 0;
-        if (tx.type === 'expense') rangeSpent += amt;
-        if (tx.type === 'income') rangeIncome += amt;
-      });
+        // Date filter
+        if (datePreset === 'today' && txDate !== today) return false;
+        if (datePreset === 'yesterday' && txDate !== yesterday) return false;
+        if (datePreset === 'last7' && (txDate < sevenDaysAgo || txDate > today)) return false;
+        if (datePreset === 'month' && !txDate.startsWith(currentMonthPrefix)) return false;
+        if (datePreset === 'exact' && exactDate && txDate !== exactDate) return false;
 
-      const summaryLabel = document.getElementById('mov-summary-label');
-      if (datePreset === 'today') summaryLabel.textContent = 'Total de Hoy:';
-      else if (datePreset === 'yesterday') summaryLabel.textContent = 'Total de Ayer:';
-      else if (datePreset === 'last7') summaryLabel.textContent = 'Últimos 7 días:';
-      else if (datePreset === 'month') summaryLabel.textContent = 'Total de este mes:';
-      else if (datePreset === 'exact' && exactDate) summaryLabel.textContent = `Total del ${formatShortDate(exactDate)}:`;
-      else summaryLabel.textContent = 'Total acumulado:';
-
-      document.getElementById('mov-filtered-spent').textContent = `-${formatMoney(rangeSpent)} gastado`;
-      document.getElementById('mov-filtered-income').textContent = `+${formatMoney(rangeIncome)} ingresado`;
-
-      const filtered = dateFiltered.filter(tx => {
+        // Type filter
         if (typeFilter !== 'all') {
           if (typeFilter === 'withdraw') {
             if (tx.type !== 'withdraw' && tx.type !== 'transfer') return false;
@@ -2176,6 +2438,12 @@
           }
         }
 
+        // Category filter
+        if (categoryFilter !== 'all') {
+          if (tx.type !== 'expense' || tx.categoryId !== categoryFilter) return false;
+        }
+
+        // Account / Bank filter
         if (accountFilter !== 'all') {
           if (accountFilter === 'cash') {
             const involvesCash = tx.method === 'cash' || tx.type === 'withdraw';
@@ -2184,33 +2452,64 @@
             const involvesCard = tx.method === 'card' || tx.type === 'withdraw' || tx.type === 'transfer';
             if (!involvesCard) return false;
           } else {
-            // Specific bank id
             const matchesBank = tx.bankId === accountFilter || tx.fromBankId === accountFilter || tx.toBankId === accountFilter;
             if (!matchesBank) return false;
           }
         }
 
+        // Text search
         if (searchQuery) {
-          const ap = state.apartados.find(a => a.id === tx.apartadoId);
+          const cat = tx.type === 'expense' ? getCategoryById(tx.categoryId) : null;
+          const catName = cat ? cat.name : '';
+          const ap = tx.apartadoId ? state.apartados.find(a => a.id === tx.apartadoId) : null;
           const apName = ap ? ap.name : '';
           const bankNames = [tx.bankId, tx.fromBankId, tx.toBankId]
             .filter(Boolean)
             .map(id => getBankById(id).name)
             .join(' ');
           const friendlyDate = formatFriendlyTxDateTime(tx);
-          const haystack = normalizeText(`${tx.name} ${apName} ${bankNames} ${friendlyDate} ${tx.date || ''}`);
+          const haystack = normalizeText(`${tx.name} ${catName} ${apName} ${bankNames} ${friendlyDate} ${tx.date || ''}`);
           if (!haystack.includes(searchQuery)) return false;
         }
+
         return true;
       });
 
-      countBadge.textContent = `${filtered.length}`;
+      // Dynamic summary totals for active filter
+      let filteredIncome = 0;
+      let filteredSpent = 0;
+      filtered.forEach(tx => {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'income') filteredIncome += amt;
+        if (tx.type === 'expense') filteredSpent += amt;
+      });
+      const filteredBalance = filteredIncome - filteredSpent;
+
+      const summaryLabel = document.getElementById('mov-summary-label');
+      if (datePreset === 'today') summaryLabel.textContent = 'Resumen de Hoy:';
+      else if (datePreset === 'yesterday') summaryLabel.textContent = 'Resumen de Ayer:';
+      else if (datePreset === 'last7') summaryLabel.textContent = 'Resumen últimos 7 días:';
+      else if (datePreset === 'month') summaryLabel.textContent = 'Resumen de este mes:';
+      else if (datePreset === 'exact' && exactDate) summaryLabel.textContent = `Resumen del ${formatShortDate(exactDate)}:`;
+      else summaryLabel.textContent = 'Resumen del filtro activo:';
+
+      document.getElementById('mov-filtered-income').textContent = `+${formatMoney(filteredIncome)}`;
+      document.getElementById('mov-filtered-spent').textContent = `-${formatMoney(filteredSpent)}`;
+      const balEl = document.getElementById('mov-filtered-balance');
+      balEl.textContent = formatMoney(filteredBalance);
+      balEl.className = filteredBalance > 0
+        ? 'font-extrabold text-emerald-400'
+        : filteredBalance < 0
+          ? 'font-extrabold text-rose-400'
+          : 'font-extrabold text-white';
+
+      countBadge.textContent = `${filtered.length} mov.`;
 
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="bg-oled-card border border-oled-border rounded-2xl p-8 text-center">
             <p class="text-sm font-medium text-neutral-400">No se encontraron movimientos</p>
-            <p class="text-xs text-neutral-500 mt-1">Ajusta los filtros de fecha, cuenta o búsqueda.</p>
+            <p class="text-xs text-neutral-500 mt-1">Usa el botón "+ Gasto" o "+ Ingreso" para comenzar desde $0.00.</p>
           </div>
         `;
         return;
@@ -2228,48 +2527,57 @@
         const displayDate = formatFriendlyTxDateTime(tx);
         let icon = '💸';
         let title = escapeHtml(tx.name);
-        let subtitle = '';
+        let badgesHtml = '';
         let amountHtml = '';
-        let methodBadge = '';
 
         if (tx.type === 'income') {
           icon = '💰';
-          subtitle = 'Ingreso';
           amountHtml = `<span class="text-sm sm:text-base font-bold text-emerald-400 tabular-nums">+${formatMoney(tx.amount)}</span>`;
           if (tx.method === 'card') {
             const bank = getBankById(tx.bankId);
-            const bStyle = BANK_COLOR_STYLES[bank.color] || BANK_COLOR_STYLES.blue;
-            methodBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md border ${bStyle.badge}">💳 ${escapeHtml(bank.name)}</span>`;
+            const bStyle = COLOR_PALETTE[bank.color] || COLOR_PALETTE.cyan;
+            badgesHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ${bStyle.badge}">💳 ${escapeHtml(bank.name)}</span>`;
           } else {
-            methodBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">💵 Efectivo</span>`;
+            badgesHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">💵 Efectivo</span>`;
           }
         } else if (tx.type === 'withdraw') {
           const fromBank = getBankById(tx.fromBankId);
           icon = '🏧';
           title = tx.name ? escapeHtml(tx.name) : 'Retiro de Efectivo';
-          subtitle = `${escapeHtml(fromBank.name)} → Efectivo`;
-          amountHtml = `<span class="text-sm sm:text-base font-bold text-blue-400 tabular-nums">${formatMoney(tx.amount)}</span>`;
-          methodBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-300 border border-blue-500/20">Retiro</span>`;
+          amountHtml = `<span class="text-sm sm:text-base font-bold text-cyan-400 tabular-nums">${formatMoney(tx.amount)}</span>`;
+          badgesHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${escapeHtml(fromBank.name)} → Efectivo</span>`;
         } else if (tx.type === 'transfer') {
           const fromBank = getBankById(tx.fromBankId);
           const toBank = getBankById(tx.toBankId);
           icon = '⇄';
           title = tx.name ? escapeHtml(tx.name) : 'Transferencia';
-          subtitle = `${escapeHtml(fromBank.name)} → ${escapeHtml(toBank.name)}`;
           amountHtml = `<span class="text-sm sm:text-base font-bold text-purple-400 tabular-nums">${formatMoney(tx.amount)}</span>`;
-          methodBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-300 border border-purple-500/20">Entre bancos</span>`;
+          badgesHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/30">${escapeHtml(fromBank.name)} → ${escapeHtml(toBank.name)}</span>`;
         } else {
-          const ap = state.apartados.find(a => a.id === tx.apartadoId);
-          icon = ap ? ap.icon : '📦';
-          subtitle = escapeHtml(ap ? ap.name : 'General');
+          // Expense with Category badge + Bank/Cash badge + Optional Apartado badge
+          const cat = getCategoryById(tx.categoryId);
+          const catStyle = COLOR_PALETTE[cat?.color] || COLOR_PALETTE.slate;
+          icon = cat ? cat.icon : '📦';
           amountHtml = `<span class="text-sm sm:text-base font-bold text-rose-400 tabular-nums">-${formatMoney(tx.amount)}</span>`;
+
+          const catBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ${catStyle.badge}">${escapeHtml(cat ? cat.name : 'General')}</span>`;
+          let accountBadge = '';
           if (tx.method === 'card') {
             const bank = getBankById(tx.bankId);
-            const bStyle = BANK_COLOR_STYLES[bank.color] || BANK_COLOR_STYLES.blue;
-            methodBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md border ${bStyle.badge}">💳 ${escapeHtml(bank.name)}</span>`;
+            accountBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-oled-elevated text-neutral-300 border border-oled-border">💳 ${escapeHtml(bank.name)}</span>`;
           } else {
-            methodBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-oled-elevated text-emerald-400 border border-oled-border">💵 Efectivo</span>`;
+            accountBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-oled-elevated text-emerald-400 border border-oled-border">💵 Efectivo</span>`;
           }
+
+          let apBadge = '';
+          if (tx.apartadoId) {
+            const ap = state.apartados.find(a => a.id === tx.apartadoId);
+            if (ap) {
+              apBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(ap.icon)} ${escapeHtml(ap.name)}</span>`;
+            }
+          }
+
+          badgesHtml = `${catBadge} ${accountBadge} ${apBadge}`;
         }
 
         const item = document.createElement('div');
@@ -2283,17 +2591,15 @@
             <div class="min-w-0">
               <p class="text-sm font-semibold text-white truncate">${title}</p>
               <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                <span class="text-[11px] font-medium text-neutral-400">${subtitle}</span>
-                <span class="text-neutral-700">•</span>
-                ${methodBadge}
-                <span class="text-[10px] font-medium text-neutral-300 bg-oled-elevated px-2 py-0.5 rounded-md border border-oled-border tabular-nums">${displayDate}</span>
+                ${badgesHtml}
+                <span class="text-[10px] font-medium text-neutral-400 bg-oled-elevated px-2 py-0.5 rounded-md border border-oled-border tabular-nums">${displayDate}</span>
               </div>
             </div>
           </div>
 
           <div class="flex items-center gap-1 shrink-0">
             <div class="text-right mr-1">${amountHtml}</div>
-            <button onclick="openEditTransactionModal('${tx.id}')" title="Editar movimiento" class="p-2 rounded-xl text-neutral-500 hover:text-blue-400 hover:bg-blue-500/10 transition">
+            <button onclick="openEditTransactionModal('${tx.id}')" title="Editar movimiento" class="p-2 rounded-xl text-neutral-500 hover:text-cyan-400 hover:bg-cyan-500/10 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
               </svg>
@@ -2349,6 +2655,7 @@
         'compre', 'compré', 'ya compre', 'ya compré', 'rellene', 'rellené',
         'tengo', 'ya tengo', 'hay', 'en casa', 'surti', 'surtí'
       ];
+      const neutralAddTriggers = ['agregar', 'anotar', 'añadir', 'apuntar'];
 
       let cleaned = text;
 
@@ -2366,6 +2673,10 @@
           detectedStatus = 'home';
           cleaned = cleaned.replace(new RegExp(trig, 'gi'), '');
         }
+      }
+
+      for (const trig of neutralAddTriggers) {
+        cleaned = cleaned.replace(new RegExp(`\\b${trig}\\b`, 'gi'), '');
       }
 
       const rawItems = cleaned
@@ -2452,8 +2763,8 @@
       const checkoutSub = document.getElementById('pantry-checkout-subtitle');
       if (checkoutSub) {
         checkoutSub.textContent = neededItems.length > 0
-          ? `Anota el total de los ${neededItems.length} artículos directo en Mandado`
-          : 'Anota el total pagado directo en el apartado Mandado';
+          ? `Anota el total de los ${neededItems.length} artículos con categoría Mandado y Súper`
+          : 'Anota el total pagado con categoría Mandado y Súper';
       }
 
       const navDot = document.getElementById('nav-mandado-dot');
@@ -2468,8 +2779,8 @@
       if (neededItems.length === 0) {
         neededContainer.innerHTML = `
           <div class="bg-oled-card border border-oled-border rounded-2xl p-8 text-center">
-            <p class="text-sm font-semibold text-neutral-300">¡No te falta nada por comprar!</p>
-            <p class="text-xs text-neutral-500 mt-1">Cuando se termine algo en casa, márcalo y aparecerá aquí.</p>
+            <p class="text-sm font-semibold text-neutral-300">Lista "Por comprar" vacía</p>
+            <p class="text-xs text-neutral-500 mt-1">Escribe arriba lo que te hace falta (ej. "Falta leche y huevos") para ir armando tu lista.</p>
           </div>
         `;
       } else {
@@ -2544,17 +2855,17 @@
       openExpenseModal();
       const nameInput = document.getElementById('exp-name');
       nameInput.value = 'Compra de mandado';
-      const mandadoAp = state.apartados.find(a => a.id === 'ap-mandado');
-      if (mandadoAp) {
-        document.getElementById('exp-apartado').value = mandadoAp.id;
-        document.getElementById('ai-status-badge').innerHTML = `✨ IA detectó: <span>${escapeHtml(mandadoAp.name)}</span>`;
+      const mandadoCat = state.categories.find(c => c.id === 'cat-mandado');
+      if (mandadoCat) {
+        document.getElementById('exp-category').value = mandadoCat.id;
+        document.getElementById('ai-status-badge').innerHTML = `IA detectó: <span>${escapeHtml(mandadoCat.name)}</span>`;
         document.getElementById('ai-status-badge').classList.remove('hidden');
       }
       setTimeout(() => document.getElementById('exp-amount').focus(), 120);
     }
 
     // =========================================================
-    // MODALS & FORM SUBMISSIONS (WITH BANK SELECTION LOGIC)
+    // MODALS & FORM SUBMISSIONS
     // =========================================================
     function openModal(id) {
       document.getElementById(id).classList.remove('modal-hidden');
@@ -2572,12 +2883,11 @@
       });
     });
 
-    function populateBankSelect(selectId, bankBalances, excludeId = null) {
+    function populateBankSelect(selectId, bankBalances) {
       const select = document.getElementById(selectId);
       if (!select) return;
       select.innerHTML = '';
       state.banks.forEach(b => {
-        if (excludeId && b.id === excludeId) return;
         const opt = document.createElement('option');
         opt.value = b.id;
         const bal = bankBalances[b.id] || 0;
@@ -2586,9 +2896,22 @@
       });
     }
 
+    function populateExpenseCategorySelect() {
+      const select = document.getElementById('exp-category');
+      if (!select) return;
+      select.innerHTML = '';
+      state.categories.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat.id;
+        opt.textContent = `${cat.icon} ${cat.name}`;
+        select.appendChild(opt);
+      });
+    }
+
     function populateExpenseApartadoSelect() {
       const select = document.getElementById('exp-apartado');
-      select.innerHTML = '';
+      if (!select) return;
+      select.innerHTML = '<option value="">Ninguno (solo categoría)</option>';
       state.apartados.forEach(ap => {
         const opt = document.createElement('option');
         opt.value = ap.id;
@@ -2619,18 +2942,27 @@
 
     function toggleTransferModeUI() {
       const mode = document.querySelector('input[name="with-mode"]:checked')?.value || 'withdraw';
+      const title = document.getElementById('modal-withdraw-title');
       const desc = document.getElementById('withdraw-mode-desc');
       const toBankContainer = document.getElementById('with-to-bank-container');
+      const singleBankHint = document.getElementById('single-bank-transfer-hint');
       const noteInput = document.getElementById('with-note');
 
       if (mode === 'transfer') {
-        desc.innerHTML = 'Transfiere saldo entre <span class="text-purple-400 font-semibold">dos de tus bancos</span> sin contarlo como un gasto.';
+        title.textContent = 'Transferir entre Bancos';
+        desc.innerHTML = 'Transfiere saldo de un <span class="text-purple-400 font-semibold">Banco A</span> a un <span class="text-purple-400 font-semibold">Banco B</span> sin contarlo como gasto.';
         toBankContainer.classList.remove('hidden');
         noteInput.placeholder = 'Ej. Traspaso entre tarjetas';
+        if (state.banks.length <= 1) {
+          singleBankHint.classList.remove('hidden');
+        } else {
+          singleBankHint.classList.add('hidden');
+        }
       } else {
-        desc.innerHTML = 'Transfiere saldo de <span class="text-blue-400 font-semibold">Tarjeta</span> a <span class="text-emerald-400 font-semibold">Efectivo</span> sin contarlo como un gasto.';
+        title.textContent = 'Retirar Efectivo';
+        desc.innerHTML = 'Transfiere saldo de <span class="text-cyan-400 font-semibold">Tarjeta</span> a <span class="text-emerald-400 font-semibold">Efectivo</span> sin contarlo como un gasto.';
         toBankContainer.classList.add('hidden');
-        noteInput.placeholder = 'Ej. Retiro en cajero automático';
+        noteInput.placeholder = 'Ej. Retiro en cajero';
       }
     }
 
@@ -2639,6 +2971,7 @@
       document.getElementById('modal-card-avail').textContent = `Disp: ${formatMoney(balances.totalCardsBalance)}`;
       document.getElementById('modal-cash-avail').textContent = `Disp: ${formatMoney(balances.cashBalance)}`;
 
+      populateExpenseCategorySelect();
       populateExpenseApartadoSelect();
       populateBankSelect('exp-bank-id', balances.bankBalances);
 
@@ -2652,8 +2985,9 @@
       document.getElementById('exp-balance-warning').classList.add('hidden');
       userManuallyOverrodeCategory = false;
 
-      const defaultGen = state.apartados.find(a => a.id === 'ap-general');
-      if (defaultGen) document.getElementById('exp-apartado').value = defaultGen.id;
+      const defaultCat = state.categories.find(c => c.id === 'cat-general');
+      if (defaultCat) document.getElementById('exp-category').value = defaultCat.id;
+      document.getElementById('exp-apartado').value = '';
 
       toggleExpenseBankSelector();
       openModal('modal-expense');
@@ -2669,6 +3003,7 @@
         document.getElementById('modal-card-avail').textContent = `Disp: ${formatMoney(balances.totalCardsBalance)}`;
         document.getElementById('modal-cash-avail').textContent = `Disp: ${formatMoney(balances.cashBalance)}`;
 
+        populateExpenseCategorySelect();
         populateExpenseApartadoSelect();
         populateBankSelect('exp-bank-id', balances.bankBalances);
 
@@ -2686,9 +3021,12 @@
         if (tx.bankId && state.banks.some(b => b.id === tx.bankId)) {
           document.getElementById('exp-bank-id').value = tx.bankId;
         }
-        if (tx.apartadoId && state.apartados.some(a => a.id === tx.apartadoId)) {
-          document.getElementById('exp-apartado').value = tx.apartadoId;
+        if (tx.categoryId && state.categories.some(c => c.id === tx.categoryId)) {
+          document.getElementById('exp-category').value = tx.categoryId;
         }
+        document.getElementById('exp-apartado').value = (tx.apartadoId && state.apartados.some(a => a.id === tx.apartadoId))
+          ? tx.apartadoId
+          : '';
 
         document.getElementById('ai-status-badge').classList.add('hidden');
         document.getElementById('exp-balance-warning').classList.add('hidden');
@@ -2721,12 +3059,7 @@
         populateBankSelect('with-to-bank-id', balances.bankBalances);
 
         document.getElementById('with-edit-id').value = tx.id;
-        document.getElementById('modal-withdraw-title').textContent = 'Editar Movimiento';
         document.getElementById('btn-submit-withdraw').textContent = 'Actualizar Movimiento';
-
-        const modeSelector = document.getElementById('transfer-mode-selector');
-        if (state.banks.length > 1) modeSelector.classList.remove('hidden');
-        else modeSelector.classList.add('hidden');
 
         const modeRadio = document.querySelector(`input[name="with-mode"][value="${tx.type === 'transfer' ? 'transfer' : 'withdraw'}"]`);
         if (modeRadio) modeRadio.checked = true;
@@ -2774,7 +3107,8 @@
       const amount = parseFloat(document.getElementById('exp-amount').value);
       const date = document.getElementById('exp-date').value || getTodayISO();
       const method = document.querySelector('input[name="exp-method"]:checked').value;
-      const apartadoId = document.getElementById('exp-apartado').value;
+      const categoryId = document.getElementById('exp-category').value;
+      const apartadoId = document.getElementById('exp-apartado').value || null;
       const bankId = method === 'card'
         ? (state.banks.length > 1 ? document.getElementById('exp-bank-id').value : state.banks[0]?.id)
         : null;
@@ -2785,7 +3119,7 @@
       if (userManuallyOverrodeCategory) {
         const cleanPhrase = normalizeText(name);
         if (cleanPhrase.length >= 2) {
-          state.aiLearnedRules[cleanPhrase] = apartadoId;
+          state.aiLearnedRules[cleanPhrase] = categoryId;
         }
       }
 
@@ -2796,6 +3130,7 @@
           existing.amount = amount;
           existing.method = method;
           existing.bankId = bankId;
+          existing.categoryId = categoryId;
           existing.apartadoId = apartadoId;
           existing.date = date;
         }
@@ -2813,6 +3148,7 @@
         amount,
         method,
         bankId,
+        categoryId,
         apartadoId,
         date,
         timestamp: Date.now()
@@ -2888,7 +3224,7 @@
       showToast(`+${formatMoney(amount)} sumados a ${targetName}`);
     }
 
-    function openWithdrawModal() {
+    function openWithdrawModal(initialMode = 'withdraw') {
       const balances = calculateBalances();
       populateBankSelect('with-from-bank-id', balances.bankBalances);
       populateBankSelect('with-to-bank-id', balances.bankBalances);
@@ -2898,19 +3234,13 @@
 
       document.getElementById('form-withdraw').reset();
       document.getElementById('with-edit-id').value = '';
-      document.getElementById('modal-withdraw-title').textContent = state.banks.length > 1 ? 'Retiro / Transferencia' : 'Retirar Efectivo';
       document.getElementById('btn-submit-withdraw').textContent = 'Confirmar Movimiento';
       document.getElementById('with-date').value = getTodayISO();
       updateModalDateTag('with-date', 'with-date-tag');
 
-      const modeSelector = document.getElementById('transfer-mode-selector');
-      if (state.banks.length > 1) {
-        modeSelector.classList.remove('hidden');
-      } else {
-        modeSelector.classList.add('hidden');
-      }
+      const modeRadio = document.querySelector(`input[name="with-mode"][value="${initialMode}"]`);
+      if (modeRadio) modeRadio.checked = true;
 
-      document.querySelector('input[name="with-mode"][value="withdraw"]').checked = true;
       toggleTransferModeUI();
       openModal('modal-withdraw');
       setTimeout(() => document.getElementById('with-amount').focus(), 100);
@@ -2928,9 +3258,15 @@
       const note = document.getElementById('with-note').value.trim() || defaultNote;
 
       if (isNaN(amount) || amount <= 0) return;
-      if (mode === 'transfer' && fromBankId === toBankId) {
-        showToast('Elige un banco destino distinto al de origen');
-        return;
+      if (mode === 'transfer') {
+        if (state.banks.length <= 1) {
+          showToast('Agrega otro banco primero para transferir');
+          return;
+        }
+        if (fromBankId === toBankId) {
+          showToast('Elige un banco destino distinto al de origen');
+          return;
+        }
       }
 
       if (editId) {
@@ -2972,14 +3308,14 @@
     }
 
     function openAddApartadoModal() {
-      document.getElementById('modal-apartado-title').textContent = 'Nuevo Apartado';
+      document.getElementById('modal-apartado-title').textContent = 'Crear Apartado Específico';
       document.getElementById('ap-id').value = '';
       document.getElementById('ap-icon').value = '🎯';
       document.getElementById('ap-name').value = '';
       document.getElementById('ap-budget').value = '';
-      document.getElementById('ap-keywords').value = '';
       document.getElementById('btn-delete-apartado').classList.add('hidden');
       openModal('modal-apartado');
+      setTimeout(() => document.getElementById('ap-name').focus(), 100);
     }
 
     function openEditApartadoModal(id) {
@@ -2991,11 +3327,7 @@
       document.getElementById('ap-icon').value = ap.icon;
       document.getElementById('ap-name').value = ap.name;
       document.getElementById('ap-budget').value = ap.budget;
-      document.getElementById('ap-keywords').value = (ap.keywords || []).join(', ');
-
-      const delBtn = document.getElementById('btn-delete-apartado');
-      if (state.apartados.length > 1) delBtn.classList.remove('hidden');
-      else delBtn.classList.add('hidden');
+      document.getElementById('btn-delete-apartado').classList.remove('hidden');
 
       openModal('modal-apartado');
     }
@@ -3003,15 +3335,11 @@
     function handleApartadoSubmit(e) {
       e.preventDefault();
       const id = document.getElementById('ap-id').value;
-      const icon = document.getElementById('ap-icon').value.trim() || '📦';
+      const icon = document.getElementById('ap-icon').value.trim() || '🎯';
       const name = document.getElementById('ap-name').value.trim();
       const budget = parseFloat(document.getElementById('ap-budget').value) || 0;
-      const keywords = document.getElementById('ap-keywords').value
-        .split(',')
-        .map(k => k.trim().toLowerCase())
-        .filter(Boolean);
 
-      if (!name) return;
+      if (!name || budget <= 0) return;
 
       if (id) {
         const existing = state.apartados.find(a => a.id === id);
@@ -3019,7 +3347,6 @@
           existing.icon = icon;
           existing.name = name;
           existing.budget = budget;
-          existing.keywords = keywords;
         }
         showToast('Apartado actualizado');
       } else {
@@ -3028,10 +3355,9 @@
           name,
           icon,
           budget,
-          resetAt: 0,
-          keywords
+          resetAt: 0
         });
-        showToast('Nuevo apartado creado');
+        showToast('Apartado creado');
       }
 
       saveState();
@@ -3041,13 +3367,11 @@
 
     function deleteCurrentApartado() {
       const id = document.getElementById('ap-id').value;
-      if (!id || state.apartados.length <= 1) return;
+      if (!id) return;
 
       state.apartados = state.apartados.filter(a => a.id !== id);
-      const fallbackId = state.apartados[0].id;
-
       state.transactions.forEach(tx => {
-        if (tx.apartadoId === id) tx.apartadoId = fallbackId;
+        if (tx.apartadoId === id) tx.apartadoId = null;
       });
 
       saveState();
@@ -3068,8 +3392,9 @@
     // =========================================================
     function openSettingsModal() {
       const learnedCount = Object.keys(state.aiLearnedRules || {}).length;
-      document.getElementById('diag-banks-count').textContent = state.banks.length;
       document.getElementById('diag-tx-count').textContent = state.transactions.length;
+      document.getElementById('diag-banks-count').textContent = state.banks.length;
+      document.getElementById('diag-cat-count').textContent = state.categories.length;
       document.getElementById('diag-ap-count').textContent = state.apartados.length;
       document.getElementById('diag-pantry-count').textContent = state.pantry.length;
       document.getElementById('diag-ai-count').textContent = learnedCount;
@@ -3108,15 +3433,17 @@
       }
 
       state.banks = JSON.parse(JSON.stringify(DEFAULT_BANKS));
-      state.apartados = JSON.parse(JSON.stringify(DEFAULT_APARTADOS));
+      state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      state.apartados = [];
       state.transactions = [];
-      state.pantry = JSON.parse(JSON.stringify(DEFAULT_PANTRY));
+      state.pantry = [];
       state.aiLearnedRules = {};
       state.preferences = {
         activeTab: 'resumen',
         datePreset: 'all',
         exactDate: '',
         typeFilter: 'all',
+        categoryFilter: 'all',
         accountFilter: 'all',
         mandadoSubtab: 'needed'
       };
@@ -3125,7 +3452,7 @@
       applySavedPreferences();
       renderAll();
       closeModal('modal-settings');
-      showToast('Aplicación restablecida de fábrica');
+      showToast('Restablecido de fábrica a $0.00');
     }
 
     function resetAILearning() {
@@ -3138,9 +3465,10 @@
     function exportData() {
       const payload = {
         app: 'Mis Finanzas',
-        version: 5,
+        version: 6,
         exportedAt: new Date().toISOString(),
         banks: state.banks,
+        categories: state.categories,
         apartados: state.apartados,
         transactions: state.transactions,
         pantry: state.pantry,
@@ -3179,6 +3507,7 @@
 
           if (mode === 'replace') {
             state.banks = validated.banks;
+            state.categories = validated.categories;
             state.apartados = validated.apartados;
             state.transactions = validated.transactions;
             state.pantry = validated.pantry;
@@ -3192,16 +3521,17 @@
           } else {
             const existingBankIds = new Set(state.banks.map(b => b.id));
             validated.banks.forEach(b => {
-              if (!existingBankIds.has(b.id)) {
-                state.banks.push(b);
-              }
+              if (!existingBankIds.has(b.id)) state.banks.push(b);
+            });
+
+            const existingCatIds = new Set(state.categories.map(c => c.id));
+            validated.categories.forEach(c => {
+              if (!existingCatIds.has(c.id)) state.categories.push(c);
             });
 
             const existingApIds = new Set(state.apartados.map(a => a.id));
             validated.apartados.forEach(ap => {
-              if (!existingApIds.has(ap.id)) {
-                state.apartados.push(ap);
-              }
+              if (!existingApIds.has(ap.id)) state.apartados.push(ap);
             });
 
             const existingTxIds = new Set(state.transactions.map(t => t.id));
@@ -3238,31 +3568,6 @@
 
       reader.readAsText(file);
       event.target.value = '';
-    }
-
-    function loadDemoData() {
-      const today = getTodayISO();
-      const yesterday = addDaysISO(today, -1);
-      const twoDaysAgo = addDaysISO(today, -2);
-      const fourDaysAgo = addDaysISO(today, -4);
-
-      state.banks = [
-        { id: 'bank-bbva', name: 'BBVA Débito', initialBalance: 1200, color: 'blue' },
-        { id: 'bank-nu', name: 'Nu Cuenta', initialBalance: 2500, color: 'purple' }
-      ];
-
-      state.transactions = [
-        { id: 'tx-1', type: 'income', name: 'Ingreso principal', amount: 7500, method: 'card', bankId: 'bank-bbva', date: fourDaysAgo, timestamp: Date.now() - 86400000 * 4 },
-        { id: 'tx-2', type: 'transfer', name: 'Ahorro semanal', amount: 2000, method: 'transfer', fromBankId: 'bank-bbva', toBankId: 'bank-nu', date: twoDaysAgo, timestamp: Date.now() - 86400000 * 2 - 3600000 },
-        { id: 'tx-3', type: 'withdraw', name: 'Retiro cajero', amount: 1200, method: 'withdraw', fromBankId: 'bank-bbva', date: twoDaysAgo, timestamp: Date.now() - 86400000 * 2 },
-        { id: 'tx-4', type: 'expense', name: 'Compra de despensa', amount: 1380, method: 'card', bankId: 'bank-bbva', apartadoId: 'ap-mandado', date: yesterday, timestamp: Date.now() - 86400000 },
-        { id: 'tx-5', type: 'expense', name: 'Tacos y refrescos', amount: 240, method: 'cash', apartadoId: 'ap-comida', date: today, timestamp: Date.now() - 3600000 * 2 },
-        { id: 'tx-6', type: 'expense', name: 'Suscripción streaming', amount: 219, method: 'card', bankId: 'bank-nu', apartadoId: 'ap-servicios', date: today, timestamp: Date.now() - 1800000 }
-      ];
-
-      saveState();
-      renderAll();
-      showToast('Ejemplo multi-banco cargado');
     }
 
     let toastTimeout = null;
