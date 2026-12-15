@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mis Finanzas — Control Diario, Bancos y Categorías</title>
+  <meta id="meta-theme-color" name="theme-color" content="#000000" />
+  <title>Mis Finanzas — Control Diario, Temas, Bancos y Categorías</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,30 +16,130 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            oled: {
-              bg: '#000000',
-              card: '#0E0E12',
-              elevated: '#15151C',
-              border: '#1E1E26',
-              hover: '#1D1D26'
-            }
           }
         }
       }
     }
   </script>
   <style>
+    :root {
+      --bg-app: #000000;
+      --bg-header: rgba(0, 0, 0, 0.90);
+      --bg-nav: rgba(0, 0, 0, 0.95);
+      --bg-surface: #0d0d10;
+      --bg-surface-2: #16161d;
+      --bg-hover: #1f1f29;
+      --border-subtle: #22222c;
+      --text-primary: #f4f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+
+      /* Accent defaults (Emerald) */
+      --accent: #10b981;
+      --accent-hover: #34d399;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-border: rgba(16, 185, 129, 0.35);
+      --accent-fg: #052e16;
+      --accent-shadow: rgba(16, 185, 129, 0.25);
+    }
+
+    html.light-theme {
+      --bg-app: #f4f5f7;
+      --bg-header: rgba(244, 245, 247, 0.92);
+      --bg-nav: rgba(255, 255, 255, 0.96);
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f1f3f6;
+      --bg-hover: #e5e7eb;
+      --border-subtle: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+    }
+
     * {
       -webkit-tap-highlight-color: transparent;
     }
+
     body {
-      background-color: #000000;
-      color: #f4f4f6;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
+
+    /* Dynamic Theme Surface & Text Utilities */
+    .theme-header {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .theme-nav {
+      background-color: var(--bg-nav);
+      border-top: 1px solid var(--border-subtle);
+    }
+    .theme-surface {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .theme-surface-2 {
+      background-color: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .theme-input {
+      background-color: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .theme-input::placeholder {
+      color: var(--text-muted);
+    }
+    .theme-input:focus {
+      border-color: var(--accent);
+    }
+    .theme-text-primary { color: var(--text-primary); }
+    .theme-text-secondary { color: var(--text-secondary); }
+    .theme-text-muted { color: var(--text-muted); }
+    .theme-divider { background-color: var(--border-subtle); }
+
+    /* Dynamic Accent Utilities */
+    .accent-bg {
+      background-color: var(--accent);
+      color: var(--accent-fg);
+      box-shadow: 0 10px 25px -5px var(--accent-shadow);
+    }
+    .accent-bg:hover {
+      background-color: var(--accent-hover);
+    }
+    .accent-soft-box {
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+    .accent-pill-active {
+      background-color: var(--accent) !important;
+      color: var(--accent-fg) !important;
+      border-color: var(--accent) !important;
+    }
+    .accent-text {
+      color: var(--accent);
+    }
+    .accent-dot {
+      background-color: var(--accent);
+    }
+
+    /* Radio button peer support for dynamic theme */
+    .peer:checked ~ .theme-radio-card {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+    .peer:checked ~ .theme-radio-pill {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
@@ -47,10 +148,10 @@
       height: 5px;
     }
     ::-webkit-scrollbar-track {
-      background: #000000;
+      background: var(--bg-app);
     }
     ::-webkit-scrollbar-thumb {
-      background: #1E1E26;
+      background: var(--border-subtle);
       border-radius: 9999px;
     }
     .no-scrollbar::-webkit-scrollbar {
@@ -74,6 +175,7 @@
       transform: translateY(16px) scale(0.98);
       opacity: 0;
     }
+
     /* Battery progress bar for optional apartados */
     .battery-shell {
       position: relative;
@@ -83,7 +185,8 @@
     .battery-cap {
       width: 4px;
       height: 11px;
-      background-color: #2c2c35;
+      background-color: var(--text-muted);
+      opacity: 0.45;
       border-top-right-radius: 3px;
       border-bottom-right-radius: 3px;
       margin-left: 2px;
@@ -93,10 +196,11 @@
         90deg,
         transparent,
         transparent calc(20% - 1.5px),
-        rgba(0, 0, 0, 0.5) calc(20% - 1.5px),
-        rgba(0, 0, 0, 0.5) 20%
+        rgba(0, 0, 0, 0.35) calc(20% - 1.5px),
+        rgba(0, 0, 0, 0.35) 20%
       );
     }
+
     @keyframes pulse-ai {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.65; }
@@ -104,9 +208,14 @@
     .ai-badge-pulse {
       animation: pulse-ai 2s infinite ease-in-out;
     }
-    input[type="date"], input[type="time"] {
+
+    html.dark input[type="date"] {
       color-scheme: dark;
     }
+    html.light-theme input[type="date"] {
+      color-scheme: light;
+    }
+
     .pb-nav-safe {
       padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
     }
@@ -115,49 +224,73 @@
     }
   </style>
 </head>
-<body class="bg-oled-bg text-neutral-100 min-h-screen pb-nav-safe selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="min-h-screen pb-nav-safe">
 
   <!-- ========================================================= -->
-  <!-- TOP HEADER: LIVE DATE + LOCAL STORAGE STATUS + BACKUP     -->
+  <!-- TOP HEADER: LIVE DATE + THEME/COLOR SWITCHERS + BACKUP    -->
   <!-- ========================================================= -->
-  <header class="sticky top-0 z-30 bg-black/90 backdrop-blur-md border-b border-oled-border">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+  <header class="sticky top-0 z-30 theme-header backdrop-blur-md">
+    <div class="max-w-3xl mx-auto px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/15 shrink-0">
-          <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <div class="w-9 h-9 rounded-xl accent-bg flex items-center justify-center shrink-0 transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3" />
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 id="header-title" class="text-base font-bold tracking-tight text-white leading-none truncate">Mis Finanzas</h1>
+          <h1 id="header-title" class="text-sm sm:text-base font-bold tracking-tight theme-text-primary leading-none truncate">Mis Finanzas</h1>
           <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
-            <p id="header-live-date" class="text-[11px] text-neutral-400 flex items-center gap-1.5 truncate tabular-nums">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0"></span>
+            <p id="header-live-date" class="text-[11px] theme-text-secondary flex items-center gap-1.5 truncate tabular-nums">
+              <span class="w-1.5 h-1.5 rounded-full accent-dot inline-block shrink-0"></span>
               <span>Hoy • --</span>
             </p>
-            <span class="text-neutral-700 text-[10px] hidden sm:inline">•</span>
-            <p id="header-save-status" class="text-[10px] font-medium text-emerald-400/90 truncate tabular-nums">
+            <span class="theme-text-muted text-[10px] hidden sm:inline">•</span>
+            <p id="header-save-status" class="text-[10px] font-medium accent-text truncate tabular-nums">
               Guardado local • --:--
             </p>
           </div>
         </div>
       </div>
 
-      <button onclick="openSettingsModal()" aria-label="Datos / Respaldo" title="Datos / Respaldo"
-        class="px-3 py-2 rounded-xl bg-oled-card hover:bg-oled-elevated border border-oled-border text-neutral-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 shrink-0">
-        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
-        </svg>
-        <span>Datos / Respaldo</span>
-      </button>
+      <!-- Theme Controls: Dark/Light Toggle + Color Palette Modal + Backup -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Quick Dark/Light Mode Button -->
+        <button onclick="toggleThemeMode()" id="btn-toggle-mode" aria-label="Cambiar modo oscuro o claro" title="Alternar Modo Oscuro / Claro"
+          class="p-2 rounded-xl theme-surface hover:opacity-90 theme-text-primary flex items-center justify-center transition active:scale-95">
+          <!-- Sun icon (shown in Dark Mode) -->
+          <svg id="icon-sun" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+          </svg>
+          <!-- Moon icon (shown in Light Mode) -->
+          <svg id="icon-moon" class="w-4 h-4 text-indigo-600 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+          </svg>
+        </button>
+
+        <!-- Color Palette Picker Button -->
+        <button onclick="openAppearanceModal()" aria-label="Apariencia y Colores" title="Apariencia y Colores"
+          class="p-2 sm:px-2.5 sm:py-2 rounded-xl theme-surface hover:opacity-90 theme-text-primary text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+          <span class="w-3.5 h-3.5 rounded-full accent-dot border border-white/30 shrink-0"></span>
+          <span class="hidden sm:inline">Colores</span>
+        </button>
+
+        <!-- Data / Backup Button -->
+        <button onclick="openSettingsModal()" aria-label="Respaldo / Datos" title="Respaldo / Datos"
+          class="p-2 sm:px-3 sm:py-2 rounded-xl theme-surface hover:opacity-90 theme-text-primary text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+          <svg class="w-4 h-4 accent-text shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
+          </svg>
+          <span class="hidden md:inline">Respaldo / Datos</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 mt-2">
-    <div class="bg-oled-elevated border border-emerald-500/40 text-white px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-medium whitespace-nowrap">
-      <span class="text-emerald-400 font-bold">✓</span>
-      <span id="toast-msg">Guardado</span>
+    <div class="theme-surface px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-semibold whitespace-nowrap" style="border-color: var(--accent-border);">
+      <span class="accent-text font-extrabold">✓</span>
+      <span id="toast-msg" class="theme-text-primary">Guardado</span>
     </div>
   </div>
 
@@ -170,81 +303,81 @@
     <div id="view-resumen" class="space-y-6">
 
       <!-- 1. Main Balance Card -->
-      <section class="bg-oled-card border border-oled-border rounded-3xl p-5 sm:p-6 relative overflow-hidden">
-        <div class="absolute -top-24 -right-24 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <section class="theme-surface rounded-3xl p-5 sm:p-6 relative overflow-hidden shadow-sm">
+        <div class="absolute -top-24 -right-24 w-52 h-52 rounded-full blur-3xl pointer-events-none opacity-25" style="background-color: var(--accent);"></div>
+        <div class="absolute -bottom-24 -left-24 w-48 h-48 rounded-full blur-3xl pointer-events-none opacity-15" style="background-color: var(--accent);"></div>
 
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative">
           <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Saldo Total Disponible</span>
-            <div id="resumen-total-balance" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white tabular-nums mt-1">
+            <span class="text-xs font-semibold uppercase tracking-wider theme-text-secondary">Saldo Total Disponible</span>
+            <div id="resumen-total-balance" class="text-4xl sm:text-5xl font-extrabold tracking-tight theme-text-primary tabular-nums mt-1">
               $0.00
             </div>
           </div>
 
           <!-- Live Today's Activity Card -->
-          <div class="bg-oled-elevated border border-oled-border rounded-2xl px-3.5 py-2.5 flex flex-col sm:items-end gap-1">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Actividad de Hoy</span>
+          <div class="theme-surface-2 rounded-2xl px-3.5 py-2.5 flex flex-col sm:items-end gap-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider theme-text-secondary">Actividad de Hoy</span>
             <div class="flex items-center gap-2.5 text-xs font-bold tabular-nums">
-              <span id="today-income-pill" class="text-emerald-400">+$0.00</span>
-              <span class="text-neutral-700">|</span>
-              <span id="today-spent-pill" class="text-rose-400">-$0.00</span>
+              <span id="today-income-pill" class="text-emerald-500">+$0.00</span>
+              <span class="theme-text-muted">|</span>
+              <span id="today-spent-pill" class="text-rose-500">-$0.00</span>
             </div>
           </div>
         </div>
 
-        <div class="h-px bg-oled-border my-5"></div>
+        <div class="h-px theme-divider my-5"></div>
 
         <!-- Split Summary: Total en Tarjetas vs Efectivo -->
-        <div class="grid grid-cols-2 gap-3 sm:gap-4">
-          <div class="bg-oled-elevated border border-oled-border rounded-2xl p-3.5 sm:p-4">
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 relative">
+          <div class="theme-surface-2 rounded-2xl p-3.5 sm:p-4">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-medium text-neutral-400 flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <span class="text-xs font-medium theme-text-secondary flex items-center gap-1.5 min-w-0">
+                <svg class="w-4 h-4 accent-text shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
                 </svg>
-                <span id="resumen-cards-label">Total en Tarjetas</span>
+                <span id="resumen-cards-label" class="truncate">Total en Tarjetas</span>
               </span>
-              <span id="resumen-cards-count-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">1 cuenta</span>
+              <span id="resumen-cards-count-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full accent-soft-box shrink-0">1 cuenta</span>
             </div>
-            <div id="resumen-card-balance" class="text-xl sm:text-2xl font-bold text-white tabular-nums">$0.00</div>
+            <div id="resumen-card-balance" class="text-xl sm:text-2xl font-bold theme-text-primary tabular-nums">$0.00</div>
           </div>
 
-          <div class="bg-oled-elevated border border-oled-border rounded-2xl p-3.5 sm:p-4">
+          <div class="theme-surface-2 rounded-2xl p-3.5 sm:p-4">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-medium text-neutral-400 flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <span class="text-xs font-medium theme-text-secondary flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z" />
                 </svg>
                 <span>Efectivo</span>
               </span>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Físico</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/25">Físico</span>
             </div>
-            <div id="resumen-cash-balance" class="text-xl sm:text-2xl font-bold text-white tabular-nums">$0.00</div>
+            <div id="resumen-cash-balance" class="text-xl sm:text-2xl font-bold theme-text-primary tabular-nums">$0.00</div>
           </div>
         </div>
 
-        <!-- Quick Action Buttons: + Ingreso, Retirar efectivo, Transferir entre bancos -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4">
-          <button onclick="openIncomeModal()" class="py-3 px-3.5 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+        <!-- Quick Action Buttons: + Ingreso, Retirar Efectivo, Transferir -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4 relative">
+          <button onclick="openIncomeModal()" class="py-3 px-3.5 rounded-2xl accent-soft-box hover:opacity-90 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
             <span>+ Ingreso</span>
           </button>
 
-          <button onclick="openWithdrawModal('withdraw')" class="py-3 px-3.5 rounded-2xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <button onclick="openWithdrawModal('withdraw')" class="py-3 px-3.5 rounded-2xl theme-surface-2 hover:opacity-90 theme-text-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+            <svg class="w-4 h-4 accent-text shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9" />
             </svg>
-            <span>Retirar efectivo</span>
+            <span>Retirar Efectivo</span>
           </button>
 
-          <button onclick="openWithdrawModal('transfer')" class="py-3 px-3.5 rounded-2xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-400 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <button onclick="openWithdrawModal('transfer')" class="py-3 px-3.5 rounded-2xl theme-surface-2 hover:opacity-90 theme-text-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+            <svg class="w-4 h-4 accent-text shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
             </svg>
-            <span>Transferir bancos</span>
+            <span>Transferir</span>
           </button>
         </div>
       </section>
@@ -253,10 +386,10 @@
       <section class="space-y-3">
         <div class="flex items-center justify-between px-1">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Mis Bancos / Tarjetas</h2>
-            <p id="banks-section-subtitle" class="text-xs text-neutral-400">Saldo individual por tarjeta o cuenta bancaria</p>
+            <h2 class="text-base sm:text-lg font-bold theme-text-primary tracking-tight">Mis Bancos / Tarjetas</h2>
+            <p id="banks-section-subtitle" class="text-xs theme-text-secondary">Saldo individual por tarjeta o cuenta bancaria</p>
           </div>
-          <button onclick="openAddBankModal()" class="px-3 py-1.5 rounded-xl bg-oled-card hover:bg-oled-elevated border border-oled-border text-xs font-semibold text-cyan-400 flex items-center gap-1.5 transition active:scale-95">
+          <button onclick="openAddBankModal()" class="px-3 py-1.5 rounded-xl theme-surface hover:opacity-90 text-xs font-bold accent-text flex items-center gap-1.5 transition active:scale-95">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
@@ -273,10 +406,10 @@
       <section class="space-y-3">
         <div class="flex items-center justify-between px-1">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Gastos por Categoría</h2>
-            <p class="text-xs text-neutral-400">Reflejo acumulado de tus gastos clasificados</p>
+            <h2 class="text-base sm:text-lg font-bold theme-text-primary tracking-tight">Gastos por Categoría</h2>
+            <p class="text-xs theme-text-secondary">Reflejo acumulado de tus gastos clasificados</p>
           </div>
-          <button onclick="openCategoryModal()" class="px-3 py-1.5 rounded-xl bg-oled-card hover:bg-oled-elevated border border-oled-border text-xs font-semibold text-emerald-400 flex items-center gap-1.5 transition active:scale-95">
+          <button onclick="openCategoryModal()" class="px-3 py-1.5 rounded-xl theme-surface hover:opacity-90 text-xs font-bold accent-text flex items-center gap-1.5 transition active:scale-95">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
@@ -284,7 +417,7 @@
           </button>
         </div>
 
-        <div id="categories-breakdown-container" class="bg-oled-card border border-oled-border rounded-3xl p-4 sm:p-5">
+        <div id="categories-breakdown-container" class="theme-surface rounded-3xl p-4 sm:p-5">
           <!-- Rendered by JS -->
         </div>
       </section>
@@ -293,19 +426,19 @@
       <section class="space-y-3">
         <div class="flex items-center justify-between px-1">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Apartados específicos (Opcional)</h2>
-            <p class="text-xs text-neutral-400">Controla metas o presupuestos puntuales cuando tú quieras</p>
+            <h2 class="text-base sm:text-lg font-bold theme-text-primary tracking-tight">Apartados Específicos</h2>
+            <p class="text-xs theme-text-secondary">Controla metas o presupuestos puntuales cuando tú quieras</p>
           </div>
-          <button onclick="openAddApartadoModal()" class="px-3 py-1.5 rounded-xl bg-oled-card hover:bg-oled-elevated border border-oled-border text-xs font-semibold text-amber-400 flex items-center gap-1.5 transition active:scale-95">
+          <button onclick="openAddApartadoModal()" class="px-3 py-1.5 rounded-xl theme-surface hover:opacity-90 text-xs font-bold accent-text flex items-center gap-1.5 transition active:scale-95">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
-            <span>+ Crear apartado</span>
+            <span>+ Nuevo apartado</span>
           </button>
         </div>
 
         <div id="apartados-container">
-          <!-- Rendered by JS: Empty state card if 0 apartados, or battery cards if user created some -->
+          <!-- Rendered by JS -->
         </div>
       </section>
     </div>
@@ -316,16 +449,16 @@
     <div id="view-movimientos" class="hidden space-y-4">
 
       <!-- Search & Exact Day Filter Card -->
-      <section class="bg-oled-card border border-oled-border rounded-3xl p-4 space-y-3">
+      <section class="theme-surface rounded-3xl p-4 space-y-3">
         <!-- Text Search Input -->
         <div class="relative">
-          <svg class="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 theme-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
           </svg>
           <input type="text" id="mov-search" oninput="renderTransactions()"
             placeholder="Buscar por concepto, categoría, banco o apartado..."
-            class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl pl-10 pr-9 py-2.5 text-white placeholder-neutral-500 text-xs sm:text-sm outline-none transition" />
-          <button id="btn-clear-search" onclick="clearSearchText()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white text-xs font-bold">
+            class="w-full theme-input rounded-2xl pl-10 pr-9 py-2.5 text-xs sm:text-sm outline-none" />
+          <button id="btn-clear-search" onclick="clearSearchText()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 theme-text-muted hover:opacity-80 text-xs font-bold">
             ✕
           </button>
         </div>
@@ -333,25 +466,25 @@
         <!-- Quick Date Chips + Exact Day Picker -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-neutral-400">Filtrar por fecha:</span>
-            <button id="btn-reset-date-filter" onclick="setDatePreset('all')" class="hidden text-[11px] font-semibold text-cyan-400 hover:underline">
-              Ver todos los días
+            <span class="text-[11px] font-semibold theme-text-secondary">Filtrar por fecha:</span>
+            <button id="btn-reset-date-filter" onclick="setDatePreset('all')" class="hidden text-[11px] font-bold accent-text hover:underline">
+              Ver todo
             </button>
           </div>
 
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            <button data-date-preset="all" onclick="setDatePreset('all')" class="date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-black transition">Todos</button>
-            <button data-date-preset="today" onclick="setDatePreset('today')" class="date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-elevated text-neutral-400 border border-oled-border hover:text-white transition">Hoy</button>
-            <button data-date-preset="yesterday" onclick="setDatePreset('yesterday')" class="date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-elevated text-neutral-400 border border-oled-border hover:text-white transition">Ayer</button>
-            <button data-date-preset="last7" onclick="setDatePreset('last7')" class="date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-elevated text-neutral-400 border border-oled-border hover:text-white transition">Últimos 7 días</button>
-            <button data-date-preset="month" onclick="setDatePreset('month')" class="date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-elevated text-neutral-400 border border-oled-border hover:text-white transition">Este mes</button>
+            <button data-date-preset="all" onclick="setDatePreset('all')" class="date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold accent-pill-active transition">Todo</button>
+            <button data-date-preset="today" onclick="setDatePreset('today')" class="date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold theme-surface-2 theme-text-secondary transition">Hoy</button>
+            <button data-date-preset="yesterday" onclick="setDatePreset('yesterday')" class="date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold theme-surface-2 theme-text-secondary transition">Ayer</button>
+            <button data-date-preset="last7" onclick="setDatePreset('last7')" class="date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold theme-surface-2 theme-text-secondary transition">Últimos 7 días</button>
+            <button data-date-preset="month" onclick="setDatePreset('month')" class="date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold theme-surface-2 theme-text-secondary transition">Este mes</button>
           </div>
 
-          <div class="flex items-center gap-2 bg-oled-elevated border border-oled-border rounded-2xl px-3.5 py-2">
-            <span class="text-xs text-neutral-400 shrink-0">📅 Día exacto:</span>
+          <div class="flex items-center gap-2 theme-surface-2 rounded-2xl px-3.5 py-2">
+            <span class="text-xs theme-text-secondary shrink-0">📅 Día exacto:</span>
             <input type="date" id="mov-exact-date" onchange="handleExactDateChange(this.value)"
-              class="flex-1 bg-transparent text-white text-xs sm:text-sm font-semibold outline-none tabular-nums" />
-            <button id="btn-clear-exact-date" onclick="setDatePreset('all')" class="hidden text-xs text-neutral-400 hover:text-white px-2 py-0.5 rounded-lg bg-oled-card border border-oled-border">
+              class="flex-1 bg-transparent theme-text-primary text-xs sm:text-sm font-semibold outline-none tabular-nums" />
+            <button id="btn-clear-exact-date" onclick="setDatePreset('all')" class="hidden text-xs theme-text-secondary px-2 py-0.5 rounded-lg theme-surface">
               Limpiar
             </button>
           </div>
@@ -360,40 +493,40 @@
         <!-- Category & Account Selectors -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label for="mov-category-filter" class="block text-[11px] font-semibold text-neutral-400 mb-1">Categoría</label>
+            <label for="mov-category-filter" class="block text-[11px] font-semibold theme-text-secondary mb-1">Categoría</label>
             <select id="mov-category-filter" onchange="handleCategoryFilterChange(this.value)"
-              class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-xl px-3 py-2 text-white text-xs font-semibold outline-none transition">
+              class="w-full theme-input rounded-xl px-3 py-2 text-xs font-semibold outline-none">
               <option value="all">Todas las categorías</option>
             </select>
           </div>
 
           <div>
-            <label for="mov-account-filter" class="block text-[11px] font-semibold text-neutral-400 mb-1">Cuenta / Banco</label>
+            <label for="mov-account-filter" class="block text-[11px] font-semibold theme-text-secondary mb-1">Cuenta / Banco</label>
             <select id="mov-account-filter" onchange="handleAccountFilterChange(this.value)"
-              class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-xl px-3 py-2 text-white text-xs font-semibold outline-none transition">
+              class="w-full theme-input rounded-xl px-3 py-2 text-xs font-semibold outline-none">
               <option value="all">Todas las cuentas</option>
             </select>
           </div>
         </div>
 
-        <!-- Dynamic Filter Summary Card (Ingresos, Gastos y Balance del filtro activo) -->
-        <div class="bg-oled-elevated border border-oled-border rounded-2xl p-3.5 space-y-2">
+        <!-- Dynamic Filter Summary Card -->
+        <div class="theme-surface-2 rounded-2xl p-3.5 space-y-2">
           <div class="flex items-center justify-between">
-            <span id="mov-summary-label" class="text-xs font-bold text-neutral-200">Resumen del filtro activo:</span>
-            <span id="tx-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-oled-card border border-oled-border text-neutral-400 tabular-nums">0 mov.</span>
+            <span id="mov-summary-label" class="text-xs font-bold theme-text-primary">Resumen del filtro activo:</span>
+            <span id="tx-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full theme-surface theme-text-secondary tabular-nums">0 mov.</span>
           </div>
-          <div class="grid grid-cols-3 gap-2 pt-1 border-t border-oled-border/80 text-xs tabular-nums">
+          <div class="grid grid-cols-3 gap-2 pt-1.5 border-t text-xs tabular-nums" style="border-color: var(--border-subtle);">
             <div>
-              <span class="text-[10px] text-neutral-400 block">Ingresos</span>
-              <span id="mov-filtered-income" class="font-bold text-emerald-400">+$0.00</span>
+              <span class="text-[10px] theme-text-secondary block">Ingresos</span>
+              <span id="mov-filtered-income" class="font-bold text-emerald-500">+$0.00</span>
             </div>
             <div>
-              <span class="text-[10px] text-neutral-400 block">Gastos</span>
-              <span id="mov-filtered-spent" class="font-bold text-rose-400">-$0.00</span>
+              <span class="text-[10px] theme-text-secondary block">Gastos</span>
+              <span id="mov-filtered-spent" class="font-bold text-rose-500">-$0.00</span>
             </div>
             <div class="text-right">
-              <span class="text-[10px] text-neutral-400 block">Balance</span>
-              <span id="mov-filtered-balance" class="font-extrabold text-white">$0.00</span>
+              <span class="text-[10px] theme-text-secondary block">Balance</span>
+              <span id="mov-filtered-balance" class="font-extrabold theme-text-primary">$0.00</span>
             </div>
           </div>
         </div>
@@ -401,10 +534,10 @@
 
       <!-- Type Quick Filter Pills -->
       <section class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <button data-type-filter="all" onclick="setTypeFilter('all')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-black transition">Todos</button>
-        <button data-type-filter="expense" onclick="setTypeFilter('expense')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-card text-neutral-400 border border-oled-border hover:text-white transition">Gastos</button>
-        <button data-type-filter="income" onclick="setTypeFilter('income')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-card text-neutral-400 border border-oled-border hover:text-white transition">Ingresos</button>
-        <button data-type-filter="withdraw" onclick="setTypeFilter('withdraw')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-card text-neutral-400 border border-oled-border hover:text-white transition">Retiros / Transf.</button>
+        <button data-type-filter="all" onclick="setTypeFilter('all')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold accent-pill-active transition">Todos</button>
+        <button data-type-filter="expense" onclick="setTypeFilter('expense')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold theme-surface theme-text-secondary transition">Gastos</button>
+        <button data-type-filter="income" onclick="setTypeFilter('income')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold theme-surface theme-text-secondary transition">Ingresos</button>
+        <button data-type-filter="withdraw" onclick="setTypeFilter('withdraw')" class="type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold theme-surface theme-text-secondary transition">Retiros/Transf.</button>
       </section>
 
       <!-- Chronological Transactions List -->
@@ -419,71 +552,71 @@
     <div id="view-mandado" class="hidden space-y-5">
 
       <!-- Natural Language & Quick Add Card -->
-      <section class="bg-oled-card border border-oled-border rounded-3xl p-4 sm:p-5 space-y-3.5">
+      <section class="theme-surface rounded-3xl p-4 sm:p-5 space-y-3.5">
         <div>
-          <h2 class="text-base font-bold text-white flex items-center gap-2">
+          <h2 class="text-base font-bold theme-text-primary flex items-center gap-2">
             <span>Lista Inteligente de Mandado</span>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">IA Local</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full accent-soft-box">IA Local</span>
           </h2>
-          <p class="text-xs text-neutral-400 mt-0.5">Escribe qué se acabó o qué compraste en lenguaje natural</p>
+          <p class="text-xs theme-text-secondary mt-0.5">Escribe qué se acabó o qué compraste en lenguaje natural</p>
         </div>
 
         <form onsubmit="handleAddPantryForm(event)" class="space-y-2.5">
           <div class="flex gap-2">
             <input type="text" id="pantry-input" required autocomplete="off"
               placeholder="Ej. 'Ya no tengo shampoo y falta leche'"
-              class="flex-1 bg-oled-elevated border border-oled-border focus:border-amber-500 rounded-2xl px-4 py-3 text-white placeholder-neutral-500 text-sm outline-none transition" />
-            <button type="submit" class="px-4 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm shrink-0 transition active:scale-95">
+              class="flex-1 theme-input rounded-2xl px-4 py-3 text-sm outline-none" />
+            <button type="submit" class="px-4 py-3 rounded-2xl accent-bg font-bold text-sm shrink-0 transition active:scale-95">
               Agregar
             </button>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
             <div class="flex items-center gap-2">
-              <span class="text-[11px] text-neutral-400">Destino por defecto:</span>
-              <div class="inline-flex rounded-xl bg-oled-elevated p-0.5 border border-oled-border">
+              <span class="text-[11px] theme-text-secondary">Destino por defecto:</span>
+              <div class="inline-flex rounded-xl theme-surface-2 p-0.5">
                 <label class="cursor-pointer">
                   <input type="radio" name="pantry-dest" value="needed" checked class="peer sr-only" />
-                  <span class="block px-2.5 py-1 rounded-lg text-[11px] font-semibold text-neutral-400 peer-checked:bg-amber-500/20 peer-checked:text-amber-400 transition">
+                  <span class="block px-2.5 py-1 rounded-lg text-[11px] font-semibold theme-text-secondary theme-radio-pill transition">
                     🛒 Por comprar
                   </span>
                 </label>
                 <label class="cursor-pointer">
                   <input type="radio" name="pantry-dest" value="home" class="peer sr-only" />
-                  <span class="block px-2.5 py-1 rounded-lg text-[11px] font-semibold text-neutral-400 peer-checked:bg-emerald-500/20 peer-checked:text-emerald-400 transition">
+                  <span class="block px-2.5 py-1 rounded-lg text-[11px] font-semibold theme-text-secondary theme-radio-pill transition">
                     🏠 En casa
                   </span>
                 </label>
               </div>
             </div>
-            <span class="text-[11px] text-neutral-500">Soporta comas y "y"</span>
+            <span class="text-[11px] theme-text-muted">Soporta comas y "y"</span>
           </div>
         </form>
       </section>
 
       <!-- Sub-View Switcher Tabs: Por Comprar vs En Casa -->
-      <div class="grid grid-cols-2 gap-2 bg-oled-card p-1.5 rounded-2xl border border-oled-border">
+      <div class="grid grid-cols-2 gap-2 theme-surface p-1.5 rounded-2xl">
         <button id="subtab-needed" onclick="setMandadoSubtab('needed')"
-          class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 bg-amber-500/15 text-amber-400 border border-amber-500/30 transition">
+          class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 accent-soft-box transition">
           <span>🛒 Por comprar</span>
-          <span id="badge-needed-count" class="px-2 py-0.5 rounded-full text-[11px] bg-amber-500 text-black font-extrabold tabular-nums">0</span>
+          <span id="badge-needed-count" class="px-2 py-0.5 rounded-full text-[11px] accent-bg font-extrabold tabular-nums">0</span>
         </button>
 
         <button id="subtab-home" onclick="setMandadoSubtab('home')"
-          class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 text-neutral-400 hover:text-white transition">
+          class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 theme-text-secondary transition">
           <span>🏠 En casa</span>
-          <span id="badge-home-count" class="px-2 py-0.5 rounded-full text-[11px] bg-oled-elevated text-neutral-300 font-bold tabular-nums">0</span>
+          <span id="badge-home-count" class="px-2 py-0.5 rounded-full text-[11px] theme-surface-2 theme-text-primary font-bold tabular-nums">0</span>
         </button>
       </div>
 
       <!-- SUB-VIEW A: POR COMPRAR -->
       <section id="pantry-section-needed" class="space-y-3">
-        <button onclick="openPantryCheckoutModal()" class="w-full bg-oled-card hover:bg-oled-elevated border border-emerald-500/35 rounded-2xl p-3.5 flex items-center justify-between gap-3 transition active:scale-[0.99]">
+        <button onclick="openPantryCheckoutModal()" class="w-full theme-surface hover:opacity-95 rounded-2xl p-3.5 flex items-center justify-between gap-3 transition active:scale-[0.99]" style="border-color: var(--accent-border);">
           <div class="text-left min-w-0">
-            <p class="text-xs font-bold text-emerald-400">Registrar compra en gastos</p>
-            <p id="pantry-checkout-subtitle" class="text-[11px] text-neutral-400 truncate">Anota el total pagado con categoría Mandado y Súper</p>
+            <p class="text-xs font-bold accent-text">Registrar compra en gastos</p>
+            <p id="pantry-checkout-subtitle" class="text-[11px] theme-text-secondary truncate">Anota el total pagado con categoría Mandado y Súper</p>
           </div>
-          <span class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-500 text-black text-xs font-extrabold">
+          <span class="shrink-0 px-3 py-1.5 rounded-xl accent-bg text-xs font-extrabold">
             + Gasto
           </span>
         </button>
@@ -496,7 +629,7 @@
       <!-- SUB-VIEW B: EN CASA -->
       <section id="pantry-section-home" class="hidden space-y-3">
         <div class="px-1">
-          <p class="text-xs text-neutral-400">Cuando se termine un producto, presiona <span class="text-amber-400 font-semibold">"Se acabó"</span> para pasarlo a tu lista de compras.</p>
+          <p class="text-xs theme-text-secondary">Cuando se termine un producto, presiona <span class="accent-text font-semibold">"Se acabó"</span> para pasarlo a tu lista de compras.</p>
         </div>
 
         <div id="pantry-home-list" class="space-y-2">
@@ -510,11 +643,11 @@
   <!-- ========================================================= -->
   <!-- BOTTOM MOBILE NAVIGATION BAR + FLOATING "+ GASTO" BUTTON  -->
   <!-- ========================================================= -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-black/95 backdrop-blur-md border-t border-oled-border bottom-nav-safe">
+  <nav class="fixed bottom-0 inset-x-0 z-30 theme-nav backdrop-blur-md bottom-nav-safe">
     <div class="max-w-3xl mx-auto grid grid-cols-4 h-16 items-center px-1">
       <!-- Tab 1: Resumen -->
       <button id="nav-tab-resumen" onclick="switchTab('resumen')"
-        class="flex flex-col items-center justify-center gap-1 text-emerald-400 transition h-full">
+        class="flex flex-col items-center justify-center gap-1 accent-text transition h-full">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
         </svg>
@@ -523,7 +656,7 @@
 
       <!-- Tab 2: Movimientos -->
       <button id="nav-tab-movimientos" onclick="switchTab('movimientos')"
-        class="flex flex-col items-center justify-center gap-1 text-neutral-500 hover:text-neutral-300 transition h-full">
+        class="flex flex-col items-center justify-center gap-1 theme-text-muted transition h-full">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM3.75 12h.007v.008H3.75V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm-.375 5.25h.007v.008H3.75v-.008Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
         </svg>
@@ -532,12 +665,12 @@
 
       <!-- Tab 3: Mandado -->
       <button id="nav-tab-mandado" onclick="switchTab('mandado')"
-        class="relative flex flex-col items-center justify-center gap-1 text-neutral-500 hover:text-neutral-300 transition h-full">
+        class="relative flex flex-col items-center justify-center gap-1 theme-text-muted transition h-full">
         <div class="relative">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
           </svg>
-          <span id="nav-mandado-dot" class="hidden absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-black text-[10px] font-extrabold flex items-center justify-center tabular-nums">
+          <span id="nav-mandado-dot" class="hidden absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full accent-bg text-[10px] font-extrabold flex items-center justify-center tabular-nums">
             0
           </span>
         </div>
@@ -547,7 +680,7 @@
       <!-- Floating Prominent "+ Gasto" Button -->
       <div class="flex items-center justify-center">
         <button onclick="openExpenseModal()" aria-label="Registrar nuevo gasto"
-          class="-mt-5 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-black font-extrabold text-xs sm:text-sm shadow-xl shadow-emerald-500/25 flex items-center gap-1.5 transition transform active:scale-95">
+          class="-mt-5 py-3 px-4 rounded-2xl accent-bg font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition transform active:scale-95">
           <svg class="w-4 h-4 stroke-[2.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
@@ -558,13 +691,74 @@
   </nav>
 
   <!-- ========================================================= -->
+  <!-- MODAL 0: APARIENCIA Y COLORES (MODO + PALETA EN VIVO)     -->
+  <!-- ========================================================= -->
+  <div id="modal-appearance" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel theme-surface w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold theme-text-primary">Apariencia y Colores</h3>
+          <p class="text-xs theme-text-secondary mt-0.5">Personaliza el tema y color principal a tu gusto</p>
+        </div>
+        <button onclick="closeModal('modal-appearance')" class="p-2 rounded-xl theme-surface-2 theme-text-secondary hover:opacity-80">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- Mode Switcher: Modo Oscuro OLED vs Modo Claro -->
+      <div class="space-y-2">
+        <span class="text-xs font-bold uppercase tracking-wider theme-text-secondary block">Modo de pantalla</span>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="setThemeMode('dark')" id="btn-mode-dark"
+            class="p-3.5 rounded-2xl border-2 text-left transition flex items-center gap-3 active:scale-[0.98]">
+            <div class="w-9 h-9 rounded-xl bg-black border border-neutral-800 flex items-center justify-center text-amber-400 shrink-0">
+              🌙
+            </div>
+            <div>
+              <p class="text-xs font-bold theme-text-primary">Oscuro OLED</p>
+              <p class="text-[10px] theme-text-secondary">Fondo negro puro</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="setThemeMode('light')" id="btn-mode-light"
+            class="p-3.5 rounded-2xl border-2 text-left transition flex items-center gap-3 active:scale-[0.98]">
+            <div class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-center text-amber-500 shrink-0">
+              ☀️
+            </div>
+            <div>
+              <p class="text-xs font-bold theme-text-primary">Modo Claro</p>
+              <p class="text-[10px] theme-text-secondary">Limpio y luminoso</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Accent Color Swatches Grid -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider theme-text-secondary">Color principal</span>
+          <span id="current-accent-label" class="text-xs font-bold accent-text">Verde</span>
+        </div>
+
+        <div id="accent-swatches-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+
+      <button type="button" onclick="closeModal('modal-appearance')" class="w-full py-3.5 rounded-2xl accent-bg font-bold text-sm transition active:scale-[0.98]">
+        Listo
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- MODAL 1: NUEVO / EDITAR GASTO (CATEGORÍA + IA + APARTADO) -->
   <!-- ========================================================= -->
-  <div id="modal-expense" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="modal-panel bg-oled-card border-t sm:border border-oled-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+  <div id="modal-expense" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel theme-surface w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <h3 id="modal-expense-title" class="text-lg font-bold text-white">Registrar Gasto</h3>
-        <button onclick="closeModal('modal-expense')" class="p-2 rounded-xl bg-oled-elevated text-neutral-400 hover:text-white">
+        <h3 id="modal-expense-title" class="text-lg font-bold theme-text-primary">Registrar Gasto</h3>
+        <button onclick="closeModal('modal-expense')" class="p-2 rounded-xl theme-surface-2 theme-text-secondary hover:opacity-80">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
         </button>
       </div>
@@ -574,103 +768,103 @@
 
         <div>
           <div class="flex items-center justify-between mb-1.5 gap-2">
-            <label for="exp-name" class="text-xs font-semibold text-neutral-300">Concepto / Nombre del gasto</label>
-            <span id="ai-status-badge" class="hidden text-[10px] font-semibold text-cyan-400 bg-cyan-500/10 border border-cyan-500/30 px-2 py-0.5 rounded-full ai-badge-pulse">
+            <label for="exp-name" class="text-xs font-semibold theme-text-secondary">Concepto / Nombre del gasto</label>
+            <span id="ai-status-badge" class="hidden text-[10px] font-bold accent-soft-box px-2 py-0.5 rounded-full ai-badge-pulse">
               IA detectó: <span id="ai-detected-name">Categoría</span>
             </span>
           </div>
           <input type="text" id="exp-name" required autocomplete="off"
             placeholder="Ej. Tacos, Súper, Gasolina, Regalo de cumpleaños..."
             oninput="handleExpenseNameInput(this.value)"
-            class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-4 py-3 text-white placeholder-neutral-500 text-sm outline-none transition" />
+            class="w-full theme-input rounded-2xl px-4 py-3 text-sm outline-none" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="exp-amount" class="block text-xs font-semibold text-neutral-300 mb-1.5">Monto ($)</label>
+            <label for="exp-amount" class="block text-xs font-semibold theme-text-secondary mb-1.5">Monto ($)</label>
             <div class="relative">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 font-bold">$</span>
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 theme-text-secondary font-bold">$</span>
               <input type="number" id="exp-amount" step="0.01" min="0.01" required placeholder="0.00"
                 oninput="checkExpenseBalanceWarning()"
-                class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl pl-8 pr-3 py-3 text-white placeholder-neutral-500 text-base font-bold tabular-nums outline-none transition" />
+                class="w-full theme-input rounded-2xl pl-8 pr-3 py-3 text-base font-bold tabular-nums outline-none" />
             </div>
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label for="exp-date" class="text-xs font-semibold text-neutral-300">Fecha</label>
-              <span id="exp-date-tag" class="text-[10px] font-bold text-emerald-400">Hoy</span>
+              <label for="exp-date" class="text-xs font-semibold theme-text-secondary">Fecha</label>
+              <span id="exp-date-tag" class="text-[10px] font-bold accent-text">Hoy</span>
             </div>
             <input type="date" id="exp-date" required onchange="updateModalDateTag('exp-date', 'exp-date-tag')"
-              class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-3 py-3 text-white text-xs sm:text-sm outline-none transition" />
+              class="w-full theme-input rounded-2xl px-3 py-3 text-xs sm:text-sm outline-none" />
           </div>
         </div>
 
         <!-- Category Selector + Quick "+ Nueva categoría" button -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label for="exp-category" class="text-xs font-semibold text-neutral-300">Categoría</label>
-            <button type="button" onclick="openCategoryModal(true)" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300">
+            <label for="exp-category" class="text-xs font-semibold theme-text-secondary">Categoría</label>
+            <button type="button" onclick="openCategoryModal(true)" class="text-[11px] font-bold accent-text hover:opacity-80">
               + Nueva categoría
             </button>
           </div>
           <select id="exp-category" onchange="handleManualCategoryChange()"
-            class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
+            class="w-full theme-input rounded-2xl px-4 py-3 text-sm outline-none">
           </select>
         </div>
 
         <!-- Payment Method -->
         <div>
-          <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Método de pago</label>
+          <label class="block text-xs font-semibold theme-text-secondary mb-1.5">Método de pago</label>
           <div class="grid grid-cols-2 gap-2.5">
             <label class="cursor-pointer">
               <input type="radio" name="exp-method" value="card" checked onchange="toggleExpenseBankSelector(); checkExpenseBalanceWarning();" class="peer sr-only" />
-              <div class="p-3 rounded-2xl bg-oled-elevated border border-oled-border peer-checked:border-cyan-500 peer-checked:bg-cyan-500/10 transition flex flex-col">
+              <div class="p-3 rounded-2xl theme-surface-2 theme-radio-card transition flex flex-col">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-white">💳 Tarjeta</span>
-                  <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                  <span class="text-xs font-bold theme-text-primary">💳 Tarjeta</span>
+                  <span class="w-2 h-2 rounded-full accent-dot"></span>
                 </div>
-                <span id="modal-card-avail" class="text-[11px] text-neutral-400 tabular-nums mt-1">Disp: $0.00</span>
+                <span id="modal-card-avail" class="text-[11px] theme-text-secondary tabular-nums mt-1">Disp: $0.00</span>
               </div>
             </label>
 
             <label class="cursor-pointer">
               <input type="radio" name="exp-method" value="cash" onchange="toggleExpenseBankSelector(); checkExpenseBalanceWarning();" class="peer sr-only" />
-              <div class="p-3 rounded-2xl bg-oled-elevated border border-oled-border peer-checked:border-emerald-500 peer-checked:bg-emerald-500/10 transition flex flex-col">
+              <div class="p-3 rounded-2xl theme-surface-2 theme-radio-card transition flex flex-col">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-white">💵 Efectivo</span>
-                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span class="text-xs font-bold theme-text-primary">💵 Efectivo</span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 </div>
-                <span id="modal-cash-avail" class="text-[11px] text-neutral-400 tabular-nums mt-1">Disp: $0.00</span>
+                <span id="modal-cash-avail" class="text-[11px] theme-text-secondary tabular-nums mt-1">Disp: $0.00</span>
               </div>
             </label>
           </div>
         </div>
 
-        <!-- Bank Selector for Card Expense (auto-hidden when only 1 bank exists) -->
+        <!-- Bank Selector for Card Expense -->
         <div id="exp-bank-container" class="hidden">
-          <label for="exp-bank-id" class="block text-xs font-semibold text-neutral-300 mb-1.5">¿De qué banco / tarjeta salió?</label>
+          <label for="exp-bank-id" class="block text-xs font-semibold theme-text-secondary mb-1.5">¿De qué banco / tarjeta salió?</label>
           <select id="exp-bank-id" onchange="checkExpenseBalanceWarning()"
-            class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
+            class="w-full theme-input rounded-2xl px-4 py-3 text-sm outline-none">
           </select>
         </div>
 
-        <p id="exp-balance-warning" class="hidden text-[11px] text-amber-400 font-medium">
+        <p id="exp-balance-warning" class="hidden text-[11px] text-amber-500 font-semibold">
           ⚠️ Este monto supera el saldo disponible en la cuenta elegida (se registrará igualmente).
         </p>
 
         <!-- Optional Apartado Link -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label for="exp-apartado" class="text-xs font-semibold text-neutral-300">Vincular a un apartado (opcional)</label>
+            <label for="exp-apartado" class="text-xs font-semibold theme-text-secondary">Vincular a un apartado (opcional)</label>
           </div>
           <select id="exp-apartado"
-            class="w-full bg-oled-elevated border border-oled-border focus:border-amber-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
+            class="w-full theme-input rounded-2xl px-4 py-3 text-sm outline-none">
             <option value="">Ninguno (solo categoría)</option>
           </select>
         </div>
 
-        <button type="submit" id="btn-submit-expense" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-black font-bold text-sm shadow-lg shadow-emerald-500/20 transition active:scale-[0.98] mt-1">
+        <button type="submit" id="btn-submit-expense" class="w-full py-3.5 rounded-2xl accent-bg font-bold text-sm transition active:scale-[0.98] mt-1">
           Guardar Gasto
         </button>
       </form>
@@ -680,11 +874,11 @@
   <!-- ========================================================= -->
   <!-- MODAL 2: REGISTRAR / EDITAR INGRESO                       -->
   <!-- ========================================================= -->
-  <div id="modal-income" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="modal-panel bg-oled-card border-t sm:border border-oled-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl">
+  <div id="modal-income" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel theme-surface w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h3 id="modal-income-title" class="text-lg font-bold text-white">Registrar Ingreso</h3>
-        <button onclick="closeModal('modal-income')" class="p-2 rounded-xl bg-oled-elevated text-neutral-400 hover:text-white">
+        <h3 id="modal-income-title" class="text-lg font-bold theme-text-primary">Registrar Ingreso</h3>
+        <button onclick="closeModal('modal-income')" class="p-2 rounded-xl theme-surface-2 theme-text-secondary hover:opacity-80">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
         </button>
       </div>
@@ -693,59 +887,56 @@
         <input type="hidden" id="inc-edit-id" />
 
         <div>
-          <label for="inc-name" class="block text-xs font-semibold text-neutral-300 mb-1.5">Concepto</label>
+          <label for="inc-name" class="block text-xs font-semibold theme-text-secondary mb-1.5">Concepto</label>
           <input type="text" id="inc-name" required value="Ingreso" placeholder="Ej. Pago semanal, Nómina, Venta, Bono..."
-            class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-4 py-3 text-white placeholder-neutral-500 text-sm outline-none transition" />
+            class="w-full theme-input rounded-2xl px-4 py-3 text-sm outline-none" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="inc-amount" class="block text-xs font-semibold text-neutral-300 mb-1.5">Monto ($)</label>
+            <label for="inc-amount" class="block text-xs font-semibold theme-text-secondary mb-1.5">Monto ($)</label>
             <div class="relative">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 font-bold">$</span>
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 theme-text-secondary font-bold">$</span>
               <input type="number" id="inc-amount" step="0.01" min="0.01" required placeholder="0.00"
-                class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl pl-8 pr-3 py-3 text-white placeholder-neutral-500 text-base font-bold tabular-nums outline-none transition" />
+                class="w-full theme-input rounded-2xl pl-8 pr-3 py-3 text-base font-bold tabular-nums outline-none" />
             </div>
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label for="inc-date" class="text-xs font-semibold text-neutral-300">Fecha</label>
-              <span id="inc-date-tag" class="text-[10px] font-bold text-emerald-400">Hoy</span>
+              <label for="inc-date" class="text-xs font-semibold theme-text-secondary">Fecha</label>
+              <span id="inc-date-tag" class="text-[10px] font-bold accent-text">Hoy</span>
             </div>
             <input type="date" id="inc-date" required onchange="updateModalDateTag('inc-date', 'inc-date-tag')"
-              class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-3 py-3 text-white text-xs sm:text-sm outline-none transition" />
+              class="w-full theme-input rounded-2xl px-3 py-3 text-xs sm:text-sm outline-none" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-neutral-300 mb-1.5">¿Dónde entró el dinero?</label>
+          <label class="block text-xs font-semibold theme-text-secondary mb-1.5">¿Dónde entró el dinero?</label>
           <div class="grid grid-cols-2 gap-2.5">
             <label class="cursor-pointer">
               <input type="radio" name="inc-method" value="card" checked onchange="toggleIncomeBankSelector()" class="peer sr-only" />
-              <div class="p-3 rounded-2xl bg-oled-elevated border border-oled-border peer-checked:border-cyan-500 peer-checked:bg-cyan-500/10 transition text-center">
-                <span class="text-xs font-bold text-white">💳 Tarjeta</span>
+              <div class="p-3 rounded-2xl theme-surface-2 theme-radio-card transition text-center">
+                <span class="text-xs font-bold theme-text-primary">💳 Tarjeta</span>
               </div>
             </label>
 
             <label class="cursor-pointer">
               <input type="radio" name="inc-method" value="cash" onchange="toggleIncomeBankSelector()" class="peer sr-only" />
-              <div class="p-3 rounded-2xl bg-oled-elevated border border-oled-border peer-checked:border-emerald-500 peer-checked:bg-emerald-500/10 transition text-center">
-                <span class="text-xs font-bold text-white">💵 Efectivo</span>
+              <div class="p-3 rounded-2xl theme-surface-2 theme-radio-card transition text-center">
+                <span class="text-xs font-bold theme-text-primary">💵 Efectivo</span>
               </div>
             </label>
           </div>
         </div>
 
-        <!-- Bank Selector for Income -->
         <div id="inc-bank-container" class="hidden">
-          <label for="inc-bank-id" class="block text-xs font-semibold text-neutral-300 mb-1.5">¿A qué banco / tarjeta cayó?</label>
-          <select id="inc-bank-id"
-            class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
-          </select>
+          <label for="inc-bank-id" class="block text-xs font-semibold theme-text-secondary mb-1.5">¿A qué banco / tarjeta cayó?</label>
+          <select id="inc-bank-id" class="w-full theme-input rounded-2xl px-4 py-3 text-sm outline-none"></select>
         </div>
 
-        <button type="submit" id="btn-submit-income" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm shadow-lg shadow-emerald-500/20 transition active:scale-[0.98]">
+        <button type="submit" id="btn-submit-income" class="w-full py-3.5 rounded-2xl accent-bg font-bold text-sm transition active:scale-[0.98]">
           Sumar a mi Saldo
         </button>
       </form>
@@ -755,11 +946,11 @@
   <!-- ========================================================= -->
   <!-- MODAL 3: RETIRO DE EFECTIVO O TRANSFERENCIA ENTRE BANCOS  -->
   <!-- ========================================================= -->
-  <div id="modal-withdraw" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="modal-panel bg-oled-card border-t sm:border border-oled-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+  <div id="modal-withdraw" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel theme-surface w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
-        <h3 id="modal-withdraw-title" class="text-lg font-bold text-white">Retirar Efectivo</h3>
-        <button onclick="closeModal('modal-withdraw')" class="p-2 rounded-xl bg-oled-elevated text-neutral-400 hover:text-white">
+        <h3 id="modal-withdraw-title" class="text-lg font-bold theme-text-primary">Retirar Efectivo</h3>
+        <button onclick="closeModal('modal-withdraw')" class="p-2 rounded-xl theme-surface-2 theme-text-secondary hover:opacity-80">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
         </button>
       </div>
@@ -767,72 +958,65 @@
       <form id="form-withdraw" onsubmit="handleWithdrawSubmit(event)" class="space-y-4">
         <input type="hidden" id="with-edit-id" />
 
-        <!-- Mode Switcher: Retiro Efectivo vs Transferir entre Bancos -->
-        <div class="grid grid-cols-2 gap-2 bg-oled-elevated p-1 rounded-2xl border border-oled-border">
+        <div class="grid grid-cols-2 gap-2 theme-surface-2 p-1 rounded-2xl">
           <label class="cursor-pointer">
             <input type="radio" name="with-mode" value="withdraw" checked onchange="toggleTransferModeUI()" class="peer sr-only" />
-            <span class="block py-2 px-2 rounded-xl text-center text-xs font-bold text-neutral-400 peer-checked:bg-cyan-500/20 peer-checked:text-cyan-400 transition">
+            <span class="block py-2 px-2 rounded-xl text-center text-xs font-bold theme-text-secondary theme-radio-pill transition">
               🏧 Retirar efectivo
             </span>
           </label>
           <label class="cursor-pointer">
             <input type="radio" name="with-mode" value="transfer" onchange="toggleTransferModeUI()" class="peer sr-only" />
-            <span class="block py-2 px-2 rounded-xl text-center text-xs font-bold text-neutral-400 peer-checked:bg-purple-500/20 peer-checked:text-purple-400 transition">
+            <span class="block py-2 px-2 rounded-xl text-center text-xs font-bold theme-text-secondary theme-radio-pill transition">
               ⇄ Entre bancos
             </span>
           </label>
         </div>
 
-        <p id="withdraw-mode-desc" class="text-xs text-neutral-400">
-          Transfiere saldo de <span class="text-cyan-400 font-semibold">Tarjeta</span> a <span class="text-emerald-400 font-semibold">Efectivo</span> sin contarlo como un gasto.
+        <p id="withdraw-mode-desc" class="text-xs theme-text-secondary">
+          Transfiere saldo de <span class="accent-text font-semibold">Tarjeta</span> a <span class="text-emerald-500 font-semibold">Efectivo</span> sin contarlo como un gasto.
         </p>
 
-        <!-- Source Bank Selector -->
         <div>
-          <label for="with-from-bank-id" class="block text-xs font-semibold text-neutral-300 mb-1.5">Desde banco / tarjeta origen</label>
-          <select id="with-from-bank-id"
-            class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
-          </select>
+          <label for="with-from-bank-id" class="block text-xs font-semibold theme-text-secondary mb-1.5">Desde banco / tarjeta origen</label>
+          <select id="with-from-bank-id" class="w-full theme-input rounded-2xl px-4 py-3 text-sm outline-none"></select>
         </div>
 
-        <!-- Destination Bank Selector (for inter-bank transfers) -->
         <div id="with-to-bank-container" class="hidden space-y-1.5">
-          <label for="with-to-bank-id" class="block text-xs font-semibold text-neutral-300">Hacia banco / tarjeta destino</label>
-          <select id="with-to-bank-id"
-            class="w-full bg-oled-elevated border border-oled-border focus:border-purple-500 rounded-2xl px-4 py-3 text-white text-sm outline-none transition">
-          </select>
-          <p id="single-bank-transfer-hint" class="hidden text-[11px] text-amber-400">
+          <label for="with-to-bank-id" class="block text-xs font-semibold theme-text-secondary">Hacia banco / tarjeta destino</label>
+          <select id="with-to-bank-id" class="w-full theme-input rounded-2xl px-4 py-3 text-sm outline-none"></select>
+          <p id="single-bank-transfer-hint" class="hidden text-[11px] text-amber-500">
             Solo tienes 1 banco registrado. Agrega otro banco en Resumen para transferir entre cuentas.
           </p>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="with-amount" class="block text-xs font-semibold text-neutral-300 mb-1.5">Monto ($)</label>
+            <label for="with-amount" class="block text-xs font-semibold theme-text-secondary mb-1.5">Monto ($)</label>
             <div class="relative">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 font-bold">$</span>
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 theme-text-secondary font-bold">$</span>
               <input type="number" id="with-amount" step="0.01" min="0.01" required placeholder="0.00"
-                class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl pl-8 pr-3 py-3 text-white placeholder-neutral-500 text-base font-bold tabular-nums outline-none transition" />
+                class="w-full theme-input rounded-2xl pl-8 pr-3 py-3 text-base font-bold tabular-nums outline-none" />
             </div>
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label for="with-date" class="text-xs font-semibold text-neutral-300">Fecha</label>
-              <span id="with-date-tag" class="text-[10px] font-bold text-emerald-400">Hoy</span>
+              <label for="with-date" class="text-xs font-semibold theme-text-secondary">Fecha</label>
+              <span id="with-date-tag" class="text-[10px] font-bold accent-text">Hoy</span>
             </div>
             <input type="date" id="with-date" required onchange="updateModalDateTag('with-date', 'with-date-tag')"
-              class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl px-3 py-3 text-white text-xs sm:text-sm outline-none transition" />
+              class="w-full theme-input rounded-2xl px-3 py-3 text-xs sm:text-sm outline-none" />
           </div>
         </div>
 
         <div>
-          <label for="with-note" class="block text-xs font-semibold text-neutral-300 mb-1.5">Concepto / Nota (Opcional)</label>
+          <label for="with-note" class="block text-xs font-semibold theme-text-secondary mb-1.5">Concepto / Nota (Opcional)</label>
           <input type="text" id="with-note" placeholder="Ej. Retiro en cajero"
-            class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl px-4 py-2.5 text-white placeholder-neutral-500 text-sm outline-none transition" />
+            class="w-full theme-input rounded-2xl px-4 py-2.5 text-sm outline-none" />
         </div>
 
-        <button type="submit" id="btn-submit-withdraw" class="w-full py-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm shadow-lg shadow-cyan-500/20 transition active:scale-[0.98]">
+        <button type="submit" id="btn-submit-withdraw" class="w-full py-3.5 rounded-2xl accent-bg font-bold text-sm transition active:scale-[0.98]">
           Confirmar Movimiento
         </button>
       </form>
@@ -842,11 +1026,11 @@
   <!-- ========================================================= -->
   <!-- MODAL 4: AGREGAR / EDITAR BANCO O TARJETA                 -->
   <!-- ========================================================= -->
-  <div id="modal-bank" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="modal-panel bg-oled-card border-t sm:border border-oled-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl">
+  <div id="modal-bank" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel theme-surface w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h3 id="modal-bank-title" class="text-lg font-bold text-white">Configurar Banco / Tarjeta</h3>
-        <button onclick="closeModal('modal-bank')" class="p-2 rounded-xl bg-oled-elevated text-neutral-400 hover:text-white">
+        <h3 id="modal-bank-title" class="text-lg font-bold theme-text-primary">Configurar Banco / Tarjeta</h3>
+        <button onclick="closeModal('modal-bank')" class="p-2 rounded-xl theme-surface-2 theme-text-secondary hover:opacity-80">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
         </button>
       </div>
@@ -855,61 +1039,61 @@
         <input type="hidden" id="bank-id" />
 
         <div>
-          <label for="bank-name" class="block text-xs font-semibold text-neutral-300 mb-1.5">Nombre del Banco o Tarjeta</label>
+          <label for="bank-name" class="block text-xs font-semibold theme-text-secondary mb-1.5">Nombre del Banco o Tarjeta</label>
           <input type="text" id="bank-name" required placeholder="Ej. BBVA, Nu, Mercado Pago, Santander..."
-            class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl px-4 py-3 text-white placeholder-neutral-500 text-sm outline-none transition" />
+            class="w-full theme-input rounded-2xl px-4 py-3 text-sm outline-none" />
         </div>
 
         <div>
-          <label for="bank-balance-input" class="block text-xs font-semibold text-neutral-300 mb-1.5">
+          <label for="bank-balance-input" class="block text-xs font-semibold theme-text-secondary mb-1.5">
             <span id="bank-balance-label">Saldo inicial ($)</span>
           </label>
           <div class="relative">
-            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 font-bold">$</span>
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 theme-text-secondary font-bold">$</span>
             <input type="number" id="bank-balance-input" step="0.01" placeholder="0.00"
-              class="w-full bg-oled-elevated border border-oled-border focus:border-cyan-500 rounded-2xl pl-9 pr-4 py-3 text-white placeholder-neutral-500 text-lg font-bold tabular-nums outline-none transition" />
+              class="w-full theme-input rounded-2xl pl-9 pr-4 py-3 text-lg font-bold tabular-nums outline-none" />
           </div>
-          <p class="text-[11px] text-neutral-400 mt-1">
+          <p class="text-[11px] theme-text-muted mt-1">
             Puedes iniciar en $0.00 o escribir el saldo actual que tienes en esta tarjeta.
           </p>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Color identificador</label>
+          <label class="block text-xs font-semibold theme-text-secondary mb-1.5">Color identificador</label>
           <div class="grid grid-cols-6 gap-2">
             <label class="cursor-pointer">
-              <input type="radio" name="bank-color" value="cyan" checked class="peer sr-only" />
-              <div class="h-9 rounded-xl bg-cyan-500/20 border-2 border-transparent peer-checked:border-cyan-400 flex items-center justify-center">
-                <span class="w-4 h-4 rounded-full bg-cyan-400"></span>
+              <input type="radio" name="bank-color" value="pink" checked class="peer sr-only" />
+              <div class="h-9 rounded-xl bg-pink-500/20 border-2 border-transparent peer-checked:border-pink-500 flex items-center justify-center">
+                <span class="w-4 h-4 rounded-full bg-pink-500"></span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="bank-color" value="cyan" class="peer sr-only" />
+              <div class="h-9 rounded-xl bg-cyan-500/20 border-2 border-transparent peer-checked:border-cyan-500 flex items-center justify-center">
+                <span class="w-4 h-4 rounded-full bg-cyan-500"></span>
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="bank-color" value="blue" class="peer sr-only" />
-              <div class="h-9 rounded-xl bg-blue-500/20 border-2 border-transparent peer-checked:border-blue-400 flex items-center justify-center">
+              <div class="h-9 rounded-xl bg-blue-500/20 border-2 border-transparent peer-checked:border-blue-500 flex items-center justify-center">
                 <span class="w-4 h-4 rounded-full bg-blue-500"></span>
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="bank-color" value="purple" class="peer sr-only" />
-              <div class="h-9 rounded-xl bg-purple-500/20 border-2 border-transparent peer-checked:border-purple-400 flex items-center justify-center">
+              <div class="h-9 rounded-xl bg-purple-500/20 border-2 border-transparent peer-checked:border-purple-500 flex items-center justify-center">
                 <span class="w-4 h-4 rounded-full bg-purple-500"></span>
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="bank-color" value="emerald" class="peer sr-only" />
-              <div class="h-9 rounded-xl bg-emerald-500/20 border-2 border-transparent peer-checked:border-emerald-400 flex items-center justify-center">
+              <div class="h-9 rounded-xl bg-emerald-500/20 border-2 border-transparent peer-checked:border-emerald-500 flex items-center justify-center">
                 <span class="w-4 h-4 rounded-full bg-emerald-500"></span>
               </div>
             </label>
             <label class="cursor-pointer">
-              <input type="radio" name="bank-color" value="rose" class="peer sr-only" />
-              <div class="h-9 rounded-xl bg-rose-500/20 border-2 border-transparent peer-checked:border-rose-400 flex items-center justify-center">
-                <span class="w-4 h-4 rounded-full bg-rose-500"></span>
-              </div>
-            </label>
-            <label class="cursor-pointer">
               <input type="radio" name="bank-color" value="amber" class="peer sr-only" />
-              <div class="h-9 rounded-xl bg-amber-500/20 border-2 border-transparent peer-checked:border-amber-400 flex items-center justify-center">
+              <div class="h-9 rounded-xl bg-amber-500/20 border-2 border-transparent peer-checked:border-amber-500 flex items-center justify-center">
                 <span class="w-4 h-4 rounded-full bg-amber-500"></span>
               </div>
             </label>
@@ -917,10 +1101,10 @@
         </div>
 
         <div class="flex items-center gap-2.5 pt-1">
-          <button type="button" id="btn-delete-bank" onclick="deleteCurrentBank()" class="hidden py-3 px-4 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-semibold text-xs transition">
+          <button type="button" id="btn-delete-bank" onclick="deleteCurrentBank()" class="hidden py-3 px-4 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-500 font-semibold text-xs transition">
             Eliminar
           </button>
-          <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm transition active:scale-[0.98]">
+          <button type="submit" class="flex-1 py-3.5 rounded-2xl accent-bg font-bold text-sm transition active:scale-[0.98]">
             Guardar Banco / Tarjeta
           </button>
         </div>
@@ -931,11 +1115,11 @@
   <!-- ========================================================= -->
   <!-- MODAL 5: CREAR NUEVA CATEGORÍA PERSONALIZADA              -->
   <!-- ========================================================= -->
-  <div id="modal-category" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="modal-panel bg-oled-card border-t sm:border border-oled-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl">
+  <div id="modal-category" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel theme-surface w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-white">Nueva Categoría</h3>
-        <button onclick="closeModal('modal-category')" class="p-2 rounded-xl bg-oled-elevated text-neutral-400 hover:text-white">
+        <h3 class="text-lg font-bold theme-text-primary">Nueva Categoría</h3>
+        <button onclick="closeModal('modal-category')" class="p-2 rounded-xl theme-surface-2 theme-text-secondary hover:opacity-80">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
         </button>
       </div>
@@ -943,53 +1127,53 @@
       <form id="form-category" onsubmit="handleCategorySubmit(event)" class="space-y-4">
         <div class="grid grid-cols-4 gap-3">
           <div>
-            <label for="cat-icon" class="block text-xs font-semibold text-neutral-300 mb-1.5">Ícono</label>
+            <label for="cat-icon" class="block text-xs font-semibold theme-text-secondary mb-1.5">Ícono</label>
             <input type="text" id="cat-icon" required maxlength="4" value="🏷️"
-              class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-2 py-3 text-center text-xl outline-none transition" />
+              class="w-full theme-input rounded-2xl px-2 py-3 text-center text-xl outline-none" />
           </div>
           <div class="col-span-3">
-            <label for="cat-name" class="block text-xs font-semibold text-neutral-300 mb-1.5">Nombre de la categoría</label>
+            <label for="cat-name" class="block text-xs font-semibold theme-text-secondary mb-1.5">Nombre de la categoría</label>
             <input type="text" id="cat-name" required placeholder="Ej. Mascotas, Gym, Herramientas..."
-              class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-4 py-3 text-white placeholder-neutral-500 text-sm outline-none transition" />
+              class="w-full theme-input rounded-2xl px-4 py-3 text-sm outline-none" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Color de insignia</label>
+          <label class="block text-xs font-semibold theme-text-secondary mb-1.5">Color de insignia</label>
           <div class="grid grid-cols-6 gap-2">
             <label class="cursor-pointer">
-              <input type="radio" name="cat-color" value="emerald" checked class="peer sr-only" />
-              <div class="h-9 rounded-xl bg-emerald-500/20 border-2 border-transparent peer-checked:border-emerald-400 flex items-center justify-center">
+              <input type="radio" name="cat-color" value="pink" checked class="peer sr-only" />
+              <div class="h-9 rounded-xl bg-pink-500/20 border-2 border-transparent peer-checked:border-pink-500 flex items-center justify-center">
+                <span class="w-4 h-4 rounded-full bg-pink-500"></span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="cat-color" value="emerald" class="peer sr-only" />
+              <div class="h-9 rounded-xl bg-emerald-500/20 border-2 border-transparent peer-checked:border-emerald-500 flex items-center justify-center">
                 <span class="w-4 h-4 rounded-full bg-emerald-500"></span>
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="cat-color" value="cyan" class="peer sr-only" />
-              <div class="h-9 rounded-xl bg-cyan-500/20 border-2 border-transparent peer-checked:border-cyan-400 flex items-center justify-center">
-                <span class="w-4 h-4 rounded-full bg-cyan-400"></span>
+              <div class="h-9 rounded-xl bg-cyan-500/20 border-2 border-transparent peer-checked:border-cyan-500 flex items-center justify-center">
+                <span class="w-4 h-4 rounded-full bg-cyan-500"></span>
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="cat-color" value="purple" class="peer sr-only" />
-              <div class="h-9 rounded-xl bg-purple-500/20 border-2 border-transparent peer-checked:border-purple-400 flex items-center justify-center">
+              <div class="h-9 rounded-xl bg-purple-500/20 border-2 border-transparent peer-checked:border-purple-500 flex items-center justify-center">
                 <span class="w-4 h-4 rounded-full bg-purple-500"></span>
               </div>
             </label>
             <label class="cursor-pointer">
-              <input type="radio" name="cat-color" value="pink" class="peer sr-only" />
-              <div class="h-9 rounded-xl bg-pink-500/20 border-2 border-transparent peer-checked:border-pink-400 flex items-center justify-center">
-                <span class="w-4 h-4 rounded-full bg-pink-500"></span>
-              </div>
-            </label>
-            <label class="cursor-pointer">
               <input type="radio" name="cat-color" value="amber" class="peer sr-only" />
-              <div class="h-9 rounded-xl bg-amber-500/20 border-2 border-transparent peer-checked:border-amber-400 flex items-center justify-center">
+              <div class="h-9 rounded-xl bg-amber-500/20 border-2 border-transparent peer-checked:border-amber-500 flex items-center justify-center">
                 <span class="w-4 h-4 rounded-full bg-amber-500"></span>
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="cat-color" value="rose" class="peer sr-only" />
-              <div class="h-9 rounded-xl bg-rose-500/20 border-2 border-transparent peer-checked:border-rose-400 flex items-center justify-center">
+              <div class="h-9 rounded-xl bg-rose-500/20 border-2 border-transparent peer-checked:border-rose-500 flex items-center justify-center">
                 <span class="w-4 h-4 rounded-full bg-rose-500"></span>
               </div>
             </label>
@@ -997,12 +1181,12 @@
         </div>
 
         <div>
-          <label for="cat-keywords" class="block text-xs font-semibold text-neutral-300 mb-1.5">Palabras clave para la IA (opcional)</label>
+          <label for="cat-keywords" class="block text-xs font-semibold theme-text-secondary mb-1.5">Palabras clave para la IA (opcional)</label>
           <input type="text" id="cat-keywords" placeholder="Ej. croquetas, veterinario, perro, gato"
-            class="w-full bg-oled-elevated border border-oled-border focus:border-emerald-500 rounded-2xl px-4 py-2.5 text-white placeholder-neutral-500 text-xs outline-none transition" />
+            class="w-full theme-input rounded-2xl px-4 py-2.5 text-xs outline-none" />
         </div>
 
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm transition active:scale-[0.98]">
+        <button type="submit" class="w-full py-3.5 rounded-2xl accent-bg font-bold text-sm transition active:scale-[0.98]">
           Crear Categoría
         </button>
       </form>
@@ -1012,11 +1196,11 @@
   <!-- ========================================================= -->
   <!-- MODAL 6: CREAR / EDITAR APARTADO ESPECÍFICO (OPCIONAL)    -->
   <!-- ========================================================= -->
-  <div id="modal-apartado" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="modal-panel bg-oled-card border-t sm:border border-oled-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl">
+  <div id="modal-apartado" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel theme-surface w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h3 id="modal-apartado-title" class="text-lg font-bold text-white">Crear Apartado Específico</h3>
-        <button onclick="closeModal('modal-apartado')" class="p-2 rounded-xl bg-oled-elevated text-neutral-400 hover:text-white">
+        <h3 id="modal-apartado-title" class="text-lg font-bold theme-text-primary">Nuevo Apartado Específico</h3>
+        <button onclick="closeModal('modal-apartado')" class="p-2 rounded-xl theme-surface-2 theme-text-secondary hover:opacity-80">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
         </button>
       </div>
@@ -1026,31 +1210,31 @@
 
         <div class="grid grid-cols-4 gap-3">
           <div>
-            <label for="ap-icon" class="block text-xs font-semibold text-neutral-300 mb-1.5">Ícono</label>
+            <label for="ap-icon" class="block text-xs font-semibold theme-text-secondary mb-1.5">Ícono</label>
             <input type="text" id="ap-icon" required maxlength="4" value="🎯"
-              class="w-full bg-oled-elevated border border-oled-border focus:border-amber-500 rounded-2xl px-2 py-3 text-center text-xl outline-none transition" />
+              class="w-full theme-input rounded-2xl px-2 py-3 text-center text-xl outline-none" />
           </div>
           <div class="col-span-3">
-            <label for="ap-name" class="block text-xs font-semibold text-neutral-300 mb-1.5">Nombre del Apartado</label>
+            <label for="ap-name" class="block text-xs font-semibold theme-text-secondary mb-1.5">Nombre del Apartado</label>
             <input type="text" id="ap-name" required placeholder="Ej. Regalo especial, Viaje, Súper del mes..."
-              class="w-full bg-oled-elevated border border-oled-border focus:border-amber-500 rounded-2xl px-4 py-3 text-white placeholder-neutral-500 text-sm outline-none transition" />
+              class="w-full theme-input rounded-2xl px-4 py-3 text-sm outline-none" />
           </div>
         </div>
 
         <div>
-          <label for="ap-budget" class="block text-xs font-semibold text-neutral-300 mb-1.5">Presupuesto objetivo ($)</label>
+          <label for="ap-budget" class="block text-xs font-semibold theme-text-secondary mb-1.5">Presupuesto tope ($)</label>
           <div class="relative">
-            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 font-bold">$</span>
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 theme-text-secondary font-bold">$</span>
             <input type="number" id="ap-budget" step="0.01" min="0.01" required placeholder="0.00"
-              class="w-full bg-oled-elevated border border-oled-border focus:border-amber-500 rounded-2xl pl-9 pr-4 py-3 text-white placeholder-neutral-500 text-lg font-bold tabular-nums outline-none transition" />
+              class="w-full theme-input rounded-2xl pl-9 pr-4 py-3 text-lg font-bold tabular-nums outline-none" />
           </div>
         </div>
 
         <div class="flex items-center gap-2.5 pt-1">
-          <button type="button" id="btn-delete-apartado" onclick="deleteCurrentApartado()" class="hidden py-3 px-4 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-semibold text-xs transition">
+          <button type="button" id="btn-delete-apartado" onclick="deleteCurrentApartado()" class="hidden py-3 px-4 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-500 font-semibold text-xs transition">
             Eliminar
           </button>
-          <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition active:scale-[0.98]">
+          <button type="submit" class="flex-1 py-3.5 rounded-2xl accent-bg font-bold text-sm transition active:scale-[0.98]">
             Guardar Apartado
           </button>
         </div>
@@ -1059,81 +1243,81 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 7: DATOS / RESPALDO Y DIAGNÓSTICO LOCAL             -->
+  <!-- MODAL 7: RESPALDO / DATOS Y DIAGNÓSTICO LOCAL             -->
   <!-- ========================================================= -->
-  <div id="modal-settings" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="modal-panel bg-oled-card border-t sm:border border-oled-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+  <div id="modal-settings" class="modal-backdrop modal-hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel theme-surface w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white">Datos y Respaldo Local</h3>
-          <p class="text-[11px] text-neutral-400 mt-0.5">Almacenamiento redundante blindado en este dispositivo</p>
+          <h3 class="text-lg font-bold theme-text-primary">Respaldo y Datos Locales</h3>
+          <p class="text-[11px] theme-text-secondary mt-0.5">Almacenamiento redundante blindado en este dispositivo</p>
         </div>
-        <button onclick="closeModal('modal-settings')" class="p-2 rounded-xl bg-oled-elevated text-neutral-400 hover:text-white">
+        <button onclick="closeModal('modal-settings')" class="p-2 rounded-xl theme-surface-2 theme-text-secondary hover:opacity-80">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
         </button>
       </div>
 
       <!-- Storage Diagnostics Card -->
-      <div class="bg-oled-elevated border border-oled-border rounded-2xl p-4 space-y-3">
+      <div class="theme-surface-2 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-white flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span class="text-xs font-bold theme-text-primary flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full accent-dot"></span>
             Diagnóstico de Almacenamiento
           </span>
-          <span id="storage-persist-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+          <span id="storage-persist-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full accent-soft-box">
             Local + Espejo
           </span>
         </div>
 
         <div class="grid grid-cols-3 gap-2 text-xs">
-          <div class="bg-oled-card border border-oled-border rounded-xl p-2.5">
-            <span class="text-[10px] text-neutral-400 block">Movimientos</span>
-            <span id="diag-tx-count" class="text-sm font-bold text-white tabular-nums">0</span>
+          <div class="theme-surface rounded-xl p-2.5">
+            <span class="text-[10px] theme-text-secondary block">Movimientos</span>
+            <span id="diag-tx-count" class="text-sm font-bold theme-text-primary tabular-nums">0</span>
           </div>
-          <div class="bg-oled-card border border-oled-border rounded-xl p-2.5">
-            <span class="text-[10px] text-neutral-400 block">Bancos</span>
-            <span id="diag-banks-count" class="text-sm font-bold text-cyan-400 tabular-nums">1</span>
+          <div class="theme-surface rounded-xl p-2.5">
+            <span class="text-[10px] theme-text-secondary block">Bancos</span>
+            <span id="diag-banks-count" class="text-sm font-bold accent-text tabular-nums">1</span>
           </div>
-          <div class="bg-oled-card border border-oled-border rounded-xl p-2.5">
-            <span class="text-[10px] text-neutral-400 block">Categorías</span>
-            <span id="diag-cat-count" class="text-sm font-bold text-emerald-400 tabular-nums">11</span>
+          <div class="theme-surface rounded-xl p-2.5">
+            <span class="text-[10px] theme-text-secondary block">Categorías</span>
+            <span id="diag-cat-count" class="text-sm font-bold text-emerald-500 tabular-nums">11</span>
           </div>
-          <div class="bg-oled-card border border-oled-border rounded-xl p-2.5">
-            <span class="text-[10px] text-neutral-400 block">Apartados</span>
-            <span id="diag-ap-count" class="text-sm font-bold text-amber-400 tabular-nums">0</span>
+          <div class="theme-surface rounded-xl p-2.5">
+            <span class="text-[10px] theme-text-secondary block">Apartados</span>
+            <span id="diag-ap-count" class="text-sm font-bold text-amber-500 tabular-nums">0</span>
           </div>
-          <div class="bg-oled-card border border-oled-border rounded-xl p-2.5">
-            <span class="text-[10px] text-neutral-400 block">Mandado</span>
-            <span id="diag-pantry-count" class="text-sm font-bold text-white tabular-nums">0</span>
+          <div class="theme-surface rounded-xl p-2.5">
+            <span class="text-[10px] theme-text-secondary block">Mandado</span>
+            <span id="diag-pantry-count" class="text-sm font-bold theme-text-primary tabular-nums">0</span>
           </div>
-          <div class="bg-oled-card border border-oled-border rounded-xl p-2.5">
-            <span class="text-[10px] text-neutral-400 block">Reglas IA</span>
-            <span id="diag-ai-count" class="text-sm font-bold text-purple-400 tabular-nums">0</span>
+          <div class="theme-surface rounded-xl p-2.5">
+            <span class="text-[10px] theme-text-secondary block">Reglas IA</span>
+            <span id="diag-ai-count" class="text-sm font-bold text-purple-500 tabular-nums">0</span>
           </div>
         </div>
 
-        <div class="flex items-center justify-between text-[11px] text-neutral-400 pt-1 border-t border-oled-border">
+        <div class="flex items-center justify-between text-[11px] theme-text-secondary pt-1.5 border-t" style="border-color: var(--border-subtle);">
           <span>Último guardado local:</span>
-          <span id="diag-last-saved" class="font-semibold text-neutral-200 tabular-nums">--</span>
+          <span id="diag-last-saved" class="font-semibold theme-text-primary tabular-nums">--</span>
         </div>
       </div>
 
       <!-- Export / Import JSON -->
       <div class="space-y-2.5">
-        <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Copia de Seguridad (.JSON)</p>
+        <p class="text-xs font-semibold uppercase tracking-wider theme-text-secondary">Copia de Seguridad (.JSON)</p>
 
-        <div class="bg-oled-elevated border border-oled-border rounded-2xl p-2.5 flex items-center justify-between gap-2">
-          <span class="text-[11px] font-medium text-neutral-300 pl-1">Al importar archivo:</span>
-          <div class="inline-flex rounded-xl bg-oled-card p-0.5 border border-oled-border">
+        <div class="theme-surface-2 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-medium theme-text-secondary pl-1">Al importar:</span>
+          <div class="inline-flex rounded-xl theme-surface p-0.5">
             <label class="cursor-pointer">
               <input type="radio" name="import-mode" value="replace" checked class="peer sr-only" />
-              <span class="block px-2.5 py-1 rounded-lg text-[11px] font-semibold text-neutral-400 peer-checked:bg-cyan-500/20 peer-checked:text-cyan-400 transition">
+              <span class="block px-2.5 py-1 rounded-lg text-[11px] font-semibold theme-text-secondary theme-radio-pill transition">
                 Reemplazar todo
               </span>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="import-mode" value="merge" class="peer sr-only" />
-              <span class="block px-2.5 py-1 rounded-lg text-[11px] font-semibold text-neutral-400 peer-checked:bg-emerald-500/20 peer-checked:text-emerald-400 transition">
+              <span class="block px-2.5 py-1 rounded-lg text-[11px] font-semibold theme-text-secondary theme-radio-pill transition">
                 Fusionar sin duplicar
               </span>
             </label>
@@ -1141,13 +1325,13 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 pt-0.5">
-          <button onclick="exportData()" class="py-3 px-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs font-bold text-emerald-400 flex items-center justify-center gap-2 transition active:scale-95">
+          <button onclick="exportData()" class="py-3 px-3 rounded-2xl accent-soft-box hover:opacity-90 text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
             Exportar JSON
           </button>
 
-          <label class="cursor-pointer py-3 px-3 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-xs font-bold text-cyan-400 flex items-center justify-center gap-2 transition active:scale-95">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" /></svg>
+          <label class="cursor-pointer py-3 px-3 rounded-2xl theme-surface-2 hover:opacity-90 text-xs font-bold theme-text-primary flex items-center justify-center gap-2 transition active:scale-95">
+            <svg class="w-4 h-4 accent-text" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" /></svg>
             Importar JSON
             <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
           </label>
@@ -1155,49 +1339,49 @@
       </div>
 
       <!-- AI Learning Memory -->
-      <div class="bg-oled-elevated border border-oled-border rounded-2xl p-3.5 flex items-center justify-between gap-2">
+      <div class="theme-surface-2 rounded-2xl p-3.5 flex items-center justify-between gap-2">
         <div>
-          <p class="text-xs font-semibold text-white">Aprendizaje de IA Local</p>
-          <p class="text-[11px] text-neutral-400 mt-0.5">Reinicia las asociaciones aprendidas</p>
+          <p class="text-xs font-semibold theme-text-primary">Aprendizaje de IA Local</p>
+          <p class="text-[11px] theme-text-secondary mt-0.5">Reinicia las asociaciones aprendidas</p>
         </div>
-        <button onclick="resetAILearning()" class="px-3 py-1.5 rounded-xl bg-oled-card border border-oled-border text-xs font-semibold text-neutral-300 hover:text-white">
+        <button onclick="resetAILearning()" class="px-3 py-1.5 rounded-xl theme-surface text-xs font-semibold theme-text-secondary hover:opacity-80">
           Limpiar IA
         </button>
       </div>
 
       <!-- Protected Factory Reset to $0.00 (Double Confirmation) -->
-      <div class="pt-3 border-t border-oled-border space-y-2.5">
+      <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-subtle);">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-bold uppercase tracking-wider text-rose-400">Restablecimiento a $0.00</p>
-          <span class="text-[10px] text-neutral-500">Doble confirmación</span>
+          <p class="text-xs font-bold uppercase tracking-wider text-rose-500">Restablecimiento a $0.00</p>
+          <span class="text-[10px] theme-text-muted">Doble confirmación</span>
         </div>
 
         <div id="factory-step-0">
-          <button type="button" onclick="setFactoryResetStep(1)" class="w-full py-2.5 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-400 transition">
+          <button type="button" onclick="setFactoryResetStep(1)" class="w-full py-2.5 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-500 transition">
             Restablecer de fábrica a $0.00
           </button>
         </div>
 
-        <div id="factory-step-1" class="hidden bg-rose-950/30 border border-rose-500/35 rounded-2xl p-3 space-y-2.5">
-          <p class="text-xs text-rose-200 font-medium">
+        <div id="factory-step-1" class="hidden bg-rose-500/10 border border-rose-500/35 rounded-2xl p-3 space-y-2.5">
+          <p class="text-xs theme-text-primary font-medium">
             ¿Seguro que deseas borrar todos tus movimientos, bancos extra, apartados y lista de mandado para empezar de cero en $0.00?
           </p>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="setFactoryResetStep(0)" class="py-2 rounded-xl bg-oled-elevated text-neutral-300 text-xs font-semibold">
+            <button type="button" onclick="setFactoryResetStep(0)" class="py-2 rounded-xl theme-surface theme-text-secondary text-xs font-semibold">
               Cancelar
             </button>
-            <button type="button" onclick="setFactoryResetStep(2)" class="py-2 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold">
+            <button type="button" onclick="setFactoryResetStep(2)" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
               Continuar (1/2)
             </button>
           </div>
         </div>
 
-        <div id="factory-step-2" class="hidden bg-rose-950/50 border border-rose-500/60 rounded-2xl p-3 space-y-2.5">
-          <p class="text-xs text-white font-bold">
+        <div id="factory-step-2" class="hidden bg-rose-500/20 border border-rose-500/60 rounded-2xl p-3 space-y-2.5">
+          <p class="text-xs theme-text-primary font-bold">
             ⚠️ Última confirmación: Se eliminarán permanentemente los datos principales y el espejo de respaldo.
           </p>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="setFactoryResetStep(0)" class="py-2 rounded-xl bg-oled-elevated text-neutral-300 text-xs font-semibold">
+            <button type="button" onclick="setFactoryResetStep(0)" class="py-2 rounded-xl theme-surface theme-text-secondary text-xs font-semibold">
               No, conservar
             </button>
             <button type="button" onclick="executeFactoryReset()" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">
@@ -1213,21 +1397,67 @@
   <!-- JAVASCRIPT APPLICATION LOGIC                              -->
   <!-- ========================================================= -->
   <script>
-    const PRIMARY_STORAGE_KEY = 'mis_finanzas_v6_data';
-    const MIRROR_STORAGE_KEY = 'mis_finanzas_v6_backup_mirror';
+    const PRIMARY_STORAGE_KEY = 'mis_finanzas_v7_data';
+    const MIRROR_STORAGE_KEY = 'mis_finanzas_v7_backup_mirror';
+    const LEGACY_KEYS = ['mis_finanzas_v6_data', 'mis_finanzas_v5_data'];
+
+    const ACCENT_THEMES = {
+      pink: {
+        name: 'Rosa',
+        swatch: '#ec4899',
+        dark:  { accent: '#f472b6', hover: '#f9a8d4', soft: 'rgba(244, 114, 182, 0.16)', border: 'rgba(244, 114, 182, 0.38)', fg: '#1f0713', shadow: 'rgba(244, 114, 182, 0.28)' },
+        light: { accent: '#db2777', hover: '#ec4899', soft: 'rgba(219, 39, 119, 0.11)', border: 'rgba(219, 39, 119, 0.32)', fg: '#ffffff', shadow: 'rgba(219, 39, 119, 0.24)' }
+      },
+      emerald: {
+        name: 'Verde',
+        swatch: '#10b981',
+        dark:  { accent: '#34d399', hover: '#6ee7b7', soft: 'rgba(52, 211, 153, 0.15)', border: 'rgba(52, 211, 153, 0.36)', fg: '#022c22', shadow: 'rgba(52, 211, 153, 0.25)' },
+        light: { accent: '#059669', hover: '#10b981', soft: 'rgba(5, 150, 105, 0.11)',  border: 'rgba(5, 150, 105, 0.30)',  fg: '#ffffff', shadow: 'rgba(5, 150, 105, 0.22)' }
+      },
+      red: {
+        name: 'Rojo',
+        swatch: '#ef4444',
+        dark:  { accent: '#f87171', hover: '#fca5a5', soft: 'rgba(248, 113, 113, 0.16)', border: 'rgba(248, 113, 113, 0.38)', fg: '#2b0909', shadow: 'rgba(248, 113, 113, 0.26)' },
+        light: { accent: '#dc2626', hover: '#ef4444', soft: 'rgba(220, 38, 38, 0.11)',  border: 'rgba(220, 38, 38, 0.30)',  fg: '#ffffff', shadow: 'rgba(220, 38, 38, 0.22)' }
+      },
+      orange: {
+        name: 'Naranja',
+        swatch: '#f97316',
+        dark:  { accent: '#fb923c', hover: '#fdba74', soft: 'rgba(251, 146, 60, 0.16)',  border: 'rgba(251, 146, 60, 0.38)',  fg: '#291003', shadow: 'rgba(251, 146, 60, 0.26)' },
+        light: { accent: '#ea580c', hover: '#f97316', soft: 'rgba(234, 88, 12, 0.11)',   border: 'rgba(234, 88, 12, 0.30)',   fg: '#ffffff', shadow: 'rgba(234, 88, 12, 0.22)' }
+      },
+      yellow: {
+        name: 'Amarillo',
+        swatch: '#eab308',
+        dark:  { accent: '#facc15', hover: '#fde047', soft: 'rgba(250, 204, 21, 0.16)',  border: 'rgba(250, 204, 21, 0.40)',  fg: '#09090b', shadow: 'rgba(250, 204, 21, 0.25)' },
+        light: { accent: '#eab308', hover: '#facc15', soft: 'rgba(234, 179, 8, 0.15)',   border: 'rgba(202, 138, 4, 0.38)',   fg: '#09090b', shadow: 'rgba(234, 179, 8, 0.25)' }
+      },
+      purple: {
+        name: 'Morado',
+        swatch: '#a855f7',
+        dark:  { accent: '#c084fc', hover: '#d8b4fe', soft: 'rgba(192, 132, 252, 0.16)', border: 'rgba(192, 132, 252, 0.38)', fg: '#1e0836', shadow: 'rgba(192, 132, 252, 0.26)' },
+        light: { accent: '#9333ea', hover: '#a855f7', soft: 'rgba(147, 51, 234, 0.11)',  border: 'rgba(147, 51, 234, 0.30)',  fg: '#ffffff', shadow: 'rgba(147, 51, 234, 0.22)' }
+      },
+      blue: {
+        name: 'Azul',
+        swatch: '#3b82f6',
+        dark:  { accent: '#60a5fa', hover: '#93c5fd', soft: 'rgba(96, 165, 250, 0.16)',  border: 'rgba(96, 165, 250, 0.38)',  fg: '#071936', shadow: 'rgba(96, 165, 250, 0.26)' },
+        light: { accent: '#2563eb', hover: '#3b82f6', soft: 'rgba(37, 99, 235, 0.11)',   border: 'rgba(37, 99, 235, 0.30)',   fg: '#ffffff', shadow: 'rgba(37, 99, 235, 0.22)' }
+      }
+    };
 
     const COLOR_PALETTE = {
-      cyan:    { dot: 'bg-cyan-400',    bar: 'bg-cyan-400',    badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',       border: 'border-cyan-500/30' },
-      blue:    { dot: 'bg-blue-500',    bar: 'bg-blue-500',    badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30',       border: 'border-blue-500/30' },
-      purple:  { dot: 'bg-purple-500',  bar: 'bg-purple-500',  badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30', border: 'border-purple-500/30' },
-      emerald: { dot: 'bg-emerald-500', bar: 'bg-emerald-500', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', border: 'border-emerald-500/30' },
-      pink:    { dot: 'bg-pink-500',    bar: 'bg-pink-500',    badge: 'bg-pink-500/15 text-pink-300 border-pink-500/30',       border: 'border-pink-500/30' },
-      rose:    { dot: 'bg-rose-500',    bar: 'bg-rose-500',    badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',       border: 'border-rose-500/30' },
-      amber:   { dot: 'bg-amber-500',   bar: 'bg-amber-500',   badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',    border: 'border-amber-500/30' },
-      indigo:  { dot: 'bg-indigo-500',  bar: 'bg-indigo-500',  badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30', border: 'border-indigo-500/30' },
-      teal:    { dot: 'bg-teal-400',    bar: 'bg-teal-400',    badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30',       border: 'border-teal-500/30' },
-      orange:  { dot: 'bg-orange-500',  bar: 'bg-orange-500',  badge: 'bg-orange-500/15 text-orange-300 border-orange-500/30', border: 'border-orange-500/30' },
-      slate:   { dot: 'bg-neutral-400', bar: 'bg-neutral-400', badge: 'bg-neutral-500/15 text-neutral-300 border-neutral-500/30', border: 'border-neutral-500/30' }
+      cyan:    { dot: 'bg-cyan-500',    bar: 'bg-cyan-500',    badge: 'bg-cyan-500/15 text-cyan-500 border-cyan-500/30',       border: 'border-cyan-500/30' },
+      blue:    { dot: 'bg-blue-500',    bar: 'bg-blue-500',    badge: 'bg-blue-500/15 text-blue-500 border-blue-500/30',       border: 'border-blue-500/30' },
+      purple:  { dot: 'bg-purple-500',  bar: 'bg-purple-500',  badge: 'bg-purple-500/15 text-purple-500 border-purple-500/30', border: 'border-purple-500/30' },
+      emerald: { dot: 'bg-emerald-500', bar: 'bg-emerald-500', badge: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30', border: 'border-emerald-500/30' },
+      pink:    { dot: 'bg-pink-500',    bar: 'bg-pink-500',    badge: 'bg-pink-500/15 text-pink-500 border-pink-500/30',       border: 'border-pink-500/30' },
+      rose:    { dot: 'bg-rose-500',    bar: 'bg-rose-500',    badge: 'bg-rose-500/15 text-rose-500 border-rose-500/30',       border: 'border-rose-500/30' },
+      amber:   { dot: 'bg-amber-500',   bar: 'bg-amber-500',   badge: 'bg-amber-500/15 text-amber-500 border-amber-500/30',    border: 'border-amber-500/30' },
+      indigo:  { dot: 'bg-indigo-500',  bar: 'bg-indigo-500',  badge: 'bg-indigo-500/15 text-indigo-500 border-indigo-500/30', border: 'border-indigo-500/30' },
+      teal:    { dot: 'bg-teal-500',    bar: 'bg-teal-500',    badge: 'bg-teal-500/15 text-teal-500 border-teal-500/30',       border: 'border-teal-500/30' },
+      orange:  { dot: 'bg-orange-500',  bar: 'bg-orange-500',  badge: 'bg-orange-500/15 text-orange-500 border-orange-500/30', border: 'border-orange-500/30' },
+      slate:   { dot: 'bg-slate-400',   bar: 'bg-slate-400',   badge: 'bg-slate-500/15 text-slate-500 border-slate-500/30',    border: 'border-slate-500/30' }
     };
 
     const DEFAULT_BANKS = [
@@ -1235,7 +1465,7 @@
         id: 'bank-principal',
         name: 'Tarjeta Principal',
         initialBalance: 0,
-        color: 'cyan'
+        color: 'pink'
       }
     ];
 
@@ -1322,10 +1552,14 @@
     let state = {
       banks: [],
       categories: [],
-      apartados: [], // Starts empty (0 apartados)
-      transactions: [], // Starts empty ($0.00)
-      pantry: [], // Starts empty (0 items)
+      apartados: [],
+      transactions: [],
+      pantry: [],
       aiLearnedRules: {},
+      theme: {
+        mode: 'dark',
+        accent: 'emerald'
+      },
       preferences: {
         activeTab: 'resumen',
         datePreset: 'all',
@@ -1342,6 +1576,106 @@
     let userManuallyOverrodeCategory = false;
     let lastClassificationSource = 'keyword';
     let returnToExpenseAfterNewCat = false;
+
+    // =========================================================
+    // THEME ENGINE (DARK/LIGHT MODE + 7 ACCENT COLORS)
+    // =========================================================
+    function applyTheme(shouldSave = false) {
+      const mode = state.theme?.mode === 'light' ? 'light' : 'dark';
+      const accentKey = ACCENT_THEMES[state.theme?.accent] ? state.theme.accent : 'emerald';
+      const palette = ACCENT_THEMES[accentKey][mode];
+      const root = document.documentElement;
+
+      if (mode === 'light') {
+        root.classList.remove('dark');
+        root.classList.add('light-theme');
+        document.getElementById('meta-theme-color')?.setAttribute('content', '#f4f5f7');
+        document.getElementById('icon-sun')?.classList.add('hidden');
+        document.getElementById('icon-moon')?.classList.remove('hidden');
+      } else {
+        root.classList.add('dark');
+        root.classList.remove('light-theme');
+        document.getElementById('meta-theme-color')?.setAttribute('content', '#000000');
+        document.getElementById('icon-sun')?.classList.remove('hidden');
+        document.getElementById('icon-moon')?.classList.add('hidden');
+      }
+
+      root.style.setProperty('--accent', palette.accent);
+      root.style.setProperty('--accent-hover', palette.hover);
+      root.style.setProperty('--accent-soft', palette.soft);
+      root.style.setProperty('--accent-border', palette.border);
+      root.style.setProperty('--accent-fg', palette.fg);
+      root.style.setProperty('--accent-shadow', palette.shadow);
+
+      updateAppearanceModalUI();
+
+      if (shouldSave) {
+        saveState(true);
+      }
+    }
+
+    function toggleThemeMode() {
+      const nextMode = state.theme.mode === 'dark' ? 'light' : 'dark';
+      state.theme.mode = nextMode;
+      applyTheme(true);
+      showToast(nextMode === 'light' ? 'Modo Claro activado' : 'Modo Oscuro OLED activado');
+    }
+
+    function setThemeMode(mode) {
+      state.theme.mode = mode === 'light' ? 'light' : 'dark';
+      applyTheme(true);
+    }
+
+    function setAccentColor(accentKey) {
+      if (!ACCENT_THEMES[accentKey]) return;
+      state.theme.accent = accentKey;
+      applyTheme(true);
+      showToast(`Color ${ACCENT_THEMES[accentKey].name} aplicado`);
+    }
+
+    function openAppearanceModal() {
+      updateAppearanceModalUI();
+      openModal('modal-appearance');
+    }
+
+    function updateAppearanceModalUI() {
+      const mode = state.theme?.mode || 'dark';
+      const accentKey = state.theme?.accent || 'emerald';
+
+      const btnDark = document.getElementById('btn-mode-dark');
+      const btnLight = document.getElementById('btn-mode-light');
+      if (btnDark && btnLight) {
+        btnDark.className = `p-3.5 rounded-2xl border-2 text-left transition flex items-center gap-3 active:scale-[0.98] ${mode === 'dark' ? 'accent-soft-box' : 'theme-surface-2'}`;
+        btnLight.className = `p-3.5 rounded-2xl border-2 text-left transition flex items-center gap-3 active:scale-[0.98] ${mode === 'light' ? 'accent-soft-box' : 'theme-surface-2'}`;
+      }
+
+      const labelEl = document.getElementById('current-accent-label');
+      if (labelEl && ACCENT_THEMES[accentKey]) {
+        labelEl.textContent = ACCENT_THEMES[accentKey].name;
+      }
+
+      const grid = document.getElementById('accent-swatches-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      Object.entries(ACCENT_THEMES).forEach(([key, item]) => {
+        const isSelected = key === accentKey;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => setAccentColor(key);
+        btn.className = `p-3 rounded-2xl border-2 flex items-center gap-2.5 transition active:scale-95 ${
+          isSelected ? 'accent-soft-box font-extrabold' : 'theme-surface-2 theme-text-primary font-semibold'
+        }`;
+
+        btn.innerHTML = `
+          <span class="w-5 h-5 rounded-full shrink-0 shadow-sm border border-black/15 flex items-center justify-center text-[10px] font-black" style="background-color: ${item.swatch}; color: ${key === 'yellow' ? '#09090b' : '#ffffff'};">
+            ${isSelected ? '✓' : ''}
+          </span>
+          <span class="text-xs truncate">${item.name}</span>
+        `;
+        grid.appendChild(btn);
+      });
+    }
 
     // =========================================================
     // DEVICE CLOCK & DATE HELPERS
@@ -1413,22 +1747,23 @@
 
       if (val === today) {
         tag.textContent = 'Hoy';
-        tag.className = 'text-[10px] font-bold text-emerald-400';
+        tag.className = 'text-[10px] font-bold accent-text';
       } else if (val === yesterday) {
         tag.textContent = 'Ayer';
-        tag.className = 'text-[10px] font-bold text-cyan-400';
+        tag.className = 'text-[10px] font-bold accent-text';
       } else {
         tag.textContent = formatShortDate(val);
-        tag.className = 'text-[10px] font-semibold text-neutral-400';
+        tag.className = 'text-[10px] font-semibold theme-text-secondary';
       }
     }
 
     // =========================================================
-    // BULLETPROOF LOCAL STORAGE (PRIMARY + MIRROR + PERSIST)
+    // BULLETPROOF LOCAL STORAGE (PRIMARY + MIRROR + MIGRATION)
     // =========================================================
     async function init() {
       await requestBrowserPersistence();
       loadState();
+      applyTheme(false);
       applySavedPreferences();
       updateHeaderClock();
       updateSaveStatusUI();
@@ -1455,7 +1790,7 @@
     function updateHeaderClock() {
       const el = document.getElementById('header-live-date');
       if (el) {
-        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0"></span><span>${formatLiveHeaderDate()}</span>`;
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full accent-dot inline-block shrink-0"></span><span>${formatLiveHeaderDate()}</span>`;
       }
     }
 
@@ -1516,6 +1851,9 @@
         return copy;
       });
 
+      const savedMode = parsed.theme?.mode === 'light' ? 'light' : 'dark';
+      const savedAccent = ACCENT_THEMES[parsed.theme?.accent] ? parsed.theme.accent : 'emerald';
+
       return {
         banks,
         categories,
@@ -1527,6 +1865,10 @@
         aiLearnedRules: (parsed.aiLearnedRules && typeof parsed.aiLearnedRules === 'object')
           ? parsed.aiLearnedRules
           : {},
+        theme: {
+          mode: savedMode,
+          accent: savedAccent
+        },
         preferences: {
           activeTab: parsed.preferences?.activeTab || 'resumen',
           datePreset: parsed.preferences?.datePreset || 'all',
@@ -1553,27 +1895,37 @@
 
     function loadState() {
       let validData = tryParseKey(PRIMARY_STORAGE_KEY);
-      let recoveredFromMirror = false;
+      let statusToast = null;
 
       if (!validData) {
         validData = tryParseKey(MIRROR_STORAGE_KEY);
-        if (validData) recoveredFromMirror = true;
+        if (validData) statusToast = 'Datos restaurados desde el espejo local';
+      }
+
+      if (!validData) {
+        for (const legacyKey of LEGACY_KEYS) {
+          validData = tryParseKey(legacyKey);
+          if (validData) {
+            statusToast = 'Datos migrados automáticamente';
+            break;
+          }
+        }
       }
 
       if (validData) {
         state = validData;
         saveState(false);
-        if (recoveredFromMirror) {
-          setTimeout(() => showToast('Datos restaurados desde el espejo local'), 400);
+        if (statusToast) {
+          setTimeout(() => showToast(statusToast), 400);
         }
       } else {
-        // Fresh start from $0.00, 0 apartados, 0 transactions, 0 pantry items
         state.banks = JSON.parse(JSON.stringify(DEFAULT_BANKS));
         state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
         state.apartados = [];
         state.transactions = [];
         state.pantry = [];
         state.aiLearnedRules = {};
+        state.theme = { mode: 'dark', accent: 'emerald' };
         state.preferences = {
           activeTab: 'resumen',
           datePreset: 'all',
@@ -1593,13 +1945,14 @@
           state.lastSavedAt = Date.now();
         }
         const serialized = JSON.stringify({
-          version: 6,
+          version: 7,
           banks: state.banks,
           categories: state.categories,
           apartados: state.apartados,
           transactions: state.transactions,
           pantry: state.pantry,
           aiLearnedRules: state.aiLearnedRules,
+          theme: state.theme,
           preferences: state.preferences,
           lastSavedAt: state.lastSavedAt
         });
@@ -1621,7 +1974,7 @@
         document.getElementById('btn-clear-exact-date')?.classList.remove('hidden');
         document.getElementById('btn-reset-date-filter')?.classList.remove('hidden');
         document.querySelectorAll('.date-preset-btn').forEach(btn => {
-          btn.className = 'date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-elevated text-neutral-400 border border-oled-border hover:text-white transition';
+          btn.className = 'date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold theme-surface-2 theme-text-secondary transition';
         });
       } else {
         setDatePreset(prefs.datePreset || 'all', false);
@@ -1644,14 +1997,12 @@
         const navBtn = document.getElementById(`nav-tab-${v}`);
         if (v === tabName) {
           el.classList.remove('hidden');
-          navBtn.classList.remove('text-neutral-500', 'hover:text-neutral-300');
-          if (v === 'resumen') navBtn.classList.add('text-emerald-400');
-          if (v === 'movimientos') navBtn.classList.add('text-cyan-400');
-          if (v === 'mandado') navBtn.classList.add('text-amber-400');
+          navBtn.classList.remove('theme-text-muted');
+          navBtn.classList.add('accent-text', 'font-bold');
         } else {
           el.classList.add('hidden');
-          navBtn.classList.remove('text-emerald-400', 'text-cyan-400', 'text-amber-400');
-          navBtn.classList.add('text-neutral-500', 'hover:text-neutral-300');
+          navBtn.classList.remove('accent-text', 'font-bold');
+          navBtn.classList.add('theme-text-muted');
         }
       });
 
@@ -1702,7 +2053,7 @@
     }
 
     function getBankById(bankId) {
-      return state.banks.find(b => b.id === bankId) || state.banks[0] || { id: 'bank-principal', name: 'Tarjeta Principal', color: 'cyan', initialBalance: 0 };
+      return state.banks.find(b => b.id === bankId) || state.banks[0] || { id: 'bank-principal', name: 'Tarjeta Principal', color: 'pink', initialBalance: 0 };
     }
 
     function getCategoryById(catId) {
@@ -1718,7 +2069,6 @@
 
       const words = clean.split(/\s+/);
 
-      // 1. Check user's learned rules first (exact phrase then individual words)
       if (state.aiLearnedRules[clean]) {
         const exists = state.categories.find(c => c.id === state.aiLearnedRules[clean]);
         if (exists) {
@@ -1736,7 +2086,6 @@
         }
       }
 
-      // 2. Score against each category's keywords
       let bestMatch = null;
       let highestScore = 0;
 
@@ -1776,7 +2125,6 @@
         return bestMatch;
       }
 
-      // 3. Default fallback: Gastos Generales
       if (clean.length >= 2) {
         lastClassificationSource = 'keyword';
         return state.categories.find(c => c.id === 'cat-general') || state.categories[state.categories.length - 1] || null;
@@ -1864,7 +2212,6 @@
             cashBalance -= amt;
           }
 
-          // Category spending breakdown
           const catId = (tx.categoryId && Object.prototype.hasOwnProperty.call(spentByCategory, tx.categoryId))
             ? tx.categoryId
             : defaultCatId;
@@ -1872,7 +2219,6 @@
             spentByCategory[catId] = (spentByCategory[catId] || 0) + amt;
           }
 
-          // Optional Apartado spending
           if (tx.apartadoId && Object.prototype.hasOwnProperty.call(spentByApartado, tx.apartadoId)) {
             const ap = state.apartados.find(a => a.id === tx.apartadoId);
             const resetAt = ap?.resetAt || 0;
@@ -1922,7 +2268,6 @@
     function renderAll() {
       const balances = calculateBalances();
 
-      // Tab 1: Resumen
       document.getElementById('resumen-total-balance').textContent = formatMoney(balances.totalAvailable);
       document.getElementById('resumen-card-balance').textContent = formatMoney(balances.totalCardsBalance);
       document.getElementById('resumen-cash-balance').textContent = formatMoney(balances.cashBalance);
@@ -1938,11 +2283,8 @@
       renderCategoriesBreakdown(balances.spentByCategory, balances.totalExpensesAllTime);
       renderApartadosSection(balances.spentByApartado);
 
-      // Tab 2: Movimientos
       populateMovementFilters();
       renderTransactions();
-
-      // Tab 3: Mandado
       renderPantry();
     }
 
@@ -1959,24 +2301,24 @@
 
       state.banks.forEach(bank => {
         const bal = bankBalances[bank.id] || 0;
-        const style = COLOR_PALETTE[bank.color] || COLOR_PALETTE.cyan;
+        const style = COLOR_PALETTE[bank.color] || COLOR_PALETTE.pink;
 
         const card = document.createElement('div');
-        card.className = `bg-oled-card border ${style.border} rounded-2xl p-4 flex items-center justify-between gap-3 transition hover:bg-oled-elevated/60`;
+        card.className = `theme-surface border ${style.border} rounded-2xl p-4 flex items-center justify-between gap-3 transition hover:opacity-95`;
 
         card.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-oled-elevated border border-oled-border flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-xl theme-surface-2 flex items-center justify-center shrink-0">
               <span class="w-3.5 h-3.5 rounded-full ${style.dot}"></span>
             </div>
             <div class="min-w-0">
-              <h3 class="text-sm font-bold text-white truncate">${escapeHtml(bank.name)}</h3>
-              <p class="text-lg font-extrabold text-white tabular-nums mt-0.5">${formatMoney(bal)}</p>
+              <h3 class="text-sm font-bold theme-text-primary truncate">${escapeHtml(bank.name)}</h3>
+              <p class="text-lg font-extrabold theme-text-primary tabular-nums mt-0.5">${formatMoney(bal)}</p>
             </div>
           </div>
 
           <button onclick="openEditBankModal('${bank.id}')" title="Editar banco o ajustar saldo"
-            class="px-3 py-1.5 rounded-xl bg-oled-elevated hover:bg-oled-hover border border-oled-border text-xs font-semibold text-neutral-300 hover:text-white transition shrink-0">
+            class="px-3 py-1.5 rounded-xl theme-surface-2 hover:opacity-80 text-xs font-semibold theme-text-secondary transition shrink-0">
             Editar
           </button>
         `;
@@ -1997,8 +2339,8 @@
       if (activeCats.length === 0) {
         container.innerHTML = `
           <div class="text-center py-4 space-y-2">
-            <p class="text-xs sm:text-sm font-medium text-neutral-400">Aún no hay gastos registrados</p>
-            <p class="text-[11px] text-neutral-500">Tienes ${state.categories.length} categorías listas. Cuando registres tu primer gasto, aquí verás el desglose visual por categoría.</p>
+            <p class="text-xs sm:text-sm font-semibold theme-text-secondary">Aún no hay gastos registrados</p>
+            <p class="text-[11px] theme-text-muted">Tienes ${state.categories.length} categorías listas. Cuando registres tu primer gasto, aquí verás el desglose visual por categoría.</p>
           </div>
         `;
         return;
@@ -2017,12 +2359,12 @@
           <div class="flex items-center justify-between text-xs">
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-base">${escapeHtml(cat.icon)}</span>
-              <span class="font-semibold text-white truncate">${escapeHtml(cat.name)}</span>
+              <span class="font-semibold theme-text-primary truncate">${escapeHtml(cat.name)}</span>
               <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${style.badge} tabular-nums">${pct}%</span>
             </div>
-            <span class="font-bold text-neutral-200 tabular-nums shrink-0">${formatMoney(cat.spent)}</span>
+            <span class="font-bold theme-text-primary tabular-nums shrink-0">${formatMoney(cat.spent)}</span>
           </div>
-          <div class="w-full h-2 bg-oled-elevated rounded-full overflow-hidden">
+          <div class="w-full h-2 theme-surface-2 rounded-full overflow-hidden">
             <div class="h-full rounded-full ${style.bar} transition-all duration-500" style="width: ${pct}%"></div>
           </div>
         `;
@@ -2038,13 +2380,13 @@
 
       if (state.apartados.length === 0) {
         container.innerHTML = `
-          <div class="bg-oled-card border border-oled-border rounded-3xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="theme-surface rounded-3xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div class="space-y-1">
-              <p class="text-sm font-semibold text-neutral-200">Sin apartados activos</p>
-              <p class="text-xs text-neutral-400">Tus gastos funcionan directo con categorías. Si deseas vigilar un presupuesto puntual (ej. un regalo o un viaje), créalo aquí.</p>
+              <p class="text-sm font-semibold theme-text-primary">Sin apartados activos</p>
+              <p class="text-xs theme-text-secondary">Tus gastos funcionan directo con categorías. Si deseas vigilar un presupuesto puntual (ej. un regalo o un viaje), créalo aquí.</p>
             </div>
-            <button onclick="openAddApartadoModal()" class="shrink-0 px-4 py-2.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-400 text-xs font-bold transition active:scale-95">
-              + Crear apartado
+            <button onclick="openAddApartadoModal()" class="shrink-0 px-4 py-2.5 rounded-2xl accent-soft-box hover:opacity-90 text-xs font-bold transition active:scale-95">
+              + Nuevo apartado
             </button>
           </div>
         `;
@@ -2065,42 +2407,43 @@
         }
 
         let barColorClass = 'bg-gradient-to-r from-emerald-600 to-emerald-400';
-        let statusTextClass = 'text-emerald-400';
-        let borderAlertClass = 'border-oled-border';
+        let statusTextClass = 'text-emerald-500';
+        let borderAlertStyle = '';
 
         if (remaining < 0 || pctRemaining < 20) {
           barColorClass = 'bg-gradient-to-r from-rose-600 to-rose-400';
-          statusTextClass = 'text-rose-400';
-          if (remaining < 0) borderAlertClass = 'border-rose-500/40';
+          statusTextClass = 'text-rose-500';
+          if (remaining < 0) borderAlertStyle = 'border-color: rgba(244, 63, 94, 0.5);';
         } else if (pctRemaining <= 50) {
           barColorClass = 'bg-gradient-to-r from-amber-600 to-amber-400';
-          statusTextClass = 'text-amber-400';
+          statusTextClass = 'text-amber-500';
         }
 
         const card = document.createElement('div');
-        card.className = `bg-oled-card border ${borderAlertClass} rounded-2xl p-4 flex flex-col justify-between transition hover:border-neutral-800`;
+        card.className = 'theme-surface rounded-2xl p-4 flex flex-col justify-between transition';
+        if (borderAlertStyle) card.style = borderAlertStyle;
 
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2 mb-3">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-10 h-10 rounded-xl bg-oled-elevated border border-oled-border flex items-center justify-center text-lg shrink-0">
+              <div class="w-10 h-10 rounded-xl theme-surface-2 flex items-center justify-center text-lg shrink-0">
                 ${escapeHtml(ap.icon)}
               </div>
               <div class="min-w-0">
-                <h3 class="text-sm font-bold text-white truncate">${escapeHtml(ap.name)}</h3>
-                <p class="text-[11px] text-neutral-400 tabular-nums mt-0.5">
-                  Gastado: <span class="text-neutral-200 font-semibold">${formatMoney(spent)}</span> de ${formatMoney(budget)}
+                <h3 class="text-sm font-bold theme-text-primary truncate">${escapeHtml(ap.name)}</h3>
+                <p class="text-[11px] theme-text-secondary tabular-nums mt-0.5">
+                  Gastado: <span class="theme-text-primary font-semibold">${formatMoney(spent)}</span> de ${formatMoney(budget)}
                 </p>
               </div>
             </div>
 
             <div class="flex items-center gap-1 shrink-0">
-              <button onclick="resetApartadoCounter('${ap.id}')" title="Reiniciar contador a $0.00" class="p-1.5 rounded-lg text-neutral-500 hover:text-emerald-400 hover:bg-oled-elevated transition">
+              <button onclick="resetApartadoCounter('${ap.id}')" title="Reiniciar contador a $0.00" class="p-1.5 rounded-lg theme-text-muted hover:opacity-80 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
                 </svg>
               </button>
-              <button onclick="openEditApartadoModal('${ap.id}')" title="Editar o eliminar apartado" class="p-1.5 rounded-lg text-neutral-500 hover:text-white hover:bg-oled-elevated transition">
+              <button onclick="openEditApartadoModal('${ap.id}')" title="Editar o eliminar apartado" class="p-1.5 rounded-lg theme-text-muted hover:opacity-80 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
                 </svg>
@@ -2110,14 +2453,14 @@
 
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs">
-              <span class="text-neutral-400">${remaining < 0 ? 'Excedido:' : 'Disponible:'}</span>
+              <span class="theme-text-secondary">${remaining < 0 ? 'Excedido:' : 'Disponible:'}</span>
               <span class="font-bold tabular-nums ${statusTextClass}">
                 ${remaining < 0 ? '-' + formatMoney(Math.abs(remaining)) : formatMoney(remaining)}
               </span>
             </div>
 
             <div class="battery-shell">
-              <div class="w-full h-5 bg-oled-elevated border border-neutral-800 rounded-lg p-0.5 overflow-hidden relative flex items-center">
+              <div class="w-full h-5 theme-surface-2 rounded-lg p-0.5 overflow-hidden relative flex items-center">
                 <div class="h-full rounded-[5px] ${barColorClass} transition-all duration-500 ease-out" style="width: ${pctRemaining}%"></div>
                 <div class="absolute inset-0 battery-segments pointer-events-none"></div>
                 <span class="absolute inset-0 flex items-center justify-center text-[10px] font-extrabold tracking-wide text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)] tabular-nums">
@@ -2153,7 +2496,7 @@
       document.getElementById('bank-name').value = '';
       document.getElementById('bank-balance-label').textContent = 'Saldo inicial ($)';
       document.getElementById('bank-balance-input').value = '';
-      document.querySelector('input[name="bank-color"][value="cyan"]').checked = true;
+      document.querySelector('input[name="bank-color"][value="pink"]').checked = true;
       document.getElementById('btn-delete-bank').classList.add('hidden');
       openModal('modal-bank');
       setTimeout(() => document.getElementById('bank-name').focus(), 100);
@@ -2172,7 +2515,7 @@
       document.getElementById('bank-balance-label').textContent = 'Saldo actual en esta tarjeta ($)';
       document.getElementById('bank-balance-input').value = currentBal.toFixed(2);
 
-      const colorRadio = document.querySelector(`input[name="bank-color"][value="${bank.color || 'cyan'}"]`);
+      const colorRadio = document.querySelector(`input[name="bank-color"][value="${bank.color || 'pink'}"]`);
       if (colorRadio) colorRadio.checked = true;
 
       const delBtn = document.getElementById('btn-delete-bank');
@@ -2187,7 +2530,7 @@
       const id = document.getElementById('bank-id').value;
       const name = document.getElementById('bank-name').value.trim();
       const desiredBalance = parseFloat(document.getElementById('bank-balance-input').value) || 0;
-      const color = document.querySelector('input[name="bank-color"]:checked')?.value || 'cyan';
+      const color = document.querySelector('input[name="bank-color"]:checked')?.value || 'pink';
 
       if (!name) return;
 
@@ -2247,7 +2590,7 @@
       returnToExpenseAfterNewCat = fromExpense;
       document.getElementById('form-category').reset();
       document.getElementById('cat-icon').value = '🏷️';
-      document.querySelector('input[name="cat-color"][value="emerald"]').checked = true;
+      document.querySelector('input[name="cat-color"][value="pink"]').checked = true;
       openModal('modal-category');
       setTimeout(() => document.getElementById('cat-name').focus(), 100);
     }
@@ -2256,7 +2599,7 @@
       e.preventDefault();
       const icon = document.getElementById('cat-icon').value.trim() || '🏷️';
       const name = document.getElementById('cat-name').value.trim();
-      const color = document.querySelector('input[name="cat-color"]:checked')?.value || 'emerald';
+      const color = document.querySelector('input[name="cat-color"]:checked')?.value || 'pink';
       const keywords = document.getElementById('cat-keywords').value
         .split(',')
         .map(k => k.trim().toLowerCase())
@@ -2352,9 +2695,9 @@
 
       document.querySelectorAll('.date-preset-btn').forEach(btn => {
         if (btn.dataset.datePreset === preset) {
-          btn.className = 'date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-black transition';
+          btn.className = 'date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold accent-pill-active transition';
         } else {
-          btn.className = 'date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-elevated text-neutral-400 border border-oled-border hover:text-white transition';
+          btn.className = 'date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold theme-surface-2 theme-text-secondary transition';
         }
       });
 
@@ -2374,7 +2717,7 @@
       document.getElementById('btn-reset-date-filter').classList.remove('hidden');
 
       document.querySelectorAll('.date-preset-btn').forEach(btn => {
-        btn.className = 'date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-elevated text-neutral-400 border border-oled-border hover:text-white transition';
+        btn.className = 'date-preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold theme-surface-2 theme-text-secondary transition';
       });
 
       saveState(false);
@@ -2391,9 +2734,9 @@
       state.preferences.typeFilter = type;
       document.querySelectorAll('.type-filter-btn').forEach(btn => {
         if (btn.dataset.typeFilter === type) {
-          btn.className = 'type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-black transition';
+          btn.className = 'type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold accent-pill-active transition';
         } else {
-          btn.className = 'type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-oled-card text-neutral-400 border border-oled-border hover:text-white transition';
+          btn.className = 'type-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold theme-surface theme-text-secondary transition';
         }
       });
       if (shouldSave) saveState(false);
@@ -2422,14 +2765,12 @@
       const filtered = state.transactions.filter(tx => {
         const txDate = tx.date || today;
 
-        // Date filter
         if (datePreset === 'today' && txDate !== today) return false;
         if (datePreset === 'yesterday' && txDate !== yesterday) return false;
         if (datePreset === 'last7' && (txDate < sevenDaysAgo || txDate > today)) return false;
         if (datePreset === 'month' && !txDate.startsWith(currentMonthPrefix)) return false;
         if (datePreset === 'exact' && exactDate && txDate !== exactDate) return false;
 
-        // Type filter
         if (typeFilter !== 'all') {
           if (typeFilter === 'withdraw') {
             if (tx.type !== 'withdraw' && tx.type !== 'transfer') return false;
@@ -2438,12 +2779,10 @@
           }
         }
 
-        // Category filter
         if (categoryFilter !== 'all') {
           if (tx.type !== 'expense' || tx.categoryId !== categoryFilter) return false;
         }
 
-        // Account / Bank filter
         if (accountFilter !== 'all') {
           if (accountFilter === 'cash') {
             const involvesCash = tx.method === 'cash' || tx.type === 'withdraw';
@@ -2457,7 +2796,6 @@
           }
         }
 
-        // Text search
         if (searchQuery) {
           const cat = tx.type === 'expense' ? getCategoryById(tx.categoryId) : null;
           const catName = cat ? cat.name : '';
@@ -2475,7 +2813,6 @@
         return true;
       });
 
-      // Dynamic summary totals for active filter
       let filteredIncome = 0;
       let filteredSpent = 0;
       filtered.forEach(tx => {
@@ -2498,18 +2835,18 @@
       const balEl = document.getElementById('mov-filtered-balance');
       balEl.textContent = formatMoney(filteredBalance);
       balEl.className = filteredBalance > 0
-        ? 'font-extrabold text-emerald-400'
+        ? 'font-extrabold text-emerald-500'
         : filteredBalance < 0
-          ? 'font-extrabold text-rose-400'
-          : 'font-extrabold text-white';
+          ? 'font-extrabold text-rose-500'
+          : 'font-extrabold theme-text-primary';
 
       countBadge.textContent = `${filtered.length} mov.`;
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="bg-oled-card border border-oled-border rounded-2xl p-8 text-center">
-            <p class="text-sm font-medium text-neutral-400">No se encontraron movimientos</p>
-            <p class="text-xs text-neutral-500 mt-1">Usa el botón "+ Gasto" o "+ Ingreso" para comenzar desde $0.00.</p>
+          <div class="theme-surface rounded-2xl p-8 text-center">
+            <p class="text-sm font-semibold theme-text-secondary">No se encontraron movimientos</p>
+            <p class="text-xs theme-text-muted mt-1">Usa el botón "+ Gasto" o "+ Ingreso" para comenzar desde $0.00.</p>
           </div>
         `;
         return;
@@ -2532,48 +2869,47 @@
 
         if (tx.type === 'income') {
           icon = '💰';
-          amountHtml = `<span class="text-sm sm:text-base font-bold text-emerald-400 tabular-nums">+${formatMoney(tx.amount)}</span>`;
+          amountHtml = `<span class="text-sm sm:text-base font-bold text-emerald-500 tabular-nums">+${formatMoney(tx.amount)}</span>`;
           if (tx.method === 'card') {
             const bank = getBankById(tx.bankId);
-            const bStyle = COLOR_PALETTE[bank.color] || COLOR_PALETTE.cyan;
+            const bStyle = COLOR_PALETTE[bank.color] || COLOR_PALETTE.pink;
             badgesHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ${bStyle.badge}">💳 ${escapeHtml(bank.name)}</span>`;
           } else {
-            badgesHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">💵 Efectivo</span>`;
+            badgesHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">💵 Efectivo</span>`;
           }
         } else if (tx.type === 'withdraw') {
           const fromBank = getBankById(tx.fromBankId);
           icon = '🏧';
           title = tx.name ? escapeHtml(tx.name) : 'Retiro de Efectivo';
-          amountHtml = `<span class="text-sm sm:text-base font-bold text-cyan-400 tabular-nums">${formatMoney(tx.amount)}</span>`;
-          badgesHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${escapeHtml(fromBank.name)} → Efectivo</span>`;
+          amountHtml = `<span class="text-sm sm:text-base font-bold text-cyan-500 tabular-nums">${formatMoney(tx.amount)}</span>`;
+          badgesHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-500 border border-cyan-500/30">${escapeHtml(fromBank.name)} → Efectivo</span>`;
         } else if (tx.type === 'transfer') {
           const fromBank = getBankById(tx.fromBankId);
           const toBank = getBankById(tx.toBankId);
           icon = '⇄';
           title = tx.name ? escapeHtml(tx.name) : 'Transferencia';
-          amountHtml = `<span class="text-sm sm:text-base font-bold text-purple-400 tabular-nums">${formatMoney(tx.amount)}</span>`;
-          badgesHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/30">${escapeHtml(fromBank.name)} → ${escapeHtml(toBank.name)}</span>`;
+          amountHtml = `<span class="text-sm sm:text-base font-bold text-purple-500 tabular-nums">${formatMoney(tx.amount)}</span>`;
+          badgesHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-500 border border-purple-500/30">${escapeHtml(fromBank.name)} → ${escapeHtml(toBank.name)}</span>`;
         } else {
-          // Expense with Category badge + Bank/Cash badge + Optional Apartado badge
           const cat = getCategoryById(tx.categoryId);
           const catStyle = COLOR_PALETTE[cat?.color] || COLOR_PALETTE.slate;
           icon = cat ? cat.icon : '📦';
-          amountHtml = `<span class="text-sm sm:text-base font-bold text-rose-400 tabular-nums">-${formatMoney(tx.amount)}</span>`;
+          amountHtml = `<span class="text-sm sm:text-base font-bold text-rose-500 tabular-nums">-${formatMoney(tx.amount)}</span>`;
 
           const catBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ${catStyle.badge}">${escapeHtml(cat ? cat.name : 'General')}</span>`;
           let accountBadge = '';
           if (tx.method === 'card') {
             const bank = getBankById(tx.bankId);
-            accountBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-oled-elevated text-neutral-300 border border-oled-border">💳 ${escapeHtml(bank.name)}</span>`;
+            accountBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md theme-surface-2 theme-text-secondary">💳 ${escapeHtml(bank.name)}</span>`;
           } else {
-            accountBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-oled-elevated text-emerald-400 border border-oled-border">💵 Efectivo</span>`;
+            accountBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md theme-surface-2 text-emerald-500">💵 Efectivo</span>`;
           }
 
           let apBadge = '';
           if (tx.apartadoId) {
             const ap = state.apartados.find(a => a.id === tx.apartadoId);
             if (ap) {
-              apBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(ap.icon)} ${escapeHtml(ap.name)}</span>`;
+              apBadge = `<span class="text-[10px] px-2 py-0.5 rounded-md accent-soft-box">${escapeHtml(ap.icon)} ${escapeHtml(ap.name)}</span>`;
             }
           }
 
@@ -2581,30 +2917,30 @@
         }
 
         const item = document.createElement('div');
-        item.className = 'bg-oled-card border border-oled-border rounded-2xl p-3.5 flex items-center justify-between gap-3 hover:border-neutral-800 transition';
+        item.className = 'theme-surface rounded-2xl p-3.5 flex items-center justify-between gap-3 transition';
 
         item.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-oled-elevated border border-oled-border flex items-center justify-center text-lg shrink-0">
+            <div class="w-10 h-10 rounded-xl theme-surface-2 flex items-center justify-center text-lg shrink-0">
               ${icon}
             </div>
             <div class="min-w-0">
-              <p class="text-sm font-semibold text-white truncate">${title}</p>
+              <p class="text-sm font-semibold theme-text-primary truncate">${title}</p>
               <div class="flex flex-wrap items-center gap-1.5 mt-1">
                 ${badgesHtml}
-                <span class="text-[10px] font-medium text-neutral-400 bg-oled-elevated px-2 py-0.5 rounded-md border border-oled-border tabular-nums">${displayDate}</span>
+                <span class="text-[10px] font-medium theme-text-secondary theme-surface-2 px-2 py-0.5 rounded-md tabular-nums">${displayDate}</span>
               </div>
             </div>
           </div>
 
           <div class="flex items-center gap-1 shrink-0">
             <div class="text-right mr-1">${amountHtml}</div>
-            <button onclick="openEditTransactionModal('${tx.id}')" title="Editar movimiento" class="p-2 rounded-xl text-neutral-500 hover:text-cyan-400 hover:bg-cyan-500/10 transition">
+            <button onclick="openEditTransactionModal('${tx.id}')" title="Editar movimiento" class="p-2 rounded-xl theme-text-muted hover:opacity-80 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
               </svg>
             </button>
-            <button onclick="deleteTransaction('${tx.id}')" title="Eliminar y revertir saldo" class="p-2 rounded-xl text-neutral-500 hover:text-rose-400 hover:bg-rose-500/10 transition">
+            <button onclick="deleteTransaction('${tx.id}')" title="Eliminar y revertir saldo" class="p-2 rounded-xl theme-text-muted hover:text-rose-500 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
               </svg>
@@ -2627,13 +2963,13 @@
       const secHome = document.getElementById('pantry-section-home');
 
       if (subtab === 'needed') {
-        btnNeeded.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 bg-amber-500/15 text-amber-400 border border-amber-500/30 transition';
-        btnHome.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 text-neutral-400 hover:text-white transition';
+        btnNeeded.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 accent-soft-box transition';
+        btnHome.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 theme-text-secondary transition';
         secNeeded.classList.remove('hidden');
         secHome.classList.add('hidden');
       } else {
-        btnHome.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 transition';
-        btnNeeded.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 text-neutral-400 hover:text-white transition';
+        btnHome.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 accent-soft-box transition';
+        btnNeeded.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 theme-text-secondary transition';
         secHome.classList.remove('hidden');
         secNeeded.classList.add('hidden');
       }
@@ -2778,30 +3114,30 @@
       const neededContainer = document.getElementById('pantry-needed-list');
       if (neededItems.length === 0) {
         neededContainer.innerHTML = `
-          <div class="bg-oled-card border border-oled-border rounded-2xl p-8 text-center">
-            <p class="text-sm font-semibold text-neutral-300">Lista "Por comprar" vacía</p>
-            <p class="text-xs text-neutral-500 mt-1">Escribe arriba lo que te hace falta (ej. "Falta leche y huevos") para ir armando tu lista.</p>
+          <div class="theme-surface rounded-2xl p-8 text-center">
+            <p class="text-sm font-semibold theme-text-secondary">Lista "Por comprar" vacía</p>
+            <p class="text-xs theme-text-muted mt-1">Escribe arriba lo que te hace falta (ej. "Falta leche y huevos") para ir armando tu lista.</p>
           </div>
         `;
       } else {
         neededContainer.innerHTML = '';
         neededItems.forEach(item => {
           const row = document.createElement('div');
-          row.className = 'bg-oled-card border border-oled-border hover:border-amber-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3 transition';
+          row.className = 'theme-surface rounded-2xl p-3.5 flex items-center justify-between gap-3 transition';
           row.innerHTML = `
             <button onclick="togglePantryItemStatus('${item.id}')" class="flex items-center gap-3 flex-1 text-left min-w-0 group">
-              <div class="w-6 h-6 rounded-lg border-2 border-amber-500/70 group-hover:bg-amber-500/20 flex items-center justify-center shrink-0 transition">
-                <svg class="w-3.5 h-3.5 text-amber-400 opacity-0 group-hover:opacity-100 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition" style="border-color: var(--accent);">
+                <svg class="w-3.5 h-3.5 accent-text opacity-0 group-hover:opacity-100 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                 </svg>
               </div>
               <div class="min-w-0">
-                <p class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</p>
-                <p class="text-[11px] text-amber-400/90">Toca para marcar como comprado</p>
+                <p class="text-sm font-semibold theme-text-primary truncate">${escapeHtml(item.name)}</p>
+                <p class="text-[11px] accent-text">Toca para marcar como comprado</p>
               </div>
             </button>
 
-            <button onclick="deletePantryItem('${item.id}')" title="Quitar artículo" class="p-2 rounded-xl text-neutral-500 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0">
+            <button onclick="deletePantryItem('${item.id}')" title="Quitar artículo" class="p-2 rounded-xl theme-text-muted hover:text-rose-500 transition shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
               </svg>
@@ -2814,32 +3150,32 @@
       const homeContainer = document.getElementById('pantry-home-list');
       if (homeItems.length === 0) {
         homeContainer.innerHTML = `
-          <div class="bg-oled-card border border-oled-border rounded-2xl p-8 text-center">
-            <p class="text-sm font-semibold text-neutral-300">No hay productos registrados en casa</p>
-            <p class="text-xs text-neutral-500 mt-1">Al marcar tus compras como listas, pasarán automáticamente aquí.</p>
+          <div class="theme-surface rounded-2xl p-8 text-center">
+            <p class="text-sm font-semibold theme-text-secondary">No hay productos registrados en casa</p>
+            <p class="text-xs theme-text-muted mt-1">Al marcar tus compras como listas, pasarán automáticamente aquí.</p>
           </div>
         `;
       } else {
         homeContainer.innerHTML = '';
         homeItems.forEach(item => {
           const row = document.createElement('div');
-          row.className = 'bg-oled-card border border-oled-border rounded-2xl p-3.5 flex items-center justify-between gap-3 transition';
+          row.className = 'theme-surface rounded-2xl p-3.5 flex items-center justify-between gap-3 transition';
           row.innerHTML = `
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+              <div class="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-500 shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                 </svg>
               </div>
-              <p class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</p>
+              <p class="text-sm font-semibold theme-text-primary truncate">${escapeHtml(item.name)}</p>
             </div>
 
             <div class="flex items-center gap-1.5 shrink-0">
               <button onclick="togglePantryItemStatus('${item.id}')"
-                class="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-400 text-xs font-bold transition active:scale-95">
+                class="px-3 py-1.5 rounded-xl accent-soft-box text-xs font-bold transition active:scale-95">
                 Se acabó
               </button>
-              <button onclick="deletePantryItem('${item.id}')" title="Eliminar" class="p-2 rounded-xl text-neutral-500 hover:text-rose-400 hover:bg-rose-500/10 transition">
+              <button onclick="deletePantryItem('${item.id}')" title="Eliminar" class="p-2 rounded-xl theme-text-muted hover:text-rose-500 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
                 </svg>
@@ -2950,7 +3286,7 @@
 
       if (mode === 'transfer') {
         title.textContent = 'Transferir entre Bancos';
-        desc.innerHTML = 'Transfiere saldo de un <span class="text-purple-400 font-semibold">Banco A</span> a un <span class="text-purple-400 font-semibold">Banco B</span> sin contarlo como gasto.';
+        desc.innerHTML = 'Transfiere saldo de un <span class="accent-text font-semibold">Banco A</span> a un <span class="accent-text font-semibold">Banco B</span> sin contarlo como gasto.';
         toBankContainer.classList.remove('hidden');
         noteInput.placeholder = 'Ej. Traspaso entre tarjetas';
         if (state.banks.length <= 1) {
@@ -2960,7 +3296,7 @@
         }
       } else {
         title.textContent = 'Retirar Efectivo';
-        desc.innerHTML = 'Transfiere saldo de <span class="text-cyan-400 font-semibold">Tarjeta</span> a <span class="text-emerald-400 font-semibold">Efectivo</span> sin contarlo como un gasto.';
+        desc.innerHTML = 'Transfiere saldo de <span class="accent-text font-semibold">Tarjeta</span> a <span class="text-emerald-500 font-semibold">Efectivo</span> sin contarlo como un gasto.';
         toBankContainer.classList.add('hidden');
         noteInput.placeholder = 'Ej. Retiro en cajero';
       }
@@ -3115,7 +3451,6 @@
 
       if (!name || isNaN(amount) || amount <= 0) return;
 
-      // Save user correction to local AI memory
       if (userManuallyOverrodeCategory) {
         const cleanPhrase = normalizeText(name);
         if (cleanPhrase.length >= 2) {
@@ -3308,7 +3643,7 @@
     }
 
     function openAddApartadoModal() {
-      document.getElementById('modal-apartado-title').textContent = 'Crear Apartado Específico';
+      document.getElementById('modal-apartado-title').textContent = 'Nuevo Apartado Específico';
       document.getElementById('ap-id').value = '';
       document.getElementById('ap-icon').value = '🎯';
       document.getElementById('ap-name').value = '';
@@ -3432,12 +3767,14 @@
         console.error('Error clearing localStorage:', e);
       }
 
+      const currentTheme = { ...state.theme };
       state.banks = JSON.parse(JSON.stringify(DEFAULT_BANKS));
       state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
       state.apartados = [];
       state.transactions = [];
       state.pantry = [];
       state.aiLearnedRules = {};
+      state.theme = currentTheme;
       state.preferences = {
         activeTab: 'resumen',
         datePreset: 'all',
@@ -3449,6 +3786,7 @@
       };
 
       saveState(true);
+      applyTheme(false);
       applySavedPreferences();
       renderAll();
       closeModal('modal-settings');
@@ -3465,7 +3803,7 @@
     function exportData() {
       const payload = {
         app: 'Mis Finanzas',
-        version: 6,
+        version: 7,
         exportedAt: new Date().toISOString(),
         banks: state.banks,
         categories: state.categories,
@@ -3473,6 +3811,7 @@
         transactions: state.transactions,
         pantry: state.pantry,
         aiLearnedRules: state.aiLearnedRules,
+        theme: state.theme,
         preferences: state.preferences
       };
 
@@ -3512,8 +3851,10 @@
             state.transactions = validated.transactions;
             state.pantry = validated.pantry;
             state.aiLearnedRules = validated.aiLearnedRules;
+            state.theme = validated.theme;
             state.preferences = validated.preferences;
             saveState(true);
+            applyTheme(false);
             applySavedPreferences();
             renderAll();
             closeModal('modal-settings');
