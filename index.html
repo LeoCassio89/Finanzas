@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" id="meta-theme-color" />
   <title>Mis Finanzas — Control Diario y Despensa</title>
   <style>
@@ -58,7 +58,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.4;
       overflow-x: hidden;
-      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
@@ -413,7 +413,7 @@
       z-index: 35;
       background-color: var(--bg-card);
       border-top: 1px solid var(--border-subtle);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
     }
     .nav-grid {
       max-width: 760px;
@@ -456,7 +456,7 @@
     .fab-expense {
       position: fixed;
       right: 16px;
-      bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(96px + env(safe-area-inset-bottom, 0px));
       z-index: 36;
       padding: 13px 18px;
       border-radius: 999px;
@@ -497,7 +497,7 @@
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 24px 24px 0 0;
-      padding: 20px;
+      padding: 20px 20px calc(28px + env(safe-area-inset-bottom, 0px));
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
     }
     @media (min-width: 600px) {
@@ -803,7 +803,7 @@
               <label class="text-xs font-semibold c-secondary" style="display: block; margin-bottom: 4px;">Cantidad y unidad</label>
               <div class="row gap-1">
                 <button type="button" onclick="adjustManualQty(-1)" class="qty-step-btn" style="width: 32px; height: 36px;">-</button>
-                <input type="number" id="manual-pantry-qty" step="any" min="0.1" value="1" required
+                <input type="number" inputmode="decimal" id="manual-pantry-qty" step="any" min="0.1" value="1" required
                   class="input-field text-center font-bold tabular-nums" style="padding: 8px 4px; width: 58px;" />
                 <button type="button" onclick="adjustManualQty(1)" class="qty-step-btn" style="width: 32px; height: 36px;">+</button>
                 <select id="manual-pantry-unit" class="input-field text-xs font-semibold" style="padding: 9px 6px; flex: 1;">
@@ -1009,7 +1009,7 @@
         <div class="grid-2">
           <div>
             <label for="exp-amount" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Monto ($)</label>
-            <input type="number" id="exp-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
+            <input type="number" inputmode="decimal" id="exp-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
           </div>
           <div>
             <label for="exp-date" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Fecha</label>
@@ -1079,7 +1079,7 @@
         <div class="grid-2">
           <div>
             <label for="inc-amount" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Monto ($)</label>
-            <input type="number" id="inc-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
+            <input type="number" inputmode="decimal" id="inc-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
           </div>
           <div>
             <label for="inc-date" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Fecha</label>
@@ -1135,7 +1135,7 @@
         <div class="grid-2">
           <div>
             <label for="with-amount" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Monto ($)</label>
-            <input type="number" id="with-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
+            <input type="number" inputmode="decimal" id="with-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
           </div>
           <div>
             <label for="with-date" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Fecha</label>
@@ -1183,7 +1183,7 @@
         <div class="grid-2">
           <div>
             <label for="tr-amount" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Monto ($)</label>
-            <input type="number" id="tr-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
+            <input type="number" inputmode="decimal" id="tr-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
           </div>
           <div>
             <label for="tr-date" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Fecha</label>
@@ -1221,7 +1221,7 @@
         <div class="grid-2">
           <div>
             <label for="bank-initial" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Saldo base / inicial ($)</label>
-            <input type="number" id="bank-initial" step="0.01" value="0" required class="input-field font-bold tabular-nums" />
+            <input type="number" inputmode="decimal" id="bank-initial" step="0.01" value="0" required class="input-field font-bold tabular-nums" />
           </div>
           <div>
             <label for="bank-color" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Color identificador</label>
@@ -1267,7 +1267,7 @@
 
         <div>
           <label for="ap-budget" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Límite / Presupuesto ($)</label>
-          <input type="number" id="ap-budget" step="0.01" min="1" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
+          <input type="number" inputmode="decimal" id="ap-budget" step="0.01" min="1" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
         </div>
 
         <div class="row gap-2" style="margin-top: 4px;">
@@ -1339,7 +1339,7 @@
       <div id="pantry-consume-box" class="subcard stack-sm">
         <div class="text-xs font-bold c-accent">Registrar consumo rápido (Ej. "Comimos 2")</div>
         <div class="row gap-2">
-          <input type="number" id="consume-pantry-qty" step="any" min="0.1" value="1" class="input-field font-bold tabular-nums" style="flex: 1;" />
+          <input type="number" inputmode="decimal" id="consume-pantry-qty" step="any" min="0.1" value="1" class="input-field font-bold tabular-nums" style="flex: 1;" />
           <button type="button" onclick="applyPantryConsumption()" class="btn-accent text-xs shrink-0" style="padding: 11px 14px;">
             Restar consumo
           </button>
@@ -1355,7 +1355,7 @@
         <div class="grid-2">
           <div>
             <label for="edit-pantry-qty" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Cantidad actual</label>
-            <input type="number" id="edit-pantry-qty" step="any" min="0" required class="input-field font-bold tabular-nums" />
+            <input type="number" inputmode="decimal" id="edit-pantry-qty" step="any" min="0" required class="input-field font-bold tabular-nums" />
           </div>
           <div>
             <label for="edit-pantry-unit" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Unidad</label>
@@ -1679,42 +1679,104 @@
       };
     }
 
-    function loadState() {
-      let raw = localStorage.getItem(PRIMARY_KEY) || localStorage.getItem(MIRROR_KEY);
-      if (!raw) {
-        for (const legacyKey of LEGACY_KEYS) {
-          const found = localStorage.getItem(legacyKey);
-          if (found) {
-            raw = found;
-            break;
-          }
-        }
-      }
 
-      if (raw) {
+    function sanitizeStateData(candidate) {
+      if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return null;
+      const base = getCleanInitialState();
+      const safeId = (v, prefix, i) => {
+        const clean = String(v ?? '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60);
+        return clean || `${prefix}-${i + 1}`;
+      };
+      const objs = (arr) => Array.isArray(arr) ? arr.filter(x => x && typeof x === 'object' && !Array.isArray(x)) : [];
+      const remap = (list, prefix) => {
+        const map = {}; const seen = new Set();
+        list.forEach((item, i) => {
+          let id = safeId(item.id, prefix, i);
+          while (seen.has(id)) id = id + '-' + (i + 1);
+          seen.add(id); map[item.id] = id; item.id = id;
+        });
+        return map;
+      };
+      const banks = objs(candidate.banks).map(b => ({
+        ...b,
+        name: String(b.name || 'Cuenta'),
+        initialBalance: Number(b.initialBalance) || 0,
+        color: /^#[0-9a-fA-F]{3,8}$/.test(String(b.color || '')) ? b.color : '#10b981'
+      }));
+      const bankMap = remap(banks, 'bank');
+      const categories = objs(candidate.categories).map(c => ({
+        ...c, name: String(c.name || 'General'),
+        color: /^#[0-9a-fA-F]{3,8}$/.test(String(c.color || '')) ? c.color : '#94a3b8'
+      }));
+      const catMap = remap(categories, 'cat');
+      const apartados = objs(candidate.apartados).map(a => ({ ...a, name: String(a.name || 'Apartado'), budget: Number(a.budget) || 0 }));
+      const apMap = remap(apartados, 'ap');
+      const transactions = objs(candidate.transactions).map(tx => ({
+        ...tx,
+        name: String(tx.name || 'Movimiento'),
+        amount: Math.abs(Number(tx.amount) || 0),
+        date: /^\d{4}-\d{2}-\d{2}$/.test(String(tx.date || '')) ? tx.date : getTodayISO(),
+        bankId: bankMap[tx.bankId] || tx.bankId,
+        fromBankId: bankMap[tx.fromBankId] || tx.fromBankId,
+        toBankId: bankMap[tx.toBankId] || tx.toBankId,
+        categoryId: catMap[tx.categoryId] || tx.categoryId,
+        apartadoId: apMap[tx.apartadoId] || tx.apartadoId
+      }));
+      remap(transactions, 'tx');
+      const pantry = objs(candidate.pantry).map(it => ({
+        ...it, name: String(it.name || 'Producto'),
+        qty: Math.max(0, Number(it.qty) || 0),
+        unit: String(it.unit || ''),
+        status: it.status === 'in_home' ? 'in_home' : 'to_buy'
+      }));
+      remap(pantry, 'pantry');
+      const prefs = { ...base.preferences, ...(candidate.preferences && typeof candidate.preferences === 'object' ? candidate.preferences : {}) };
+      if (!['resumen', 'movimientos', 'mandado'].includes(prefs.activeTab)) prefs.activeTab = 'resumen';
+      // Filtros siempre limpios al abrir: nada de pantallas vacías sin explicación
+      prefs.datePreset = 'all'; prefs.exactDate = ''; prefs.typeFilter = 'all';
+      return {
+        ...base,
+        banks: banks.length ? banks : base.banks,
+        categories: categories.length ? categories : base.categories,
+        apartados, transactions, pantry,
+        aiLearnedRules: candidate.aiLearnedRules && typeof candidate.aiLearnedRules === 'object' && !Array.isArray(candidate.aiLearnedRules) ? candidate.aiLearnedRules : {},
+        theme: {
+          mode: candidate.theme?.mode === 'light' ? 'light' : 'dark',
+          accent: ACCENT_THEMES[candidate.theme?.accent] ? candidate.theme.accent : 'emerald'
+        },
+        preferences: prefs
+      };
+    }
+
+    function loadState() {
+      const keys = [PRIMARY_KEY, MIRROR_KEY, ...LEGACY_KEYS];
+      let sawCorrupt = false;
+      for (const key of keys) {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
         try {
           const parsed = JSON.parse(raw);
-          const candidate = parsed.data ? parsed.data : parsed;
-          const base = getCleanInitialState();
-          state.banks = Array.isArray(candidate.banks) && candidate.banks.length > 0 ? candidate.banks : base.banks;
-          state.categories = Array.isArray(candidate.categories) && candidate.categories.length > 0 ? candidate.categories : base.categories;
-          state.apartados = Array.isArray(candidate.apartados) ? candidate.apartados : [];
-          state.transactions = Array.isArray(candidate.transactions) ? candidate.transactions : [];
-          state.pantry = Array.isArray(candidate.pantry) ? candidate.pantry : [];
-          state.aiLearnedRules = candidate.aiLearnedRules || {};
-          state.theme = {
-            mode: candidate.theme?.mode === 'light' ? 'light' : 'dark',
-            accent: ACCENT_THEMES[candidate.theme?.accent] ? candidate.theme.accent : 'emerald'
-          };
-          state.preferences = { ...base.preferences, ...(candidate.preferences || {}) };
-          saveState();
-          return;
+          const clean = sanitizeStateData(parsed.data ? parsed.data : parsed);
+          if (clean) {
+            state = clean;
+            saveState();
+            return;
+          }
+          sawCorrupt = true;
         } catch (e) {
-          console.error('Error parseando datos:', e);
+          sawCorrupt = true;
+          console.error('Datos corruptos en', key, e);
         }
       }
-
       state = getCleanInitialState();
+      if (sawCorrupt) {
+        // No pisar el espejo: guardar copia de lo corrupto y avisar
+        try {
+          const rawPrimary = localStorage.getItem(PRIMARY_KEY);
+          if (rawPrimary) localStorage.setItem(PRIMARY_KEY + '_corrupt_backup', rawPrimary);
+        } catch (e) {}
+        setTimeout(() => showToast('Tus datos guardados estaban dañados; se guardó una copia de respaldo'), 600);
+      }
       saveState();
     }
 
@@ -1868,9 +1930,9 @@
     }
 
     function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str == null ? '' : String(str);
-      return div.innerHTML;
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     // =========================================================
@@ -1912,7 +1974,7 @@
             const targetBank = bankBalances[tx.bankId] !== undefined ? tx.bankId : defaultBankId;
             if (targetBank) bankBalances[targetBank] -= amt;
           }
-          if (tx.apartadoId && apartadoSpent[tx.apartadoId] !== undefined) {
+          if (tx.apartadoId && apartadoSpent[tx.apartadoId] !== undefined && String(tx.date || '').startsWith(todayISO.slice(0, 7))) {
             apartadoSpent[tx.apartadoId] += amt;
           }
         } else if (tx.type === 'withdraw') {
@@ -2030,7 +2092,7 @@
           <div class="row-between gap-2">
             <div class="min-w-0">
               <div class="text-sm font-bold c-primary truncate">${escapeHtml(ap.name)}</div>
-              <div class="text-xs c-secondary tabular-nums">Gastado: ${formatMoney(spent)} de ${formatMoney(budget)}</div>
+              <div class="text-xs c-secondary tabular-nums">Este mes: ${formatMoney(spent)} de ${formatMoney(budget)}</div>
             </div>
             <div class="row gap-1 shrink-0">
               <span class="text-xs font-extrabold tabular-nums" style="color: ${remaining < 0 ? 'var(--danger)' : 'var(--accent)'};">
@@ -2494,6 +2556,10 @@
     function deleteCurrentBank() {
       const id = document.getElementById('bank-edit-id').value;
       if (!id || state.banks.length <= 1) return;
+      const bank = state.banks.find(b => b.id === id);
+      const bal = calculateAllBalances();
+      const current = bal.bankBalances[id] || 0;
+      if (!confirm(`¿Eliminar "${bank?.name || 'esta cuenta'}"?\n\nSu saldo actual de ${formatMoney(current)} dejará de contar en tu total y sus movimientos pasarán a otra cuenta.`)) return;
       state.banks = state.banks.filter(b => b.id !== id);
       const fallbackId = state.banks[0].id;
       state.transactions.forEach(tx => {
@@ -2692,8 +2758,8 @@
         if (preset === 'exact' && exactDate && txDate !== exactDate) return false;
         if (preset === 'today' && txDate !== todayISO) return false;
         if (preset === 'yesterday' && txDate !== yesterdayISO) return false;
-        if (preset === '7days' && txDate < sevenDaysISO) return false;
-        if (preset === 'month' && txDate < monthStartISO) return false;
+        if (preset === '7days' && (txDate < sevenDaysISO || txDate > todayISO)) return false;
+        if (preset === 'month' && (txDate < monthStartISO || txDate > todayISO)) return false;
 
         if (typeFilter === 'expense' && tx.type !== 'expense') return false;
         if (typeFilter === 'income' && tx.type !== 'income') return false;
@@ -2827,6 +2893,8 @@
     }
 
     function deleteTransaction(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!confirm(`¿Eliminar "${tx?.name || 'este movimiento'}" de ${formatMoney(tx?.amount || 0)}? Tu saldo se actualizará.`)) return;
       state.transactions = state.transactions.filter(t => t.id !== id);
       saveState();
       renderAll();
@@ -2921,18 +2989,18 @@
         for (const p of list) {
           const rx = new RegExp(`^${p}\\b\\s*`, 'i');
           if (rx.test(norm)) {
-            body = raw.replace(new RegExp(`^.{0,${p.length + 2}}\\b\\s*`, 'i'), '').trim();
+            body = raw.split(/\s+/).slice(p.split(' ').length).join(' ').trim();
             return true;
           }
         }
         return false;
       };
 
-      if (stripPrefix(consumePrefixes)) action = 'consume';
-      else if (stripPrefix(buyPrefixes)) action = 'buy';
-      else if (stripPrefix(emptyPrefixes)) action = 'empty';
+      if (stripPrefix(emptyPrefixes)) action = 'empty';
       else if (stripPrefix(setLeftPrefixes)) action = 'set_left';
+      else if (stripPrefix(consumePrefixes)) action = 'consume';
       else if (stripPrefix(needPrefixes)) action = 'to_buy';
+      else if (stripPrefix(buyPrefixes)) action = 'buy';
 
       const parts = body.split(/,|\by\b|\be\b/gi).map(p => p.trim()).filter(Boolean);
       const feedbackMessages = [];
@@ -3558,7 +3626,10 @@
       }
     }
 
-    function applyImportedStatePayload(incoming, mode) {
+    function applyImportedStatePayload(rawIncoming, mode) {
+      const incoming = sanitizeStateData(rawIncoming);
+      if (!incoming) { showToast('Respaldo inválido'); return; }
+      try { localStorage.setItem(PRIMARY_KEY + '_pre_import_backup', JSON.stringify(state)); } catch (e) {}
       if (mode === 'replace') {
         const base = getCleanInitialState();
         state = {
@@ -3579,23 +3650,24 @@
       } else {
         const txIds = new Set(state.transactions.map(t => t.id));
         (incoming.transactions || []).forEach(tx => {
-          if (!txIds.has(tx.id)) state.transactions.push(tx);
+          if (!txIds.has(tx.id)) { txIds.add(tx.id); state.transactions.push(tx); }
         });
         const bankIds = new Set(state.banks.map(b => b.id));
         (incoming.banks || []).forEach(b => {
-          if (!bankIds.has(b.id)) state.banks.push(b);
+          if (!bankIds.has(b.id)) { bankIds.add(b.id); state.banks.push(b); }
         });
         const catIds = new Set(state.categories.map(c => c.id));
         (incoming.categories || []).forEach(c => {
-          if (!catIds.has(c.id)) state.categories.push(c);
+          if (!catIds.has(c.id)) { catIds.add(c.id); state.categories.push(c); }
         });
         const apIds = new Set(state.apartados.map(a => a.id));
         (incoming.apartados || []).forEach(a => {
-          if (!apIds.has(a.id)) state.apartados.push(a);
+          if (!apIds.has(a.id)) { apIds.add(a.id); state.apartados.push(a); }
         });
-        const pantryNames = new Set(state.pantry.map(p => normalizeText(p.name)));
+        const pantryNames = new Set(state.pantry.map(p => normalizeText(p.name) + '|' + p.status));
         (incoming.pantry || []).forEach(p => {
-          if (!pantryNames.has(normalizeText(p.name))) state.pantry.push(p);
+          const key = normalizeText(p.name) + '|' + p.status;
+          if (!pantryNames.has(key)) { pantryNames.add(key); state.pantry.push(p); }
         });
         state.aiLearnedRules = { ...state.aiLearnedRules, ...(incoming.aiLearnedRules || {}) };
         showToast('Datos fusionados sin duplicar');
