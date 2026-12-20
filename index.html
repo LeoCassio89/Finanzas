@@ -428,7 +428,7 @@
       margin: 0 auto;
       height: 64px;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       align-items: center;
     }
     .nav-btn {
@@ -668,53 +668,9 @@
         </div>
       </section>
 
-      <!-- Optional Apartados Section -->
-      <section class="card stack-sm">
-        <div class="row-between">
-          <div>
-            <h2 class="text-base font-extrabold c-primary" style="margin: 0;">Apartados Específicos <span class="text-xs font-medium c-muted">(Opcional)</span></h2>
-            <p class="text-xs c-secondary" style="margin: 2px 0 0;">Crea apartados solo si quieres vigilar un gasto o meta puntual</p>
-          </div>
-          <button onclick="openApartadoModal()" class="btn-soft-accent text-xs">+ Apartado</button>
-        </div>
 
-        <div id="apartados-list" class="stack-sm">
-          <!-- Rendered by JS -->
-        </div>
-      </section>
 
-      <!-- Gastos Recurrentes -->
-      <section class="card stack-sm">
-        <div class="row-between">
-          <div>
-            <h2 class="text-base font-extrabold c-primary" style="margin: 0;">Gastos Recurrentes</h2>
-            <p class="text-xs c-secondary" style="margin: 2px 0 0;">Renta y pagos de cada mes, con aviso al vencer</p>
-          </div>
-          <button onclick="openRecurringModal()" class="btn-soft-accent text-xs">+ Recurrente</button>
-        </div>
-        <div id="recurring-list" class="stack-sm"></div>
-      </section>
 
-      <!-- Gráfica por categoría -->
-      <section class="card stack-sm">
-        <div>
-          <h2 class="text-base font-extrabold c-primary" style="margin: 0;">Gastos del Mes por Categoría</h2>
-          <p class="text-xs c-secondary" style="margin: 2px 0 0;">En qué se te ha ido el dinero este mes</p>
-        </div>
-        <div id="category-chart" class="stack-sm"></div>
-      </section>
-
-      <!-- Metas de Ahorro -->
-      <section class="card stack-sm">
-        <div class="row-between">
-          <div>
-            <h2 class="text-base font-extrabold c-primary" style="margin: 0;">Metas de Ahorro</h2>
-            <p class="text-xs c-secondary" style="margin: 2px 0 0;">Cuánto llevas juntado y cuánto te falta</p>
-          </div>
-          <button onclick="openSavingsGoalModal()" class="btn-soft-accent text-xs">+ Meta</button>
-        </div>
-        <div id="savings-goals-list" class="stack-sm"></div>
-      </section>
 
     </div>
 
@@ -796,6 +752,39 @@
 
     </div>
 
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA: GASTOS                                           -->
+    <!-- ========================================================= -->
+    <div id="view-gastos" class="hidden stack-md">
+
+      <section class="card stack-sm">
+        <div>
+          <h2 class="text-base font-extrabold c-primary" style="margin: 0;">Gastos de este mes</h2>
+          <p class="text-xs c-secondary" style="margin: 2px 0 0;">Cuánto llevas gastado y en qué categoría se te va más</p>
+        </div>
+        <div class="grid-2">
+          <div class="subcard">
+            <div class="text-xs c-secondary">Total gastado</div>
+            <div id="gastos-total-mes" class="text-xl font-extrabold c-danger tabular-nums" style="margin-top: 4px;">$0.00</div>
+          </div>
+          <div class="subcard">
+            <div class="text-xs c-secondary">Categoría más alta</div>
+            <div id="gastos-top-category" class="text-sm font-extrabold c-primary" style="margin-top: 6px;">Sin gastos todavía</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card stack-sm">
+        <div>
+          <h2 class="text-base font-extrabold c-primary" style="margin: 0;">Gastos del Mes por Categoría</h2>
+          <p class="text-xs c-secondary" style="margin: 2px 0 0;">En qué se te ha ido el dinero este mes</p>
+        </div>
+        <div id="category-chart" class="stack-sm"></div>
+      </section>
+
+    </div>
+
     <!-- ========================================================= -->
     <!-- PESTAÑA 3: MANDADO Y DESPENSA INTELIGENTE                 -->
     <!-- ========================================================= -->
@@ -823,11 +812,6 @@
           <button type="submit" class="btn-accent text-sm shrink-0">Aplicar</button>
         </form>
 
-        <div class="scroll-row">
-          <button type="button" onclick="fillPantryExample('Compramos 5 papas')" class="filter-pill" style="font-size: 11px;">+ Compramos 5 papas</button>
-          <button type="button" onclick="fillPantryExample('Comimos 2 papas')" class="filter-pill" style="font-size: 11px;">- Comimos 2 papas</button>
-          <button type="button" onclick="fillPantryExample('Faltan 2 leches y 1 shampoo')" class="filter-pill" style="font-size: 11px;">Faltan 2 leches y 1 shampoo</button>
-        </div>
 
         <!-- Manual Add Collapsible Form -->
         <form id="pantry-manual-form" onsubmit="handleManualPantrySubmit(event)" class="hidden subcard stack-sm" style="margin-top: 4px;">
@@ -984,7 +968,7 @@
     <span>Gasto</span>
   </button>
 
-  <!-- BOTTOM NAVIGATION BAR (3 TABS) -->
+  <!-- BOTTOM NAVIGATION BAR (4 TABS) -->
   <nav class="bottom-nav" aria-label="Navegación principal">
     <div class="nav-grid">
       <button id="nav-resumen" onclick="switchTab('resumen')" class="nav-btn active">
@@ -1007,6 +991,15 @@
           <line x1="3" y1="18" x2="3.01" y2="18"></line>
         </svg>
         <span>Movimientos</span>
+      </button>
+
+      <button id="nav-gastos" onclick="switchTab('gastos')" class="nav-btn">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="20" x2="12" y2="10"></line>
+          <line x1="18" y1="20" x2="18" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="16"></line>
+        </svg>
+        <span>Gastos</span>
       </button>
 
       <button id="nav-mandado" onclick="switchTab('mandado')" class="nav-btn">
@@ -1881,7 +1874,7 @@
       }));
       remap(savingsGoals, 'goal');
       const prefs = { ...base.preferences, ...(candidate.preferences && typeof candidate.preferences === 'object' ? candidate.preferences : {}) };
-      if (!['resumen', 'movimientos', 'mandado'].includes(prefs.activeTab)) prefs.activeTab = 'resumen';
+      if (!['resumen', 'movimientos', 'gastos', 'mandado'].includes(prefs.activeTab)) prefs.activeTab = 'resumen';
       // Filtros siempre limpios al abrir: nada de pantallas vacías sin explicación
       prefs.datePreset = 'all'; prefs.exactDate = ''; prefs.typeFilter = 'all';
       return {
@@ -2014,7 +2007,7 @@
     // =========================================================
     function switchTab(tabName, shouldSave = true) {
       state.preferences.activeTab = tabName;
-      ['resumen', 'movimientos', 'mandado'].forEach(t => {
+      ['resumen', 'movimientos', 'gastos', 'mandado'].forEach(t => {
         const view = document.getElementById(`view-${t}`);
         const nav = document.getElementById(`nav-${t}`);
         if (view) view.classList.toggle('hidden', t !== tabName);
@@ -2024,11 +2017,13 @@
       const titleMap = {
         resumen: 'Mis Finanzas',
         movimientos: 'Movimientos',
+        gastos: 'Gastos',
         mandado: 'Mandado y Despensa'
       };
       document.getElementById('header-title').textContent = titleMap[tabName] || 'Mis Finanzas';
 
       if (tabName === 'movimientos') renderTransactions();
+      if (tabName === 'gastos') renderCategoryChart();
       if (tabName === 'mandado') renderPantry();
       if (shouldSave) saveState();
     }
@@ -2184,10 +2179,7 @@
       }
 
       renderBanksList(bal.bankBalances);
-      renderApartadosList(bal.apartadoSpent);
-      renderRecurring();
       renderCategoryChart();
-      renderSavingsGoals();
       populateFilterDropdowns();
       renderTransactions();
       renderPantry();
@@ -2466,11 +2458,19 @@
         .map(([catId, amt]) => ({ cat: state.categories.find(c => c.id === catId), amt }))
         .sort((a, b) => b.amt - a.amt);
       if (!rows.length || grand <= 0) {
+        const totalEl = document.getElementById('gastos-total-mes');
+        if (totalEl) totalEl.textContent = formatMoney(0);
+        const topEl = document.getElementById('gastos-top-category');
+        if (topEl) topEl.textContent = 'Sin gastos todavía';
         container.innerHTML = `<div class="subcard text-center" style="padding: 16px 12px;">
           <div class="text-xs c-secondary">Todavía no hay gastos este mes.</div>
         </div>`;
         return;
       }
+      const totalEl = document.getElementById('gastos-total-mes');
+      if (totalEl) totalEl.textContent = formatMoney(grand);
+      const topEl = document.getElementById('gastos-top-category');
+      if (topEl) topEl.textContent = rows.length ? `${rows[0].cat?.name || 'General'} · ${formatMoney(rows[0].amt)}` : 'Sin gastos todavía';
       const max = rows[0].amt;
       container.innerHTML = '';
       rows.forEach(({ cat, amt }) => {
@@ -2737,7 +2737,7 @@
       populateBankSelect(bankSelect);
       populateCategorySelect(catSelect, 'cat-general');
 
-      if (state.apartados.length > 0) {
+      if (false) {
         apRow.classList.remove('hidden');
         apSelect.innerHTML = '<option value="">Ninguno (solo categoría)</option>';
         state.apartados.forEach(ap => {
@@ -2800,7 +2800,7 @@
       const method = document.querySelector('input[name="exp-method"]:checked').value;
       const bankId = method === 'card' ? (document.getElementById('exp-bank-id').value || state.banks[0]?.id) : null;
       const categoryId = document.getElementById('exp-category-id').value;
-      const apartadoId = state.apartados.length > 0 ? (document.getElementById('exp-apartado-id').value || null) : null;
+      const apartadoId = false ? (document.getElementById('exp-apartado-id').value || null) : null;
 
       if (!name || isNaN(amount) || amount <= 0) return;
 
