@@ -529,6 +529,44 @@
       .modal-panel { border-radius: 24px; }
     }
 
+    .account-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .account-chip {
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subcard);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .account-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .clickable-row { cursor: pointer; }
+    .clickable-row:active { transform: scale(0.99); }
+    .day-group-title {
+      padding: 10px 4px 2px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      text-transform: capitalize;
+    }
+    .filter-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -722,6 +760,11 @@
           </svg>
         </div>
 
+        <button type="button" id="btn-toggle-filters" onclick="toggleMovFilters()" class="btn-surface text-xs" style="align-self: flex-start;">
+          Filtros <span id="mov-filter-count" class="filter-count hidden">0</span>
+        </button>
+
+        <div id="mov-filters" class="hidden stack-sm">
         <!-- Date Presets & Exact Date Picker -->
         <div class="scroll-row">
           <button data-preset="all" onclick="setDatePreset('all')" class="filter-pill date-preset-btn active">Todos</button>
@@ -754,6 +797,7 @@
             <option value="all">Todas las categorías</option>
           </select>
         </div>
+        </div>
       </section>
 
       <!-- Transactions List -->
@@ -784,6 +828,7 @@
           <div class="subcard">
             <div class="text-xs c-secondary">Total gastado</div>
             <div id="gastos-total-mes" class="text-xl font-extrabold c-danger tabular-nums" style="margin-top: 4px;">$0.00</div>
+            <div id="gastos-vs-prev" class="text-xs c-secondary" style="margin-top: 2px;"></div>
           </div>
           <div class="subcard">
             <div class="text-xs c-secondary">Categoría más alta</div>
@@ -798,6 +843,14 @@
           <p class="text-xs c-secondary" style="margin: 2px 0 0;">En qué se te ha ido el dinero este mes</p>
         </div>
         <div id="category-chart" class="stack-sm"></div>
+      </section>
+
+      <section class="card stack-sm">
+        <div>
+          <h2 class="text-base font-extrabold c-primary" style="margin: 0;">Efectivo vs. Tarjeta</h2>
+          <p class="text-xs c-secondary" style="margin: 2px 0 0;">Cuánto se te fue en efectivo y cuánto en cada tarjeta este mes. Toca una para ver sus movimientos.</p>
+        </div>
+        <div id="account-chart" class="stack-sm"></div>
       </section>
 
     </div>
@@ -1071,22 +1124,14 @@
         </div>
 
         <div>
-          <label class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Método de pago</label>
-          <div class="grid-2">
-            <label>
-              <input type="radio" name="exp-method" value="card" checked onchange="toggleExpenseBankRow()" class="sr-only" />
-              <span class="radio-pill">Tarjeta</span>
-            </label>
-            <label>
-              <input type="radio" name="exp-method" value="cash" onchange="toggleExpenseBankRow()" class="sr-only" />
-              <span class="radio-pill">Efectivo (<span id="exp-cash-avail">$0</span>)</span>
-            </label>
+          <label class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 6px;">¿Con qué pagaste?</label>
+          <div id="exp-account-chips" class="account-chips"></div>
+          <div class="hidden" aria-hidden="true">
+            <input type="radio" name="exp-method" value="card" checked onchange="toggleExpenseBankRow()" />
+            <input type="radio" name="exp-method" value="cash" onchange="toggleExpenseBankRow()" />
+            <span id="exp-cash-avail">$0</span>
+            <select id="exp-bank-id"></select>
           </div>
-        </div>
-
-        <div id="exp-bank-row">
-          <label for="exp-bank-id" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Banco / Tarjeta</label>
-          <select id="exp-bank-id" class="input-field"></select>
         </div>
 
         <div>
@@ -1788,6 +1833,7 @@
       updateLiveClock();
       setInterval(updateLiveClock, 30000);
       renderAll();
+      toggleMovFilters(!!state.preferences.movFiltersOpen);
       switchTab(state.preferences.activeTab || 'resumen', false);
     }
 
@@ -1814,7 +1860,9 @@
           exactDate: '',
           typeFilter: 'all',
           mandadoSubtab: 'all',
-          pantrySortAlpha: false
+          pantrySortAlpha: false,
+          lastExpenseAccount: '',
+          movFiltersOpen: false
         }
       };
     }
@@ -2242,7 +2290,9 @@
       state.banks.forEach(bank => {
         const currentBal = bankBalances[bank.id] ?? 0;
         const row = document.createElement('div');
-        row.className = 'subcard row-between gap-2';
+        row.className = 'subcard row-between gap-2 clickable-row';
+        row.title = 'Ver movimientos de esta cuenta';
+        row.onclick = () => goToMovements({ account: bank.id });
         row.innerHTML = `
           <div class="row gap-2 min-w-0">
             <span style="width: 12px; height: 12px; border-radius: 999px; background-color: ${escapeHtml(bank.color || '#3b82f6')}; flex-shrink: 0;"></span>
@@ -2253,7 +2303,7 @@
           </div>
           <div class="row gap-2 shrink-0">
             <span class="text-sm font-extrabold c-primary tabular-nums">${formatMoney(currentBal)}</span>
-            <button type="button" onclick="openBankModal('${bank.id}')" class="btn-icon" style="width: 30px; height: 30px;" title="Editar cuenta" aria-label="Editar cuenta">
+            <button type="button" onclick="event.stopPropagation(); openBankModal('${bank.id}')" class="btn-icon" style="width: 30px; height: 30px;" title="Editar cuenta" aria-label="Editar cuenta">
               <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 20h9"></path>
                 <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
@@ -2491,6 +2541,78 @@
       showToast('Recurrente eliminado');
     }
 
+    function renderAccountChart(prefix, grand) {
+      const container = document.getElementById('account-chart');
+      if (!container) return;
+      const totals = {};
+      state.transactions.forEach(tx => {
+        if (tx.type !== 'expense' || !String(tx.date || '').startsWith(prefix)) return;
+        const key = tx.method === 'cash' ? 'cash' : (tx.bankId || 'card');
+        totals[key] = (totals[key] || 0) + (Number(tx.amount) || 0);
+      });
+      const rows = Object.entries(totals)
+        .map(([key, amt]) => {
+          const bank = state.banks.find(b => b.id === key);
+          return {
+            key,
+            amt,
+            name: key === 'cash' ? 'Efectivo' : (bank?.name || 'Tarjeta'),
+            color: key === 'cash' ? '#f59e0b' : (/^#[0-9a-fA-F]{3,8}$/.test(String(bank?.color || '')) ? bank.color : '#3b82f6')
+          };
+        })
+        .sort((a, b) => b.amt - a.amt);
+      if (!rows.length || grand <= 0) {
+        container.innerHTML = `<div class="subcard text-center" style="padding: 16px 12px;">
+          <div class="text-xs c-secondary">Todavía no hay gastos este mes.</div>
+        </div>`;
+        renderAccountChart(prefix, 0);
+        renderVsPrevMonth(prefix, 0);
+        return;
+      }
+      const max = rows[0].amt;
+      container.innerHTML = '';
+      rows.forEach(({ key, amt, name, color }) => {
+        const pct = Math.round((amt / grand) * 100);
+        const width = Math.max(3, Math.round((amt / max) * 100));
+        const row = document.createElement('div');
+        row.className = 'stack-xs clickable-row';
+        row.title = 'Ver movimientos de esta cuenta';
+        row.onclick = () => goToMovements({ account: key, preset: 'month', type: 'expense' });
+        row.innerHTML = `
+          <div class="row-between gap-2">
+            <span class="text-xs font-bold c-primary truncate">${escapeHtml(name)}</span>
+            <span class="text-xs font-extrabold c-primary tabular-nums shrink-0">${formatMoney(amt)} · ${pct}%</span>
+          </div>
+          <div class="chart-track"><div class="chart-fill" style="width: ${width}%; background-color: ${escapeHtml(color)};"></div></div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function renderVsPrevMonth(prefix, grand) {
+      const el = document.getElementById('gastos-vs-prev');
+      if (!el) return;
+      const [y, m] = prefix.split('-').map(Number);
+      const prev = new Date(y, m - 2, 1);
+      const prevPrefix = prev.getFullYear() + '-' + String(prev.getMonth() + 1).padStart(2, '0');
+      const day = Number(getTodayISO().slice(8, 10));
+      let prevTotal = 0;
+      state.transactions.forEach(tx => {
+        if (tx.type !== 'expense') return;
+        const d = String(tx.date || '');
+        if (d.startsWith(prevPrefix) && Number(d.slice(8, 10)) <= day) prevTotal += Number(tx.amount) || 0;
+      });
+      if (prevTotal <= 0 && grand <= 0) { el.textContent = ''; return; }
+      const diff = grand - prevTotal;
+      if (Math.abs(diff) < 0.005) {
+        el.textContent = 'Igual que el mes pasado a estas alturas';
+      } else if (diff > 0) {
+        el.textContent = `Vas ${formatMoney(diff)} arriba que el mes pasado a estas alturas`;
+      } else {
+        el.textContent = `Vas ${formatMoney(-diff)} abajo que el mes pasado a estas alturas`;
+      }
+    }
+
     function renderCategoryChart() {
       const container = document.getElementById('category-chart');
       if (!container) return;
@@ -2527,7 +2649,9 @@
         const width = Math.max(3, Math.round((amt / max) * 100));
         const color = /^#[0-9a-fA-F]{3,8}$/.test(String(cat?.color || '')) ? cat.color : '#94a3b8';
         const row = document.createElement('div');
-        row.className = 'stack-xs';
+        row.className = 'stack-xs clickable-row';
+        row.title = 'Ver movimientos de esta categoría';
+        row.onclick = () => goToMovements({ category: cat?.id || 'cat-general', preset: 'month', type: 'expense' });
         row.innerHTML = `
           <div class="row-between gap-2">
             <span class="text-xs font-bold c-primary truncate">${escapeHtml(cat?.name || 'General')}</span>
@@ -2537,6 +2661,8 @@
         `;
         container.appendChild(row);
       });
+      renderAccountChart(prefix, grand);
+      renderVsPrevMonth(prefix, grand);
     }
 
     function renderSavingsGoals() {
@@ -2774,6 +2900,78 @@
       }
     }
 
+    function goToMovements({ account = 'all', category = 'all', preset = 'all', type = 'all' } = {}) {
+      populateFilterDropdowns();
+      const accSel = document.getElementById('mov-account-filter');
+      const catSel = document.getElementById('mov-category-filter');
+      if (accSel) accSel.value = [...accSel.options].some(o => o.value === account) ? account : 'all';
+      if (catSel) catSel.value = [...catSel.options].some(o => o.value === category) ? category : 'all';
+      state.preferences.datePreset = preset;
+      state.preferences.exactDate = '';
+      state.preferences.typeFilter = type;
+      const exact = document.getElementById('mov-exact-date');
+      if (exact) exact.value = '';
+      document.getElementById('btn-clear-exact-date')?.classList.add('hidden');
+      document.querySelectorAll('.date-preset-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.preset === preset));
+      document.querySelectorAll('.type-filter-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.type === type));
+      saveState();
+      switchTab('movimientos');
+      renderTransactions();
+    }
+
+    function toggleMovFilters(force) {
+      const box = document.getElementById('mov-filters');
+      if (!box) return;
+      const open = typeof force === 'boolean' ? force : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !open);
+      state.preferences.movFiltersOpen = open;
+      saveState();
+    }
+
+    function updateMovFilterCount() {
+      const badge = document.getElementById('mov-filter-count');
+      if (!badge) return;
+      let count = 0;
+      if ((state.preferences.datePreset || 'all') !== 'all') count++;
+      if ((state.preferences.typeFilter || 'all') !== 'all') count++;
+      if ((document.getElementById('mov-account-filter')?.value || 'all') !== 'all') count++;
+      if ((document.getElementById('mov-category-filter')?.value || 'all') !== 'all') count++;
+      badge.textContent = count;
+      badge.classList.toggle('hidden', count === 0);
+    }
+
+    function renderExpenseAccountChips() {
+      const wrap = document.getElementById('exp-account-chips');
+      if (!wrap) return;
+      const method = document.querySelector('input[name="exp-method"]:checked')?.value || 'card';
+      const bankId = document.getElementById('exp-bank-id')?.value || '';
+      wrap.innerHTML = '';
+      state.banks.forEach(bank => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'account-chip' + (method === 'card' && bankId === bank.id ? ' active' : '');
+        btn.textContent = bank.name;
+        btn.onclick = () => selectExpenseAccount(bank.id);
+        wrap.appendChild(btn);
+      });
+      const cashBtn = document.createElement('button');
+      cashBtn.type = 'button';
+      cashBtn.className = 'account-chip' + (method === 'cash' ? ' active' : '');
+      cashBtn.textContent = 'Efectivo';
+      cashBtn.onclick = () => selectExpenseAccount('cash');
+      wrap.appendChild(cashBtn);
+    }
+
+    function selectExpenseAccount(account) {
+      if (account === 'cash') {
+        document.querySelector('input[name="exp-method"][value="cash"]').checked = true;
+      } else {
+        document.querySelector('input[name="exp-method"][value="card"]').checked = true;
+        document.getElementById('exp-bank-id').value = account;
+      }
+      toggleExpenseBankRow();
+    }
+
     function openExpenseModal(editTxId = null) {
       const bal = calculateAllBalances();
       document.getElementById('exp-cash-avail').textContent = formatMoney(bal.cashBalance);
@@ -2821,23 +3019,24 @@
         document.getElementById('exp-name').value = '';
         document.getElementById('exp-amount').value = '';
         document.getElementById('exp-date').value = getTodayISO();
-        document.querySelector('input[name="exp-method"][value="card"]').checked = true;
+        const lastAcc = state.preferences.lastExpenseAccount || '';
+        if (lastAcc === 'cash') {
+          document.querySelector('input[name="exp-method"][value="cash"]').checked = true;
+        } else {
+          document.querySelector('input[name="exp-method"][value="card"]').checked = true;
+          if (lastAcc && state.banks.some(b => b.id === lastAcc)) bankSelect.value = lastAcc;
+        }
         if (state.apartados.length > 0) apSelect.value = '';
       }
 
       toggleExpenseBankRow();
+      renderExpenseAccountChips();
       openModal('modal-expense');
       setTimeout(() => document.getElementById('exp-name').focus(), 80);
     }
 
     function toggleExpenseBankRow() {
-      const method = document.querySelector('input[name="exp-method"]:checked')?.value || 'card';
-      const bankRow = document.getElementById('exp-bank-row');
-      if (method === 'cash') {
-        bankRow.classList.add('hidden');
-      } else {
-        bankRow.classList.remove('hidden');
-      }
+      renderExpenseAccountChips();
     }
 
     function handleExpenseSubmit(e) {
@@ -2888,6 +3087,7 @@
         showToast(`Gasto de ${formatMoney(amount)} registrado`);
       }
 
+      state.preferences.lastExpenseAccount = method === 'cash' ? 'cash' : (bankId || '');
       saveState();
       renderAll();
       closeModal('modal-expense');
@@ -3391,8 +3591,10 @@
 
         if (search) {
           const cat = state.categories.find(c => c.id === tx.categoryId);
-          const bank = state.banks.find(b => b.id === tx.bankId);
-          const haystack = normalizeText(`${tx.name} ${cat?.name || ''} ${bank?.name || ''} ${formatShortDate(txDate)}`);
+          const bankNames = [tx.bankId, tx.fromBankId, tx.toBankId]
+            .map(id => state.banks.find(b => b.id === id)?.name || '')
+            .join(' ');
+          const haystack = normalizeText(`${tx.name} ${cat?.name || ''} ${bankNames} ${formatShortDate(txDate)}`);
           if (!haystack.includes(search)) return false;
         }
 
@@ -3411,6 +3613,7 @@
       document.getElementById('mov-sum-spent').textContent = formatMoney(sumSpent);
       document.getElementById('mov-sum-net').textContent = formatMoney(sumIncome - sumSpent);
       document.getElementById('mov-count-badge').textContent = `${filtered.length} ${filtered.length === 1 ? 'registro' : 'registros'}`;
+      updateMovFilterCount();
 
       if (filtered.length === 0) {
         container.innerHTML = `
@@ -3428,8 +3631,17 @@
         return (b.timestamp || 0) - (a.timestamp || 0);
       });
 
+      let lastDay = '';
       sorted.forEach(tx => {
-        const dateStr = formatShortDate(tx.date || todayISO);
+        const txDay = tx.date || todayISO;
+        if (txDay !== lastDay) {
+          lastDay = txDay;
+          const title = document.createElement('div');
+          title.className = 'day-group-title';
+          title.textContent = txDay === todayISO ? 'Hoy' : txDay === yesterdayISO ? 'Ayer' : formatShortDate(txDay);
+          container.appendChild(title);
+        }
+        const dateStr = formatShortDate(txDay);
         let badgeColor = 'var(--text-muted)';
         let subtitle = '';
         let amountStr = '';
@@ -3441,7 +3653,7 @@
           const bank = state.banks.find(b => b.id === tx.bankId);
           badgeColor = cat?.color || 'var(--accent)';
           const accLabel = tx.method === 'cash' ? 'Efectivo' : (bank?.name || 'Tarjeta');
-          subtitle = `${cat?.name || 'General'} · ${accLabel} · ${dateStr}`;
+          subtitle = `${cat?.name || 'General'} · ${accLabel}`;
           amountStr = `-${formatMoney(tx.amount)}`;
           amountColor = 'var(--danger)';
           canEdit = true;
@@ -3449,20 +3661,20 @@
           const bank = state.banks.find(b => b.id === tx.bankId);
           badgeColor = 'var(--accent)';
           const accLabel = tx.method === 'cash' ? 'Efectivo' : (bank?.name || 'Tarjeta');
-          subtitle = `Ingreso · ${accLabel} · ${dateStr}`;
+          subtitle = `Ingreso · ${accLabel}`;
           amountStr = `+${formatMoney(tx.amount)}`;
           amountColor = 'var(--accent)';
           canEdit = true;
         } else if (tx.type === 'withdraw') {
           const bank = state.banks.find(b => b.id === tx.bankId);
           badgeColor = 'var(--blue)';
-          subtitle = `Retiro de ${bank?.name || 'Tarjeta'} a Efectivo · ${dateStr}`;
+          subtitle = `Retiro de ${bank?.name || 'Tarjeta'} a Efectivo`;
           amountStr = formatMoney(tx.amount);
           amountColor = 'var(--blue)';
           canEdit = true;
         } else {
           badgeColor = 'var(--blue)';
-          subtitle = `Movimiento entre bancos · ${dateStr}`;
+          subtitle = `Movimiento entre bancos`;
           amountStr = formatMoney(tx.amount);
           amountColor = 'var(--blue)';
           canEdit = true;
