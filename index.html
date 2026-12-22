@@ -679,6 +679,367 @@
       }
     }
   </style>
+<style>
+/* ===== Liquid glass (22 dic 2026) ===== */
+body{
+  background:
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 42%),
+    radial-gradient(circle at 92% 10%, color-mix(in srgb, var(--blue) 13%, transparent), transparent 44%),
+    var(--bg-app);
+  background-attachment: fixed;
+  padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+}
+.app-header, header{
+  background: color-mix(in srgb, var(--bg-app) 68%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid color-mix(in srgb, var(--text-primary) 10%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 14%, transparent);
+}
+/* Tarjeta principal de saldo: vidrio sobre gradiente del acento (ref. Accounts) */
+.balance-glass{
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  border: 1px solid color-mix(in srgb, #ffffff 22%, transparent);
+  background:
+    radial-gradient(circle at 88% -10%, color-mix(in srgb, var(--blue) 42%, transparent), transparent 55%),
+    radial-gradient(circle at 6% 115%, color-mix(in srgb, var(--accent) 46%, transparent), transparent 58%),
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--accent) 30%, var(--bg-card)),
+      color-mix(in srgb, var(--blue) 24%, var(--bg-card)) 58%,
+      color-mix(in srgb, var(--bg-card) 88%, transparent));
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  backdrop-filter: blur(20px) saturate(175%);
+  box-shadow: 0 18px 42px rgba(0,0,0,.38),
+    inset 0 1.5px 0 rgba(255,255,255,.34),
+    inset 0 -1px 0 rgba(255,255,255,.08);
+  padding: 20px;
+}
+.balance-glass::before{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background: linear-gradient(115deg, rgba(255,255,255,.16), rgba(255,255,255,0) 42%);
+}
+.balance-glass > *{ position: relative; }
+#resumen-total{ font-size: 42px; letter-spacing: -0.02em; line-height: 1.05; }
+.balance-glass .c-secondary{ color: color-mix(in srgb, var(--text-primary) 78%, transparent); }
+.balance-glass .subcard{
+  background: color-mix(in srgb, var(--bg-card) 42%, transparent);
+  border: 1px solid color-mix(in srgb, #ffffff 18%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+  border-radius: 18px;
+}
+body.light-mode .balance-glass{
+  border-color: rgba(255,255,255,.75);
+  background:
+    radial-gradient(circle at 88% -10%, color-mix(in srgb, var(--blue) 30%, transparent), transparent 55%),
+    radial-gradient(circle at 6% 115%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 58%),
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--accent) 20%, #ffffff),
+      color-mix(in srgb, var(--blue) 16%, #ffffff) 58%,
+      rgba(255,255,255,.82));
+  box-shadow: 0 16px 38px rgba(17,24,39,.14),
+    inset 0 1.5px 0 rgba(255,255,255,.9),
+    inset 0 -1px 0 rgba(255,255,255,.5);
+}
+body.light-mode .balance-glass .subcard{
+  background: rgba(255,255,255,.55);
+  border-color: rgba(255,255,255,.8);
+}
+/* Barra inferior flotante de vidrio con gota activa */
+.bottom-nav{
+  left: 12px; right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  max-width: 736px; margin: 0 auto;
+  border-radius: 30px;
+  background: color-mix(in srgb, var(--bg-card) 60%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid color-mix(in srgb, #ffffff 20%, transparent);
+  box-shadow: 0 18px 44px rgba(0,0,0,.42),
+    inset 0 1.5px 0 rgba(255,255,255,.30),
+    inset 0 -1px 0 rgba(255,255,255,.06);
+  padding-bottom: 0;
+  overflow: hidden;
+}
+body.light-mode .bottom-nav{
+  background: rgba(255,255,255,.62);
+  border-color: rgba(255,255,255,.85);
+  box-shadow: 0 16px 40px rgba(17,24,39,.16),
+    inset 0 1.5px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(17,24,39,.05);
+}
+.nav-grid{ position: relative; height: 66px; padding: 5px; }
+.nav-btn{ border-radius: 24px; z-index: 1; }
+.liquid-nav-pill{
+  position: absolute; top: 5px; left: 0; height: calc(100% - 10px);
+  border-radius: 24px; pointer-events: none; z-index: 0;
+  background: linear-gradient(140deg,
+    color-mix(in srgb, var(--accent) 30%, rgba(255,255,255,.20)),
+    color-mix(in srgb, var(--accent) 16%, rgba(255,255,255,.08)));
+  border: 1px solid color-mix(in srgb, #ffffff 34%, transparent);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 30%, transparent),
+    inset 0 1.5px 0 rgba(255,255,255,.55),
+    inset 0 -1px 0 rgba(255,255,255,.12);
+  transition: transform .38s cubic-bezier(.34,1.38,.64,1), width .38s cubic-bezier(.34,1.38,.64,1);
+  will-change: transform, width;
+}
+.fab-expense{ bottom: calc(102px + env(safe-area-inset-bottom, 0px)); }
+/* Modales / tarjeta flotante de vidrio */
+.modal-panel{
+  background: color-mix(in srgb, var(--bg-card) 80%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid color-mix(in srgb, #ffffff 20%, transparent);
+  border-radius: 28px;
+  box-shadow: 0 26px 60px rgba(0,0,0,.5),
+    inset 0 1.5px 0 rgba(255,255,255,.28),
+    inset 0 -1px 0 rgba(255,255,255,.06);
+}
+body.light-mode .modal-panel{
+  background: rgba(255,255,255,.82);
+  border-color: rgba(255,255,255,.9);
+  box-shadow: 0 24px 54px rgba(17,24,39,.22), inset 0 1.5px 0 rgba(255,255,255,.95);
+}
+.toast{
+  background: color-mix(in srgb, var(--bg-card) 72%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-color: color-mix(in srgb, #ffffff 22%, transparent);
+  box-shadow: 0 14px 36px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.30);
+}
+/* Botones principales y chips activos: vidrio leve con brillo (sin blur, rendimiento) */
+.btn-accent, .fab-expense{
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--accent) 82%, #ffffff),
+    var(--accent) 55%,
+    color-mix(in srgb, var(--accent) 84%, #000000));
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 36%, transparent),
+    inset 0 1.5px 0 rgba(255,255,255,.55),
+    inset 0 -1px 0 rgba(0,0,0,.14);
+}
+.account-chip.active{
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--accent) 26%, rgba(255,255,255,.14)),
+    color-mix(in srgb, var(--accent) 14%, transparent));
+  border-color: color-mix(in srgb, var(--accent) 55%, rgba(255,255,255,.25));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.38);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .app-header, header, .bottom-nav, .modal-panel, .toast{ background: var(--bg-card); }
+  .balance-glass{ background: linear-gradient(150deg,
+    color-mix(in srgb, var(--accent) 30%, var(--bg-card)),
+    color-mix(in srgb, var(--blue) 24%, var(--bg-card))); }
+}
+@media (prefers-reduced-motion: reduce){
+  .liquid-nav-pill{ transition: none; }
+}
+</style>
+
+<style>
+/* ===== Liquid glass transparente de verdad (22 dic 2026, ajuste Leo) ===== */
+/* Halos un poco más presentes para que el vidrio tenga qué dejar ver */
+body{
+  background:
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 46%),
+    radial-gradient(circle at 92% 10%, color-mix(in srgb, var(--blue) 22%, transparent), transparent 48%),
+    radial-gradient(circle at 50% 108%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 52%),
+    var(--bg-app);
+  background-attachment: fixed;
+}
+.app-header, header{
+  background: color-mix(in srgb, var(--bg-app) 26%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(205%);
+  backdrop-filter: blur(28px) saturate(205%);
+  border-bottom: 1px solid rgba(255,255,255,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.20);
+}
+body.light-mode .app-header, body.light-mode header{
+  background: rgba(255,255,255,.30);
+  border-bottom-color: rgba(255,255,255,.65);
+}
+/* Saldo: vidrio claro, se ve el fondo/gradiente a través (antes bloque de color ~88-100%) */
+.balance-glass{
+  background:
+    radial-gradient(circle at 88% -10%, color-mix(in srgb, var(--blue) 26%, transparent), transparent 58%),
+    radial-gradient(circle at 6% 115%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 60%),
+    linear-gradient(150deg, rgba(255,255,255,.10), rgba(255,255,255,.03) 55%, rgba(255,255,255,.06));
+  -webkit-backdrop-filter: blur(24px) saturate(205%);
+  backdrop-filter: blur(24px) saturate(205%);
+  border-color: rgba(255,255,255,.30);
+  box-shadow: 0 18px 42px rgba(0,0,0,.34),
+    inset 0 1.5px 0 rgba(255,255,255,.45),
+    inset 0 -1px 0 rgba(255,255,255,.10),
+    inset 0 0 32px rgba(255,255,255,.05);
+}
+.balance-glass::before{
+  background: linear-gradient(115deg, rgba(255,255,255,.22), rgba(255,255,255,0) 44%);
+}
+.balance-glass #resumen-total,
+.balance-glass .c-primary{ text-shadow: 0 1px 14px rgba(0,0,0,.38), 0 1px 2px rgba(0,0,0,.30); }
+.balance-glass .c-secondary{
+  color: color-mix(in srgb, var(--text-primary) 88%, transparent);
+  text-shadow: 0 1px 8px rgba(0,0,0,.34);
+}
+.balance-glass .subcard{
+  background: rgba(255,255,255,.09);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  backdrop-filter: blur(16px) saturate(190%);
+  border-color: rgba(255,255,255,.24);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.32);
+}
+body.light-mode .balance-glass{
+  background:
+    radial-gradient(circle at 88% -10%, color-mix(in srgb, var(--blue) 24%, transparent), transparent 58%),
+    radial-gradient(circle at 6% 115%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 60%),
+    linear-gradient(150deg, rgba(255,255,255,.26), rgba(255,255,255,.10) 55%, rgba(255,255,255,.16));
+  border-color: rgba(255,255,255,.80);
+  box-shadow: 0 16px 38px rgba(17,24,39,.13),
+    inset 0 1.5px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(255,255,255,.45);
+}
+body.light-mode .balance-glass #resumen-total,
+body.light-mode .balance-glass .c-primary,
+body.light-mode .balance-glass .c-secondary{ text-shadow: 0 1px 10px rgba(255,255,255,.55); }
+body.light-mode .balance-glass .subcard{
+  background: rgba(255,255,255,.22);
+  border-color: rgba(255,255,255,.75);
+}
+/* Barra flotante y gota: transparentes, se ve el contenido pasar detrás */
+.bottom-nav{
+  background: linear-gradient(165deg, rgba(255,255,255,.13), rgba(255,255,255,.05) 55%, rgba(255,255,255,.08));
+  -webkit-backdrop-filter: blur(30px) saturate(215%);
+  backdrop-filter: blur(30px) saturate(215%);
+  border-color: rgba(255,255,255,.28);
+  box-shadow: 0 18px 44px rgba(0,0,0,.40),
+    inset 0 1.5px 0 rgba(255,255,255,.42),
+    inset 0 -1px 0 rgba(255,255,255,.08);
+}
+body.light-mode .bottom-nav{
+  background: linear-gradient(165deg, rgba(255,255,255,.38), rgba(255,255,255,.18) 55%, rgba(255,255,255,.26));
+  border-color: rgba(255,255,255,.85);
+}
+.bottom-nav .nav-btn{ text-shadow: 0 1px 8px rgba(0,0,0,.30); }
+body.light-mode .bottom-nav .nav-btn{ text-shadow: 0 1px 8px rgba(255,255,255,.65); }
+.liquid-nav-pill{
+  background: linear-gradient(140deg,
+    color-mix(in srgb, var(--accent) 24%, rgba(255,255,255,.12)),
+    color-mix(in srgb, var(--accent) 12%, rgba(255,255,255,.05)));
+  border-color: rgba(255,255,255,.42);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 26%, transparent),
+    inset 0 1.5px 0 rgba(255,255,255,.65),
+    inset 0 -1px 0 rgba(255,255,255,.14);
+}
+/* Modal y toast: vidrio transparente; texto chico protegido con blur fuerte + sombra leve */
+.modal-panel{
+  background: color-mix(in srgb, var(--bg-card) 40%, transparent);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  backdrop-filter: blur(32px) saturate(200%);
+  border-color: rgba(255,255,255,.26);
+  box-shadow: 0 26px 60px rgba(0,0,0,.46),
+    inset 0 1.5px 0 rgba(255,255,255,.38),
+    inset 0 -1px 0 rgba(255,255,255,.08);
+}
+body.light-mode .modal-panel{
+  background: rgba(255,255,255,.46);
+  border-color: rgba(255,255,255,.88);
+}
+.toast{
+  background: color-mix(in srgb, var(--bg-card) 38%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(205%);
+  backdrop-filter: blur(26px) saturate(205%);
+  border-color: rgba(255,255,255,.30);
+  text-shadow: 0 1px 8px rgba(0,0,0,.32);
+}
+body.light-mode .toast{ background: rgba(255,255,255,.44); text-shadow: 0 1px 8px rgba(255,255,255,.6); }
+.account-chip.active{
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--accent) 20%, rgba(255,255,255,.08)),
+    color-mix(in srgb, var(--accent) 10%, transparent));
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .app-header, header, .bottom-nav, .modal-panel, .toast{ background: var(--bg-card); }
+  .balance-glass{ background: linear-gradient(150deg,
+    color-mix(in srgb, var(--accent) 30%, var(--bg-card)),
+    color-mix(in srgb, var(--blue) 24%, var(--bg-card))); }
+  .balance-glass .subcard{ background: color-mix(in srgb, var(--bg-card) 70%, transparent); }
+}
+</style>
+
+<style>
+/* ===== Fondo con qué refractar (22 dic 2026) =====
+   Antes: halos enormes y parejos -> a través del vidrio se veía el mismo
+   color y no se percibía la transparencia. Ahora: manchas de color
+   definidas (caída corta) detrás de header, saldo y barra flotante. */
+body{
+  background:
+    radial-gradient(340px circle at 6% 2%, color-mix(in srgb, var(--accent) 58%, transparent) 0, color-mix(in srgb, var(--accent) 26%, transparent) 46%, transparent 72%),
+    radial-gradient(300px circle at 98% 16%, color-mix(in srgb, var(--blue) 52%, transparent) 0, color-mix(in srgb, var(--blue) 22%, transparent) 48%, transparent 72%),
+    radial-gradient(260px circle at 88% 58%, color-mix(in srgb, var(--accent) 36%, transparent) 0, transparent 70%),
+    radial-gradient(300px circle at 2% 86%, color-mix(in srgb, var(--blue) 44%, transparent) 0, transparent 72%),
+    radial-gradient(260px circle at 72% 104%, color-mix(in srgb, var(--accent) 50%, transparent) 0, transparent 72%),
+    var(--bg-app);
+  background-attachment: fixed;
+  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+}
+body.light-mode{
+  background:
+    radial-gradient(340px circle at 6% 2%, color-mix(in srgb, var(--accent) 42%, transparent) 0, color-mix(in srgb, var(--accent) 18%, transparent) 46%, transparent 72%),
+    radial-gradient(300px circle at 98% 16%, color-mix(in srgb, var(--blue) 38%, transparent) 0, color-mix(in srgb, var(--blue) 15%, transparent) 48%, transparent 72%),
+    radial-gradient(260px circle at 88% 58%, color-mix(in srgb, var(--accent) 26%, transparent) 0, transparent 70%),
+    radial-gradient(300px circle at 2% 86%, color-mix(in srgb, var(--blue) 32%, transparent) 0, transparent 72%),
+    radial-gradient(260px circle at 72% 104%, color-mix(in srgb, var(--accent) 36%, transparent) 0, transparent 72%),
+    var(--bg-app);
+  background-attachment: fixed;
+}
+/* Saldo: casi sin tinte propio, que se vea pasar el fondo; blur menor
+   para que las manchas se reconozcan a través del vidrio */
+.balance-glass{
+  background: linear-gradient(150deg, rgba(255,255,255,.09), rgba(255,255,255,.02) 55%, rgba(255,255,255,.05));
+  -webkit-backdrop-filter: blur(16px) saturate(215%) brightness(1.10);
+  backdrop-filter: blur(16px) saturate(215%) brightness(1.10);
+  border: 1px solid rgba(255,255,255,.42);
+  box-shadow: 0 18px 42px rgba(0,0,0,.36),
+    inset 0 1.5px 0 rgba(255,255,255,.65),
+    inset 0 -1px 0 rgba(255,255,255,.14),
+    inset 1px 0 0 rgba(255,255,255,.18),
+    inset -1px 0 0 rgba(255,255,255,.10);
+}
+.balance-glass::before{
+  background: linear-gradient(115deg, rgba(255,255,255,.30), rgba(255,255,255,0) 42%);
+}
+body.light-mode .balance-glass{
+  background: linear-gradient(150deg, rgba(255,255,255,.30), rgba(255,255,255,.10) 55%, rgba(255,255,255,.18));
+  border-color: rgba(255,255,255,.92);
+}
+.balance-glass .subcard{
+  -webkit-backdrop-filter: blur(10px) saturate(200%);
+  backdrop-filter: blur(10px) saturate(200%);
+}
+/* Barra/header/modal: blur menor = el contenido que pasa detrás se reconoce */
+.bottom-nav, .app-header, header, .modal-panel, .toast{
+  -webkit-backdrop-filter: blur(20px) saturate(215%) brightness(1.06);
+  backdrop-filter: blur(20px) saturate(215%) brightness(1.06);
+}
+.bottom-nav{
+  border: 1px solid rgba(255,255,255,.40);
+  box-shadow: 0 18px 44px rgba(0,0,0,.42),
+    inset 0 1.5px 0 rgba(255,255,255,.60),
+    inset 0 -1px 0 rgba(255,255,255,.12),
+    inset 1px 0 0 rgba(255,255,255,.16);
+}
+body.light-mode .bottom-nav{ border-color: rgba(255,255,255,.95); }
+.app-header, header{
+  border-bottom: 1px solid rgba(255,255,255,.24);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28);
+}
+.modal-panel{ border: 1px solid rgba(255,255,255,.38); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .balance-glass{ background: linear-gradient(150deg,
+    color-mix(in srgb, var(--accent) 30%, var(--bg-card)),
+    color-mix(in srgb, var(--blue) 24%, var(--bg-card))); }
+}
+</style>
 </head>
 <body>
 
@@ -736,7 +1097,7 @@
     <div id="view-resumen" class="stack-md">
 
       <!-- Total Balance & Card vs Cash -->
-      <section class="card stack-sm">
+      <section class="card stack-sm balance-glass">
         <div class="row-between wrap gap-2">
           <div>
             <div class="text-xs font-bold c-secondary" style="text-transform: uppercase; letter-spacing: 0.05em;">Saldo Total Disponible</div>
@@ -5013,5 +5374,33 @@
 
     window.addEventListener('DOMContentLoaded', init);
   </script>
+
+<script>
+/* Liquid glass: gota activa de la barra inferior */
+(function(){
+  var grid = document.querySelector('.nav-grid');
+  if(!grid || document.getElementById('liquidNavPill')) return;
+  var pill = document.createElement('div');
+  pill.id = 'liquidNavPill';
+  pill.className = 'liquid-nav-pill';
+  pill.setAttribute('aria-hidden','true');
+  grid.insertBefore(pill, grid.firstChild);
+  function move(){
+    var active = grid.querySelector('.nav-btn.active') || grid.querySelector('.nav-btn');
+    if(!active) return;
+    pill.style.width = active.offsetWidth + 'px';
+    pill.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+  }
+  var obs = new MutationObserver(move);
+  grid.querySelectorAll('.nav-btn').forEach(function(b){
+    obs.observe(b, {attributes:true, attributeFilter:['class']});
+  });
+  window.addEventListener('resize', move);
+  window.addEventListener('orientationchange', function(){ setTimeout(move, 60); });
+  requestAnimationFrame(move);
+  setTimeout(move, 120);
+})();
+</script>
+
 </body>
 </html>
