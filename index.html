@@ -487,6 +487,10 @@
       --visible-height: 100dvh;
       --visible-top: 0px;
     }
+    /* Tarjeta flotante centrada en los 4 lados (ya no bottom sheet).
+       El backdrop ocupa el viewport visible (visualViewport: se encoge con
+       el teclado) y su padding da el margen + safe-area; el panel se centra
+       ahí, con scroll interno si el contenido no cabe. */
     .modal-backdrop {
       position: fixed;
       left: 0;
@@ -497,36 +501,53 @@
       background-color: rgba(0, 0, 0, 0.78);
       backdrop-filter: blur(4px);
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
-      padding: 0;
+      padding:
+        calc(12px + env(safe-area-inset-top, 0px))
+        calc(12px + env(safe-area-inset-right, 0px))
+        calc(12px + env(safe-area-inset-bottom, 0px))
+        calc(12px + env(safe-area-inset-left, 0px));
     }
     @media (min-width: 600px) {
-      .modal-backdrop { align-items: center; padding: 16px; }
+      .modal-backdrop { padding: 20px; }
     }
     .modal-panel {
       width: 100%;
       max-width: 460px;
-      max-height: min(90dvh, calc(var(--visible-height) - 8px));
+      /* 100% del área visible ya descontado el margen del backdrop:
+         con teclado abierto el panel se encoge y scrollea por dentro */
+      max-height: 100%;
       overflow-y: auto;
       overscroll-behavior: contain;
       scroll-padding-top: 16px;
-      scroll-padding-bottom: 88px;
+      scroll-padding-bottom: 76px;
       -webkit-overflow-scrolling: touch;
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      border-radius: 24px 24px 0 0;
-      padding: 20px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+      border-radius: 24px;
+      padding: 18px 18px 16px;
+      gap: 12px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
     }
-    .modal-panel form button[type="submit"] {
+    /* Fila de acciones (Guardar solo o Eliminar+Guardar) siempre alcanzable:
+       pegada al fondo del panel, sobre el teclado, aunque haya scroll */
+    .modal-panel form > button[type="submit"]:last-child {
       position: sticky;
       bottom: 0;
-      z-index: 2;
-      box-shadow: 0 -10px 18px var(--bg-card);
+      z-index: 3;
+      box-shadow: 0 -12px 18px color-mix(in srgb, var(--bg-card) 88%, transparent);
     }
-    @media (min-width: 600px) {
-      .modal-panel { border-radius: 24px; }
+    .modal-panel form > .row:last-child {
+      position: sticky;
+      bottom: 0;
+      z-index: 3;
+      padding-top: 8px;
+      padding-bottom: 2px;
+      background-color: color-mix(in srgb, var(--bg-card) 94%, transparent);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 -12px 18px color-mix(in srgb, var(--bg-card) 88%, transparent);
     }
 
     .account-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -628,11 +649,11 @@
     .account-chip.active, .filter-pill.active { animation: chipPop 0.2s ease-out; }
     @keyframes modalBackdropIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes modalPanelIn {
-      from { opacity: 0; transform: translateY(26px) scale(0.99); }
+      from { opacity: 0; transform: translateY(6px) scale(0.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .modal-enter { animation: modalBackdropIn 0.2s ease-out; }
-    .modal-enter .modal-panel { animation: modalPanelIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .modal-enter { animation: modalBackdropIn 0.18s ease-out; }
+    .modal-enter .modal-panel { animation: modalPanelIn 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes formEnter {
       from { opacity: 0; transform: translateY(-6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -1195,6 +1216,422 @@ body.light-mode .modal-panel{
       color-mix(in srgb, var(--blue) 5%, var(--bg-card)));
 }
 </style>
+
+<style>
+/* ===== Burbuja de agua deslizable + liquid glass y rueda de fecha 3D (prueba Leo) ===== */
+/* La barra deja salir la burbuja (cuello líquido/gotitas) pero el cristal sigue redondeado.
+   touch-action:pan-y = el dedo manda en horizontal (arrastre de la burbuja) y el
+   navegador conserva el scroll vertical de la página sin pelear con el arrastre. */
+.bottom-nav{ overflow: visible; isolation: isolate; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.bottom-nav::before{
+  content:""; position:absolute; inset:0; z-index:3; pointer-events:none; border-radius:inherit;
+  background:
+    linear-gradient(112deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.05) 26%, transparent 44%),
+    linear-gradient(to bottom, rgba(255,255,255,.16), transparent 38%);
+}
+.bottom-nav::after{
+  content:""; position:absolute; inset:0; z-index:3; pointer-events:none; border-radius:inherit;
+  box-shadow:
+    inset 0 1.5px 0 rgba(160,220,255,.45),
+    inset 0 -1.5px 0 rgba(255,170,220,.30),
+    inset 1.5px 0 0 rgba(160,255,230,.22),
+    inset -1.5px 0 0 rgba(190,170,255,.26);
+}
+#waterBubbleCanvas{
+  position:absolute; z-index:1; pointer-events:none;
+  left:50%; bottom:-28px; transform:translateX(-50%);
+  width:min(760px, 100vw); height:132px;
+}
+.liquid-nav-pill{ display:none !important; }
+.bottom-nav .nav-grid{ z-index:2; }
+.bottom-nav .nav-btn{
+  z-index:2; color:#c9d1db; font-weight:700;
+  touch-action: pan-y; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color: transparent;
+  text-shadow:0 1px 6px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.5);
+  transition:color .18s ease, transform .14s ease;
+}
+.bottom-nav .nav-btn .ico{ filter:drop-shadow(0 1px 4px rgba(0,0,0,.6)); transition:transform .18s ease; }
+/* La burbuja es agua translúcida del color acento: la etiqueta activa va clara
+   en oscuro y oscura en claro, siempre legible sobre la burbuja. */
+.bottom-nav .nav-btn.active,
+.bottom-nav .nav-btn.bubble-preview{ color:#ffffff; font-weight:800; }
+.bottom-nav .nav-btn.bubble-preview .ico{ transform:translateY(-1px) scale(1.10); }
+/* Al arrastrar hacia otra pestaña, la activa anterior se apaga: manda la vista previa */
+.bottom-nav.bubble-dragging .nav-btn.active:not(.bubble-preview){ color:#c9d1db; font-weight:700; }
+.bottom-nav .nav-badge{ z-index:3; }
+body.light-mode .bottom-nav .nav-btn{
+  color:#3f4a5a;
+  text-shadow:0 1px 6px rgba(255,255,255,.75), 0 0 2px rgba(255,255,255,.6);
+}
+body.light-mode .bottom-nav .nav-btn .ico{ filter:drop-shadow(0 1px 3px rgba(255,255,255,.7)); }
+body.light-mode .bottom-nav .nav-btn.active,
+body.light-mode .bottom-nav .nav-btn.bubble-preview{ color:#0f172a; }
+body.light-mode .bottom-nav.bubble-dragging .nav-btn.active:not(.bubble-preview){ color:#3f4a5a; font-weight:700; }
+@media (hover:hover){
+  .bottom-nav{ cursor:grab; }
+  .bottom-nav.bubble-dragging{ cursor:grabbing; }
+}
+
+/* Rueda de fecha 3D (cilindro inclinado) */
+.date-wheel-block{
+  border:1px solid var(--border-subtle); border-radius:18px;
+  background:linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,0) 45%),
+    color-mix(in srgb, var(--accent) 4%, var(--bg-elevated));
+  padding:8px 10px 6px;
+}
+body.light-mode .date-wheel-block{
+  background:linear-gradient(160deg, rgba(255,255,255,.8), rgba(255,255,255,0) 45%),
+    color-mix(in srgb, var(--accent) 4%, var(--bg-elevated));
+}
+.dw-head{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+.dw-big{ font-size:17px; font-weight:800; letter-spacing:-.01em; color:var(--text-primary); line-height:1.15; }
+.dw-big small{ font-size:11px; font-weight:700; color:var(--accent); margin-left:6px; }
+.dw-cols{ display:grid; grid-template-columns:.72fr 1.28fr .9fr; gap:5px; margin-top:4px; }
+.dw-col-label{ text-align:center; font-size:9.5px; font-weight:800; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--text-muted); }
+.dw-wheel{
+  position:relative; height:110px; overflow:hidden; border-radius:12px;
+  perspective:420px; touch-action:none; cursor:grab; outline:none;
+  -webkit-mask-image:linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+          mask-image:linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+}
+.dw-wheel:active{ cursor:grabbing; }
+.dw-wheel:focus-visible{ box-shadow:0 0 0 2px var(--accent-border); }
+.dw-wheel::before{
+  content:""; position:absolute; left:2px; right:2px; top:50%; height:33px;
+  transform:translateY(-50%); border-radius:10px; pointer-events:none;
+  background:color-mix(in srgb, var(--accent) 12%, transparent);
+  border-top:1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-bottom:1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.dw-item{
+  position:absolute; left:50%; top:50%; width:100%; text-align:center;
+  font-size:16.5px; font-weight:700; line-height:1; color:var(--text-primary);
+  white-space:nowrap; pointer-events:none; will-change:transform, opacity;
+  font-variant-numeric:tabular-nums;
+}
+.dw-item.dw-invalid{ color:var(--danger); }
+.dw-native{
+  display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:1px;
+}
+.dw-native label{ font-size:10.5px; font-weight:600; color:var(--text-muted); }
+.dw-native input[type="date"]{
+  width:132px; padding:4px 7px; font-size:11.5px; border-radius:9px;
+  background:var(--bg-elevated); border:1px solid var(--border-subtle); color:var(--text-secondary);
+}
+@media (prefers-reduced-motion: reduce){
+  .bottom-nav .nav-btn{ transition:none; }
+}
+</style>
+
+<style>
+/* ===== Microinteracciones (22 dic 2026, videos de referencia) =====
+   Guardar que se vuelve progreso + palomita, palomita con rebote en
+   mandado comprado, selección que se desliza y estira en chips/segmentos,
+   toggles con rebote elástico, barras que crecen con brillo y barrido de
+   color al aterrizar en la sección destino. Todo rápido y con el acento
+   elegido; sin confeti ni emojis. */
+/* --- Botón Guardar -> relleno de progreso -> palomita --- */
+.save-progress-btn{ position:relative; overflow:hidden; isolation:isolate; }
+.save-progress-btn.is-saving{
+  color:var(--accent-contrast) !important; cursor:default;
+  background-color:var(--accent); border-color:var(--accent);
+}
+.save-progress-fill{
+  position:absolute; inset:0; z-index:0; transform-origin:left center; transform:scaleX(0);
+  background:linear-gradient(90deg,
+    color-mix(in srgb, var(--accent) 62%, #ffffff),
+    var(--accent) 72%,
+    color-mix(in srgb, var(--accent) 86%, #000000));
+  animation:saveProgressFill .34s cubic-bezier(.22,1,.36,1) forwards;
+}
+.save-progress-fill::after{
+  content:""; position:absolute; top:0; right:0; width:14px; height:100%;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,.55));
+}
+@keyframes saveProgressFill{ to{ transform:scaleX(1); } }
+.save-progress-label{ position:relative; z-index:1; animation:saveProgressLabel .18s ease .30s forwards; }
+@keyframes saveProgressLabel{ to{ opacity:0; transform:translateY(3px) scale(.94); } }
+.save-progress-check{
+  position:absolute; z-index:2; left:50%; top:50%; width:24px; height:24px; opacity:0;
+  transform:translate(-50%,-50%) scale(.4); color:var(--accent-contrast);
+  animation:saveProgressCheckPop .28s cubic-bezier(.34,1.56,.64,1) .32s forwards;
+}
+.save-progress-check path, .pantry-check-badge path{
+  fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round;
+  stroke-dasharray:24; stroke-dashoffset:24;
+  animation:checkDraw .26s ease-out .34s forwards;
+}
+@keyframes saveProgressCheckPop{
+  0%{ opacity:0; transform:translate(-50%,-50%) scale(.4); }
+  55%{ opacity:1; transform:translate(-50%,-50%) scale(1.18); }
+  78%{ transform:translate(-50%,-50%) scale(.94); }
+  100%{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+}
+@keyframes checkDraw{ to{ stroke-dashoffset:0; } }
+/* --- Palomita con rebote sobre la tarjetita que vuela a En casa --- */
+.pantry-check-badge{
+  position:absolute; z-index:3; top:8px; right:8px; width:30px; height:30px; border-radius:999px;
+  display:flex; align-items:center; justify-content:center; color:var(--accent-contrast);
+  background:linear-gradient(145deg, color-mix(in srgb, var(--accent) 72%, #ffffff), var(--accent));
+  box-shadow:0 8px 20px color-mix(in srgb, var(--accent) 42%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.55);
+  opacity:0; transform:scale(.35) rotate(-10deg); pointer-events:none;
+  animation:pantryCheckPop .42s cubic-bezier(.34,1.56,.64,1) var(--check-pop-delay,.05s) forwards;
+}
+.pantry-check-badge svg{ width:18px; height:18px; }
+.pantry-check-badge path{ animation-delay:var(--check-draw-delay,.14s); animation-duration:.30s; }
+@keyframes pantryCheckPop{
+  0%{ opacity:0; transform:scale(.35) rotate(-10deg); }
+  55%{ opacity:1; transform:scale(1.16) rotate(3deg); }
+  78%{ transform:scale(.93) rotate(0deg); }
+  100%{ opacity:1; transform:scale(1) rotate(0deg); }
+}
+/* --- Barrido de color al aterrizar (Comprado / Se acabó) --- */
+.pantry-sweep{ position:relative; overflow:hidden; }
+.pantry-sweep::after{
+  content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+  background:linear-gradient(100deg, transparent 18%,
+    color-mix(in srgb, var(--accent) 34%, transparent) 48%, transparent 78%);
+  transform:translateX(-110%);
+  animation:pantrySweep .58s cubic-bezier(.22,1,.36,1) var(--sweep-delay,0ms) both;
+}
+.pantry-sweep-to-buy::after{
+  background:linear-gradient(100deg, transparent 18%,
+    color-mix(in srgb, var(--amber) 32%, transparent) 48%, transparent 78%);
+}
+@keyframes pantrySweep{ from{ transform:translateX(-110%); } to{ transform:translateX(110%); } }
+/* --- Selección deslizante en chips / segmentos --- */
+.slide-select-group{ position:relative; }
+.slide-select-thumb{
+  position:absolute; left:0; top:0; z-index:0; pointer-events:none; opacity:0;
+  will-change:transform, width;
+  transition:transform .36s cubic-bezier(.34,1.28,.64,1),
+    width .46s cubic-bezier(.22,1,.36,1),
+    height .36s cubic-bezier(.22,1,.36,1),
+    opacity .18s ease;
+}
+.slide-select-group[data-slide-variant="solid"] .slide-select-thumb{
+  background:linear-gradient(145deg,
+    color-mix(in srgb, var(--accent) 82%, #ffffff),
+    var(--accent) 58%,
+    color-mix(in srgb, var(--accent) 84%, #000000));
+  box-shadow:0 6px 16px color-mix(in srgb, var(--accent) 34%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.5);
+}
+.slide-select-group[data-slide-variant="soft"] .slide-select-thumb{
+  background:linear-gradient(145deg,
+    color-mix(in srgb, var(--accent) 24%, rgba(255,255,255,.12)),
+    var(--accent-soft));
+  border:1px solid var(--accent-border);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+}
+.slide-select-group > button, .slide-select-group > label{ position:relative; z-index:1; }
+.slide-select-group.slide-ready .filter-pill.active,
+.slide-select-group.slide-ready .account-chip.active,
+.slide-select-group.slide-ready input:checked + .radio-pill,
+.slide-select-group.slide-ready #btn-mode-dark.active,
+.slide-select-group.slide-ready #btn-mode-light.active{
+  background:transparent; background-image:none; box-shadow:none; animation:none;
+}
+/* Inactivas semitransparentes: el resaltado se ve mientras viaja detrás */
+.slide-select-group.slide-ready .filter-pill:not(.active),
+.slide-select-group.slide-ready .account-chip:not(.active),
+.slide-select-group.slide-ready input:not(:checked) + .radio-pill,
+.slide-select-group.slide-ready #btn-mode-dark:not(.active),
+.slide-select-group.slide-ready #btn-mode-light:not(.active){
+  background:color-mix(in srgb, var(--bg-elevated) 45%, transparent);
+  background-image:none;
+}
+/* --- Toggles y chips con rebote elástico al tocar / cambiar --- */
+.filter-pill, .account-chip, .radio-pill{
+  transition:transform .30s cubic-bezier(.34,1.56,.64,1),
+    background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+#btn-theme-toggle, #btn-pantry-sort, #btn-toggle-filters,
+#btn-mode-dark, #btn-mode-light, .swatch-btn,
+button[onclick="toggleManualPantryForm()"]{
+  transition:transform .30s cubic-bezier(.34,1.56,.64,1),
+    background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+#btn-theme-toggle:active, #btn-pantry-sort:active, #btn-toggle-filters:active,
+#btn-mode-dark:active, #btn-mode-light:active,
+button[onclick="toggleManualPantryForm()"]:active{ transform:scale(.92); }
+.swatch-btn:active{ transform:scale(.94); }
+#btn-theme-toggle svg{ animation:toggleIconPop .38s cubic-bezier(.34,1.56,.64,1); }
+@keyframes toggleIconPop{
+  0%{ transform:scale(.55) rotate(-28deg); }
+  60%{ transform:scale(1.14) rotate(6deg); }
+  100%{ transform:scale(1) rotate(0deg); }
+}
+.swatch-btn.active{ animation:togglePop .38s cubic-bezier(.34,1.56,.64,1); }
+.swatch-btn.active .swatch-dot{ animation:togglePop .42s cubic-bezier(.34,1.56,.64,1); }
+@keyframes togglePop{
+  0%{ transform:scale(.94); }
+  55%{ transform:scale(1.05); }
+  100%{ transform:scale(1); }
+}
+/* --- Barras que crecen con brillo (categorías, Efectivo vs Tarjeta) --- */
+.chart-fill, .battery-fill{ position:relative; overflow:hidden; }
+.chart-fill::after, .battery-fill::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(100deg, transparent 15%, rgba(255,255,255,.48) 48%, transparent 82%);
+  transform:translateX(-115%);
+  animation:barShine .85s cubic-bezier(.22,1,.36,1) var(--shine-delay,.12s) forwards;
+}
+@keyframes barShine{ to{ transform:translateX(115%); } }
+.battery-fill{ transform-origin:left center; animation:batteryGrow .55s cubic-bezier(.22,1,.36,1); }
+@keyframes batteryGrow{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
+@media (prefers-reduced-motion: reduce){
+  .save-progress-fill, .save-progress-label, .save-progress-check, .save-progress-check path,
+  .pantry-check-badge, .pantry-check-badge path, .pantry-sweep::after,
+  .chart-fill::after, .battery-fill::after, .battery-fill,
+  #btn-theme-toggle svg, .swatch-btn.active, .swatch-btn.active .swatch-dot{
+    animation:none !important;
+  }
+  .slide-select-thumb{ transition:none !important; }
+  .filter-pill, .account-chip, .radio-pill,
+  #btn-theme-toggle, #btn-pantry-sort, #btn-toggle-filters,
+  #btn-mode-dark, #btn-mode-light, .swatch-btn,
+  button[onclick="toggleManualPantryForm()"]{ transition:none !important; }
+}
+</style>
+
+<style>
+/* ===== Rendimiento + animaciones disfrutables (22 dic 2026, ajuste Leo) =====
+   Causa de la lentitud: backdrop-filter anidado (saldo + sus 3 subcards),
+   blur en panel de modal casi sólido, fondo fixed con 5 gradientes que se
+   repintaba al hacer scroll, barras animando width y números de 520ms que
+   corrían detrás del modal mientras cerraba (620ms): ni se veían.
+   Ahora: blur SOLO en barra inferior, header, toast y fondo del modal;
+   tarjetas/listas/chips sólidos sin blur; animación solo transform/opacity. */
+body{ background-attachment: scroll; }
+:root{ --shadow-card: 0 2px 10px rgba(0,0,0,.35); }
+body.light-mode{ --shadow-card: 0 2px 10px rgba(17,24,39,.07); }
+
+/* Superficies flotantes: único blur, más ligero */
+.app-header, header{
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+.bottom-nav{
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: 0 10px 28px rgba(0,0,0,.38), inset 0 1.5px 0 rgba(255,255,255,.55);
+}
+body.light-mode .bottom-nav{ box-shadow: 0 10px 26px rgba(17,24,39,.16), inset 0 1.5px 0 rgba(255,255,255,.95); }
+.toast{
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 8px 22px rgba(0,0,0,.38);
+}
+.modal-backdrop{
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
+}
+/* Panel casi sólido: su blur no se veía y costaba pantalla completa */
+.modal-panel{
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 18px 44px rgba(0,0,0,.48), inset 0 1.5px 0 rgba(255,255,255,.40);
+}
+.modal-panel form > .row:last-child{
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background-color: var(--bg-card);
+  box-shadow: 0 -8px 14px color-mix(in srgb, var(--bg-card) 88%, transparent);
+}
+
+/* Saldo: tarjeta sólida legible con degradado del acento, sin blur anidado.
+   El vidrio transparente se queda en barra/header/toast/modal. */
+.balance-glass{
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background:
+    radial-gradient(300px circle at 92% -20%, color-mix(in srgb, var(--blue) 38%, transparent), transparent 62%),
+    radial-gradient(320px circle at 2% 118%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 64%),
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--accent) 20%, var(--bg-card)),
+      color-mix(in srgb, var(--blue) 15%, var(--bg-card)) 58%,
+      var(--bg-card));
+  box-shadow: 0 8px 24px rgba(0,0,0,.34), inset 0 1.5px 0 rgba(255,255,255,.34);
+}
+body.light-mode .balance-glass{
+  background:
+    radial-gradient(300px circle at 92% -20%, color-mix(in srgb, var(--blue) 26%, transparent), transparent 62%),
+    radial-gradient(320px circle at 2% 118%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 64%),
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--accent) 13%, #ffffff),
+      color-mix(in srgb, var(--blue) 10%, #ffffff) 58%,
+      #ffffff);
+  box-shadow: 0 8px 22px rgba(17,24,39,.12), inset 0 1.5px 0 rgba(255,255,255,.95);
+}
+.balance-glass .subcard{
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background-color: color-mix(in srgb, var(--bg-card) 72%, transparent);
+  background-image: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 55%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28);
+}
+body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62); }
+.balance-glass #resumen-total, .balance-glass .c-primary,
+.balance-glass .c-secondary,
+.bottom-nav .nav-btn, body.light-mode .bottom-nav .nav-btn{ text-shadow: none; }
+.bottom-nav .nav-btn .ico, body.light-mode .bottom-nav .nav-btn .ico{ filter: none; }
+
+/* Tarjetas/listas/chips: sólidos, sombra barata, cero blur */
+.card:not(.balance-glass), .subcard, .account-chip, .filter-pill, .radio-pill{
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.card:not(.balance-glass){ box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255,255,255,.08); }
+.pantry-row{ will-change: auto; }
+
+/* Barras: crecen con transform (scaleX), no con width; ~900ms para verse */
+.chart-fill{
+  transform-origin: left center;
+  transition: transform .9s cubic-bezier(.22,1,.36,1);
+}
+.chart-fill::after, .battery-fill::after{ animation: none; }
+.chart-fill.shine::after, .battery-fill.shine::after{
+  animation: barShine 1s cubic-bezier(.22,1,.36,1) var(--shine-delay,.15s) forwards;
+}
+.battery-fill{ animation-duration: .9s; }
+
+/* Entrada de pestaña: tarjetas en cascada leve (solo transform/opacity) */
+@keyframes cardEnter{
+  from{ opacity: 0; transform: translateY(14px) scale(.985); }
+  to{ opacity: 1; transform: translateY(0) scale(1); }
+}
+.tab-enter > *{ animation: cardEnter .55s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--enter-i, 0) * 70ms); }
+.tab-enter-fast > *{ animation: cardEnter .30s cubic-bezier(.22,1,.36,1) both; animation-delay: 0ms; }
+
+/* Pulso de cuenta y llegada a mandado: transform, no box-shadow */
+@keyframes pulseScale{
+  0%{ transform: scale(1); }
+  40%{ transform: scale(1.025); }
+  100%{ transform: scale(1); }
+}
+.pulse-once{ animation: pulseScale .7s cubic-bezier(.22,1,.36,1); border-color: var(--accent) !important; }
+.pantry-arrive{ animation: pulseScale .65s cubic-bezier(.22,1,.36,1); border-color: var(--accent) !important; }
+.tx-new{ animation-duration: .55s; }
+.view-enter{ animation: none; }
+
+/* Guardar -> progreso -> palomita: se ve completa, cierre total ~760ms */
+.save-progress-fill{ animation-duration: .42s; }
+.save-progress-label{ animation-delay: .38s; }
+.save-progress-check{ animation-duration: .34s; animation-delay: .40s; }
+.save-progress-check path{ animation-duration: .30s; animation-delay: .44s; }
+.pantry-check-badge{ animation-duration: .50s; }
+.pantry-check-badge path{ animation-duration: .34s; }
+
+/* Selección deslizante: solo transform (el ancho se asienta con scaleX) */
+.slide-select-thumb{
+  transform-origin: left center;
+  transition: transform .42s cubic-bezier(.34,1.28,.64,1), opacity .18s ease;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .tab-enter > *, .tab-enter-fast > *, .pulse-once, .pantry-arrive,
+  .chart-fill.shine::after, .battery-fill.shine::after{ animation: none !important; }
+  .chart-fill, .slide-select-thumb{ transition: none !important; }
+}
+</style>
 </head>
 <body>
 
@@ -1642,6 +2079,7 @@ body.light-mode .modal-panel{
 
   <!-- BOTTOM NAVIGATION BAR (4 TABS) -->
   <nav class="bottom-nav" aria-label="Navegación principal">
+    <canvas id="waterBubbleCanvas" aria-hidden="true"></canvas>
     <div class="nav-grid">
       <button id="nav-resumen" onclick="switchTab('resumen')" class="nav-btn active">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1714,14 +2152,27 @@ body.light-mode .modal-panel{
             class="input-field" />
         </div>
 
-        <div class="grid-2">
-          <div>
-            <label for="exp-amount" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Monto ($)</label>
-            <input type="number" inputmode="decimal" id="exp-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
+        <div>
+          <label for="exp-amount" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Monto ($)</label>
+          <input type="number" inputmode="decimal" id="exp-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
+        </div>
+
+        <div class="date-wheel-block" data-date-wheel="exp-date">
+          <div class="dw-head">
+            <span class="text-xs font-bold c-secondary">Fecha</span>
+            <span class="dw-big" id="exp-date-big">—</span>
           </div>
-          <div>
-            <label for="exp-date" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Fecha</label>
-            <input type="date" id="exp-date" required class="input-field text-xs" />
+          <div class="dw-cols" aria-hidden="true">
+            <span class="dw-col-label">Día</span><span class="dw-col-label">Mes</span><span class="dw-col-label">Año</span>
+          </div>
+          <div class="dw-cols" style="margin-top:0;">
+            <div class="dw-wheel" data-unit="day" tabindex="0" role="spinbutton" aria-label="Día"></div>
+            <div class="dw-wheel" data-unit="month" tabindex="0" role="spinbutton" aria-label="Mes"></div>
+            <div class="dw-wheel" data-unit="year" tabindex="0" role="spinbutton" aria-label="Año"></div>
+          </div>
+          <div class="dw-native">
+            <label for="exp-date">o con el calendario</label>
+            <input type="date" id="exp-date" required />
           </div>
         </div>
 
@@ -1776,14 +2227,27 @@ body.light-mode .modal-panel{
           <input type="text" id="inc-name" required value="Ingreso" placeholder="Ej. Pago semanal, Nómina, Venta..." class="input-field" />
         </div>
 
-        <div class="grid-2">
-          <div>
-            <label for="inc-amount" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Monto ($)</label>
-            <input type="number" inputmode="decimal" id="inc-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
+        <div>
+          <label for="inc-amount" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Monto ($)</label>
+          <input type="number" inputmode="decimal" id="inc-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
+        </div>
+
+        <div class="date-wheel-block" data-date-wheel="inc-date">
+          <div class="dw-head">
+            <span class="text-xs font-bold c-secondary">Fecha</span>
+            <span class="dw-big" id="inc-date-big">—</span>
           </div>
-          <div>
-            <label for="inc-date" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Fecha</label>
-            <input type="date" id="inc-date" required class="input-field text-xs" />
+          <div class="dw-cols" aria-hidden="true">
+            <span class="dw-col-label">Día</span><span class="dw-col-label">Mes</span><span class="dw-col-label">Año</span>
+          </div>
+          <div class="dw-cols" style="margin-top:0;">
+            <div class="dw-wheel" data-unit="day" tabindex="0" role="spinbutton" aria-label="Día"></div>
+            <div class="dw-wheel" data-unit="month" tabindex="0" role="spinbutton" aria-label="Mes"></div>
+            <div class="dw-wheel" data-unit="year" tabindex="0" role="spinbutton" aria-label="Año"></div>
+          </div>
+          <div class="dw-native">
+            <label for="inc-date">o con el calendario</label>
+            <input type="date" id="inc-date" required />
           </div>
         </div>
 
@@ -1833,14 +2297,27 @@ body.light-mode .modal-panel{
           <select id="with-bank-id" class="input-field"></select>
         </div>
 
-        <div class="grid-2">
-          <div>
-            <label for="with-amount" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Monto ($)</label>
-            <input type="number" inputmode="decimal" id="with-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
+        <div>
+          <label for="with-amount" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Monto ($)</label>
+          <input type="number" inputmode="decimal" id="with-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
+        </div>
+
+        <div class="date-wheel-block" data-date-wheel="with-date">
+          <div class="dw-head">
+            <span class="text-xs font-bold c-secondary">Fecha</span>
+            <span class="dw-big" id="with-date-big">—</span>
           </div>
-          <div>
-            <label for="with-date" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Fecha</label>
-            <input type="date" id="with-date" required class="input-field text-xs" />
+          <div class="dw-cols" aria-hidden="true">
+            <span class="dw-col-label">Día</span><span class="dw-col-label">Mes</span><span class="dw-col-label">Año</span>
+          </div>
+          <div class="dw-cols" style="margin-top:0;">
+            <div class="dw-wheel" data-unit="day" tabindex="0" role="spinbutton" aria-label="Día"></div>
+            <div class="dw-wheel" data-unit="month" tabindex="0" role="spinbutton" aria-label="Mes"></div>
+            <div class="dw-wheel" data-unit="year" tabindex="0" role="spinbutton" aria-label="Año"></div>
+          </div>
+          <div class="dw-native">
+            <label for="with-date">o con el calendario</label>
+            <input type="date" id="with-date" required />
           </div>
         </div>
 
@@ -1882,14 +2359,27 @@ body.light-mode .modal-panel{
           </div>
         </div>
 
-        <div class="grid-2">
-          <div>
-            <label for="tr-amount" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Monto ($)</label>
-            <input type="number" inputmode="decimal" id="tr-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
+        <div>
+          <label for="tr-amount" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Monto ($)</label>
+          <input type="number" inputmode="decimal" id="tr-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field font-extrabold tabular-nums" />
+        </div>
+
+        <div class="date-wheel-block" data-date-wheel="tr-date">
+          <div class="dw-head">
+            <span class="text-xs font-bold c-secondary">Fecha</span>
+            <span class="dw-big" id="tr-date-big">—</span>
           </div>
-          <div>
-            <label for="tr-date" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Fecha</label>
-            <input type="date" id="tr-date" required class="input-field text-xs" />
+          <div class="dw-cols" aria-hidden="true">
+            <span class="dw-col-label">Día</span><span class="dw-col-label">Mes</span><span class="dw-col-label">Año</span>
+          </div>
+          <div class="dw-cols" style="margin-top:0;">
+            <div class="dw-wheel" data-unit="day" tabindex="0" role="spinbutton" aria-label="Día"></div>
+            <div class="dw-wheel" data-unit="month" tabindex="0" role="spinbutton" aria-label="Mes"></div>
+            <div class="dw-wheel" data-unit="year" tabindex="0" role="spinbutton" aria-label="Año"></div>
+          </div>
+          <div class="dw-native">
+            <label for="tr-date">o con el calendario</label>
+            <input type="date" id="tr-date" required />
           </div>
         </div>
 
@@ -2629,6 +3119,8 @@ body.light-mode .modal-panel{
       if (btnDark && btnLight) {
         btnDark.style.borderColor = !isLight ? 'var(--accent)' : 'var(--border-subtle)';
         btnLight.style.borderColor = isLight ? 'var(--accent)' : 'var(--border-subtle)';
+        btnDark.classList.toggle('active', !isLight);
+        btnLight.classList.toggle('active', isLight);
       }
 
       renderAccentSwatches();
@@ -2690,20 +3182,16 @@ body.light-mode .modal-panel{
       };
       document.getElementById('header-title').textContent = titleMap[tabName] || 'Mis Finanzas';
 
-      if (prevTab && prevTab !== tabName && !prefersReducedMotion()) {
-        const view = document.getElementById(`view-${tabName}`);
-        if (view) {
-          view.classList.remove('view-enter');
-          void view.offsetWidth;
-          view.classList.add('view-enter');
-          view.addEventListener('animationend', () => view.classList.remove('view-enter'), { once: true });
-        }
-      }
+      /* Solo se re-renderiza la pestaña si sus datos cambiaron (tabDirty);
+         entrar y salir ya no reconstruye listas enteras cada vez. */
       if (tabName === 'resumen') applyPendingPulse();
-      if (tabName === 'movimientos') renderTransactions();
-      if (tabName === 'gastos') renderCategoryChart();
-      if (tabName === 'mandado') renderPantry();
-      if (shouldSave) saveState();
+      if (tabName === 'movimientos' && tabDirty.movimientos) { renderTransactions(); tabDirty.movimientos = false; }
+      if (tabName === 'gastos' && tabDirty.gastos) { renderCategoryChart(); tabDirty.gastos = false; }
+      if (tabName === 'mandado' && tabDirty.mandado) { renderPantry(); tabDirty.mandado = false; }
+      /* Animaciones de entrada en cada visita (también al abrir la app);
+         si se regresó rapidísimo (<1s), playTabEntry usa la versión corta. */
+      playTabEntry(tabName);
+      if (shouldSave && prevTab !== tabName) saveState();
     }
 
     function syncVisibleViewport() {
@@ -2737,9 +3225,13 @@ body.light-mode .modal-panel{
       syncVisibleViewport();
       const el = document.getElementById(id);
       if (el) {
+        // Si ese modal se estaba cerrando con la animación de guardado,
+        // se asienta de una vez para que el botón quede restaurado.
+        if (saveCloseInFlight && saveCloseInFlight.modalId === id) saveCloseInFlight.finish();
         el.classList.remove('hidden');
         const panel = el.querySelector('.modal-panel');
         if (panel) panel.scrollTop = 0;
+        syncAllSlideGroups();
         if (!prefersReducedMotion()) {
           el.classList.remove('modal-enter');
           void el.offsetWidth;
@@ -2749,15 +3241,210 @@ body.light-mode .modal-panel{
       }
     }
 
+    // --- Guardar -> progreso con palomita antes de cerrar la tarjeta ---
+    // El guardado real corre igual que siempre (mismo handler, mismo
+    // saveState); solo se retrasa el cierre ~760ms cuando el handler ya
+    // validó y llamó closeModal. Si la validación falla, el handler
+    // regresa sin cerrar y no hay animación: el campo se marca como antes
+    // (validación nativa) o sale el toast de siempre. Con
+    // prefers-reduced-motion el cierre es directo, sin espera.
+    let pendingSaveSubmit = null;
+    let saveCloseInFlight = null;
+
+    function notePendingSave(modalId, form, button) {
+      const pending = { modalId, form, button };
+      pendingSaveSubmit = pending;
+      // Si el handler no cerró en este mismo turno (validación), se olvida.
+      setTimeout(() => { if (pendingSaveSubmit === pending) pendingSaveSubmit = null; }, 0);
+    }
+
+    document.addEventListener('submit', (e) => {
+      const form = e.target;
+      if (!form || !form.closest) return;
+      const modal = form.closest('.modal-backdrop');
+      if (!modal) { pendingSaveSubmit = null; return; }
+      if (form.dataset.saveInFlight === '1') {
+        // Doble toque / Enter durante la animación: no se guarda dos veces.
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      const button = (e.submitter && form.contains(e.submitter))
+        ? e.submitter
+        : form.querySelector('button[type="submit"]');
+      if (button) notePendingSave(modal.id, form, button);
+    }, true);
+
+    // Equivalente sin submit: "Restar consumo" en el modal de mandado.
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest
+        ? e.target.closest('button[onclick^="applyPantryConsumption"]')
+        : null;
+      if (!btn) return;
+      if (btn.dataset.saveInFlight === '1') {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      const modal = btn.closest('.modal-backdrop');
+      if (modal) notePendingSave(modal.id, btn.closest('.modal-panel'), btn);
+    }, true);
+
+    function startSaveProgressClose(el, pending) {
+      const { form, button } = pending;
+      const originalHTML = button.innerHTML;
+      const label = (button.textContent || '').trim() || 'Guardar';
+      if (form && form.dataset) form.dataset.saveInFlight = '1';
+      button.dataset.saveInFlight = '1';
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      button.classList.add('save-progress-btn', 'is-saving');
+      button.innerHTML =
+        '<span class="save-progress-fill" aria-hidden="true"></span>' +
+        `<span class="save-progress-label">${escapeHtml(label)}</span>` +
+        '<svg class="save-progress-check" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<path d="M4.5 12.5 L9.5 17.5 L19.5 6.5"></path></svg>';
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        el.classList.add('hidden');
+        button.classList.remove('save-progress-btn', 'is-saving');
+        button.innerHTML = originalHTML;
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+        delete button.dataset.saveInFlight;
+        if (form && form.dataset) delete form.dataset.saveInFlight;
+        if (saveCloseInFlight && saveCloseInFlight.button === button) saveCloseInFlight = null;
+        /* Ya se ve la pantalla: ahora sí cuentan los números y pulsa la cuenta */
+        requestAnimationFrame(flushSaveFeedback);
+      };
+      const timer = setTimeout(finish, 760);
+      saveCloseInFlight = { modalId: el.id, form, button, finish };
+    }
+
     function closeModal(id) {
       const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
+      if (!el) return;
+      // Cerrar a mano (X) durante la animación: se asienta al instante,
+      // el dato ya quedó guardado.
+      if (saveCloseInFlight && saveCloseInFlight.modalId === id) {
+        saveCloseInFlight.finish();
+        return;
+      }
+      const pending = pendingSaveSubmit;
+      if (pending && pending.modalId === id) {
+        pendingSaveSubmit = null;
+        if (pending.button && !el.classList.contains('hidden') && !prefersReducedMotion()) {
+          startSaveProgressClose(el, pending);
+          return;
+        }
+      }
+      el.classList.add('hidden');
+      requestAnimationFrame(flushSaveFeedback);
     }
 
     document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
       backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) backdrop.classList.add('hidden');
+        if (e.target !== backdrop) return;
+        if (saveCloseInFlight && saveCloseInFlight.modalId === backdrop.id) saveCloseInFlight.finish();
+        else { backdrop.classList.add('hidden'); requestAnimationFrame(flushSaveFeedback); }
       });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const open = document.querySelectorAll('.modal-backdrop:not(.hidden)');
+      if (!open.length) return;
+      const top = open[open.length - 1];
+      if (saveCloseInFlight && saveCloseInFlight.modalId === top.id) saveCloseInFlight.finish();
+      else { top.classList.add('hidden'); requestAnimationFrame(flushSaveFeedback); }
+    });
+
+    // --- Selección deslizante en chips / segmentos ---
+    // Un resaltado (thumb) detrás de la opción activa que se desliza y se
+    // estira hasta la nueva. Grupos: filtros de Movimientos (fecha y tipo),
+    // subpestañas de Mandado, cuentas del gasto, Tarjeta/Efectivo del
+    // ingreso, Por comprar/En casa (manual y edición) y modo oscuro/claro.
+    // La burbuja de la barra inferior no se toca.
+    const slideGroups = [];
+    function setupSlideSelectGroups() {
+      const add = (container, variant) => {
+        if (!container || container.classList.contains('slide-select-group')) return;
+        container.classList.add('slide-select-group');
+        container.dataset.slideVariant = variant;
+        const thumb = document.createElement('span');
+        thumb.className = 'slide-select-thumb';
+        thumb.setAttribute('aria-hidden', 'true');
+        container.prepend(thumb);
+        slideGroups.push(container);
+      };
+      add(document.querySelector('.date-preset-btn')?.parentElement, 'solid');
+      add(document.querySelector('.type-filter-btn')?.parentElement, 'solid');
+      add(document.getElementById('subtab-all')?.parentElement, 'solid');
+      add(document.getElementById('exp-account-chips'), 'soft');
+      ['inc-method', 'manual-pantry-status', 'edit-pantry-status'].forEach(name => {
+        add(document.querySelector(`input[name="${name}"]`)?.closest('.grid-2'), 'soft');
+      });
+      add(document.getElementById('btn-mode-dark')?.parentElement, 'soft');
+    }
+    function slideActiveEl(group) {
+      return group.querySelector('.filter-pill.active, .account-chip.active, #btn-mode-dark.active, #btn-mode-light.active')
+        || group.querySelector('input:checked + .radio-pill');
+    }
+    function syncSlideGroup(group, instant) {
+      if (!group) return;
+      // Grupo oculto (modal cerrado, filtros colapsados, otra pestaña):
+      // ni tocar layout; se asienta al mostrarse, vía openModal / click.
+      if (group.closest('.hidden')) return;
+      const thumb = group.querySelector(':scope > .slide-select-thumb');
+      const active = slideActiveEl(group);
+      if (!thumb || !active || !active.offsetWidth) return;
+      const prevW = thumb.offsetWidth;
+      const place = (scaleX) => {
+        thumb.style.width = active.offsetWidth + 'px';
+        thumb.style.height = active.offsetHeight + 'px';
+        thumb.style.borderRadius = getComputedStyle(active).borderRadius;
+        thumb.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px) scaleX(${scaleX})`;
+        thumb.style.opacity = '1';
+      };
+      if (instant || prefersReducedMotion() || !group.classList.contains('slide-ready') || !prevW) {
+        thumb.style.transition = 'none';
+        place(1);
+        group.classList.add('slide-ready');
+        requestAnimationFrame(() => { thumb.style.transition = ''; });
+      } else {
+        /* Ancho nuevo al instante pero estirado desde el anterior con
+           scaleX: la selección se desliza/estira solo con transform. */
+        thumb.style.transition = 'none';
+        place(prevW / active.offsetWidth);
+        void thumb.offsetWidth;
+        thumb.style.transition = '';
+        thumb.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px) scaleX(1)`;
+      }
+    }
+    let slideSyncQueued = false;
+    function syncAllSlideGroups(instant) {
+      if (instant) { slideGroups.forEach(group => syncSlideGroup(group, true)); return; }
+      if (slideSyncQueued) return;
+      slideSyncQueued = true;
+      requestAnimationFrame(() => {
+        slideSyncQueued = false;
+        slideGroups.forEach(group => syncSlideGroup(group, false));
+      });
+    }
+    setupSlideSelectGroups();
+    // El click burbujea después del onclick que cambia la opción activa.
+    document.addEventListener('click', () => syncAllSlideGroups());
+    document.addEventListener('change', () => syncAllSlideGroups());
+    document.addEventListener('input', (e) => {
+      // El contador de las subpestañas cambia de ancho al buscar en mandado.
+      if (e.target && e.target.id === 'pantry-search-input') syncAllSlideGroups();
+    });
+    window.addEventListener('resize', () => syncAllSlideGroups(true));
+    document.addEventListener('DOMContentLoaded', () => {
+      requestAnimationFrame(() => syncAllSlideGroups(true));
     });
 
     // =========================================================
@@ -2773,46 +3460,110 @@ body.light-mode .modal-panel{
     }
 
     // --- Animaciones: números que cuentan, barras, pulso y movimiento nuevo ---
-    const moneyAnim = { values: {}, frames: {} };
+    /* Tiempos (ajuste Leo): números ~1050ms easeOutCubic para alcanzar a ver
+       subir/bajar el dinero; barras ~900ms con scaleX; entrada de pestaña
+       con cascada leve y números desde $0 en cada visita (versión corta si
+       se regresó hace <1s). Al guardar, la animación espera a que cierre el
+       modal: antes corría detrás de la tarjeta y ni se veía. */
+    const MONEY_MS = 1050;
+    const moneyAnim = { values: {}, frames: {}, shown: {}, pending: {} };
+    const pendingBars = new Set();
+    /* Pestañas con datos cambiados desde su último render: renderAll ya no
+       reconstruye Movimientos/Gastos/Mandado si están ocultas. */
+    const tabDirty = { movimientos: true, gastos: true, mandado: true };
+    const lastTabVisit = {};
     let pendingNewTxId = null;
     let pendingPulseAccounts = [];
     function prefersReducedMotion() {
       return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
-    function animateMoneyEl(el, key, value) {
-      if (!el) return;
-      const target = Number(value) || 0;
-      const prev = moneyAnim.values[key];
-      moneyAnim.values[key] = target;
+    function isModalOpen() {
+      return !!document.querySelector('.modal-backdrop:not(.hidden)');
+    }
+    function runMoneyAnim(el, key, from, target, duration) {
       if (moneyAnim.frames[key]) cancelAnimationFrame(moneyAnim.frames[key]);
-      if (prev === undefined || prev === target || prefersReducedMotion()) {
+      if (prefersReducedMotion() || from === target || !duration) {
+        moneyAnim.shown[key] = target;
         el.textContent = formatMoney(target);
         return;
       }
       const start = performance.now();
-      const duration = 520;
       const step = (now) => {
         const t = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - t, 3);
-        el.textContent = formatMoney(prev + (target - prev) * eased);
+        const eased = 1 - Math.pow(1 - t, 3); /* easeOutCubic */
+        const current = from + (target - from) * eased;
+        moneyAnim.shown[key] = current;
+        el.textContent = formatMoney(current);
         if (t < 1) moneyAnim.frames[key] = requestAnimationFrame(step);
-        else { el.textContent = formatMoney(target); delete moneyAnim.frames[key]; }
+        else { moneyAnim.shown[key] = target; el.textContent = formatMoney(target); delete moneyAnim.frames[key]; }
       };
       moneyAnim.frames[key] = requestAnimationFrame(step);
     }
-    function animateMoney(id, value) {
-      animateMoneyEl(document.getElementById(id), id, value);
-    }
-    function animateBars(container) {
-      if (!container) return;
-      const fills = container.querySelectorAll('.chart-fill[data-width]');
-      if (prefersReducedMotion()) {
-        fills.forEach(f => { f.style.width = f.dataset.width + '%'; });
+    function animateMoneyEl(el, key, value, opts) {
+      if (!el) return;
+      const target = Number(value) || 0;
+      const prev = moneyAnim.values[key];
+      moneyAnim.values[key] = target;
+      if (prev === undefined || prefersReducedMotion()) {
+        delete moneyAnim.pending[key];
+        runMoneyAnim(el, key, target, target, 0);
         return;
       }
-      fills.forEach(f => { f.style.width = '0%'; });
+      /* Desde lo que se está viendo (si interrumpió otra animación) */
+      const from = (opts && typeof opts.from === 'number') ? opts.from
+        : (moneyAnim.shown[key] !== undefined ? moneyAnim.shown[key] : prev);
+      if (from === target) { delete moneyAnim.pending[key]; runMoneyAnim(el, key, target, target, 0); return; }
+      if (isModalOpen() && !(opts && opts.force)) {
+        /* Guardado con la tarjeta abierta: se queda el monto anterior en
+           pantalla y el conteo corre al cerrar (flushSaveFeedback). */
+        if (moneyAnim.frames[key]) cancelAnimationFrame(moneyAnim.frames[key]);
+        moneyAnim.pending[key] = { el, from, target };
+        moneyAnim.shown[key] = from;
+        el.textContent = formatMoney(from);
+        return;
+      }
+      delete moneyAnim.pending[key];
+      runMoneyAnim(el, key, from, target, (opts && opts.duration) || MONEY_MS);
+    }
+    function animateMoney(id, value, opts) {
+      animateMoneyEl(document.getElementById(id), id, value, opts);
+    }
+    /* Repite el conteo desde $0 al entrar a una pestaña (valor ya guardado) */
+    function replayMoney(id, duration) {
+      const el = document.getElementById(id);
+      const target = moneyAnim.values[id];
+      if (!el || target === undefined) return;
+      delete moneyAnim.pending[id];
+      runMoneyAnim(el, id, 0, target, duration);
+    }
+    function animateBars(container, fast) {
+      if (!container) return;
+      const fills = container.querySelectorAll('.chart-fill[data-width]');
+      if (!fills.length) return;
+      if (prefersReducedMotion()) {
+        fills.forEach(f => { f.style.transition = 'none'; f.style.transform = 'scaleX(1)'; });
+        return;
+      }
+      if (isModalOpen()) {
+        fills.forEach(f => { f.style.transition = 'none'; f.style.transform = 'scaleX(0)'; });
+        pendingBars.add(container);
+        return;
+      }
+      pendingBars.delete(container);
+      fills.forEach((f, i) => {
+        f.classList.remove('shine');
+        f.style.setProperty('--shine-delay', ((fast ? 60 : 180) + i * 60) + 'ms');
+        f.style.transition = 'none';
+        f.style.transform = 'scaleX(0)';
+      });
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        fills.forEach(f => { f.style.width = f.dataset.width + '%'; });
+        fills.forEach((f, i) => {
+          f.style.transition = '';
+          f.style.transitionDuration = fast ? '.45s' : '.9s';
+          f.style.transitionDelay = (i * (fast ? 25 : 60)) + 'ms';
+          f.style.transform = 'scaleX(1)';
+          f.classList.add('shine');
+        });
       }));
     }
     function markSaveFeedback(txId, accounts) {
@@ -2820,7 +3571,7 @@ body.light-mode .modal-panel{
       pendingPulseAccounts = (accounts || []).filter(Boolean);
     }
     function applyPendingPulse() {
-      if (!pendingPulseAccounts.length) return;
+      if (!pendingPulseAccounts.length || isModalOpen()) return;
       const view = document.getElementById('view-resumen');
       if (!view || view.classList.contains('hidden')) return;
       const accounts = pendingPulseAccounts;
@@ -2836,6 +3587,78 @@ body.light-mode .modal-panel{
         el.classList.add('pulse-once');
         el.addEventListener('animationend', () => el.classList.remove('pulse-once'), { once: true });
       });
+    }
+    function applyPendingTxHighlight() {
+      if (!pendingNewTxId || isModalOpen()) return;
+      const view = document.getElementById('view-movimientos');
+      if (!view || view.classList.contains('hidden')) return;
+      const row = view.querySelector(`[data-tx-id="${String(pendingNewTxId).replace(/"/g, '')}"]`);
+      if (!row) return;
+      const shownId = pendingNewTxId;
+      if (!prefersReducedMotion()) {
+        row.classList.remove('tx-new');
+        void row.offsetWidth;
+        row.classList.add('tx-new');
+      }
+      setTimeout(() => { if (pendingNewTxId === shownId) pendingNewTxId = null; }, 700);
+    }
+    /* Al cerrar el modal de guardado: números, barras, pulso y movimiento
+       nuevo se animan ya con la pantalla visible. */
+    function flushSaveFeedback() {
+      if (isModalOpen()) return;
+      Object.keys(moneyAnim.pending).forEach(key => {
+        const pend = moneyAnim.pending[key];
+        delete moneyAnim.pending[key];
+        if (pend.el && pend.el.isConnected) runMoneyAnim(pend.el, key, pend.from, pend.target, MONEY_MS);
+      });
+      [...pendingBars].forEach(container => animateBars(container, false));
+      applyPendingPulse();
+      applyPendingTxHighlight();
+    }
+    /* Entrada a cada pestaña (y al abrir): cascada leve de tarjetas,
+       números contando desde $0 y barras llenándose. Si la pestaña se
+       visitó hace <1s va la versión corta, para no trabar ni molestar
+       al entrar/salir rapidísimo. */
+    function playTabEntry(tabName) {
+      const now = performance.now();
+      const fast = lastTabVisit[tabName] !== undefined && (now - lastTabVisit[tabName]) < 1000;
+      lastTabVisit[tabName] = now;
+      if (prefersReducedMotion()) return;
+      const view = document.getElementById(`view-${tabName}`);
+      if (!view) return;
+      const moneyMs = fast ? 450 : 1050;
+      /* Cascada solo en las tarjetas directas de la vista */
+      [...view.children].forEach((child, i) => child.style.setProperty('--enter-i', Math.min(i, 5)));
+      view.classList.remove('tab-enter', 'tab-enter-fast');
+      void view.offsetWidth;
+      view.classList.add(fast ? 'tab-enter-fast' : 'tab-enter');
+      clearTimeout(view._enterTimer);
+      view._enterTimer = setTimeout(() => view.classList.remove('tab-enter', 'tab-enter-fast'), fast ? 400 : 1100);
+      if (tabName === 'resumen') {
+        ['resumen-total', 'resumen-cards-total', 'resumen-cash-total', 'today-income', 'today-spent']
+          .forEach(id => replayMoney(id, moneyMs));
+        view.querySelectorAll('[data-bank-balance]').forEach(el => {
+          const key = 'bank:' + el.dataset.bankBalance;
+          const target = moneyAnim.values[key];
+          if (target !== undefined) { delete moneyAnim.pending[key]; runMoneyAnim(el, key, 0, target, moneyMs); }
+        });
+      } else if (tabName === 'movimientos') {
+        ['mov-sum-income', 'mov-sum-spent', 'mov-sum-net'].forEach(id => replayMoney(id, moneyMs));
+        applyPendingTxHighlight();
+      } else if (tabName === 'gastos') {
+        replayMoney('gastos-total-mes', moneyMs);
+        animateBars(document.getElementById('category-chart'), fast);
+        animateBars(document.getElementById('account-chart'), fast);
+      } else if (tabName === 'mandado') {
+        ['badge-to-buy-count', 'badge-in-home-count'].forEach(id => {
+          const badge = document.getElementById(id);
+          if (!badge) return;
+          badge.classList.remove('badge-pop');
+          void badge.offsetWidth;
+          badge.classList.add('badge-pop');
+          badge.addEventListener('animationend', () => badge.classList.remove('badge-pop'), { once: true });
+        });
+      }
     }
 
     // --- Mandado con vida: la tarjetita se hace chiquita y cae en la sección destino ---
@@ -2920,8 +3743,17 @@ body.light-mode .modal-panel{
         ], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', composite: 'replace' });
       });
     }
-    function revealPantryDest(dest, delay) {
+    function revealPantryDest(dest, delay, targetStatus) {
       if (!dest || prefersReducedMotion()) return;
+      // Barrido de color al aterrizar: acento si llegó a En casa,
+      // ámbar si regresó a Por comprar. Corre junto con la aparición.
+      dest.style.setProperty('--sweep-delay', Math.max(0, delay) + 'ms');
+      dest.classList.add('pantry-sweep');
+      if (targetStatus === 'to_buy') dest.classList.add('pantry-sweep-to-buy');
+      setTimeout(() => {
+        dest.classList.remove('pantry-sweep', 'pantry-sweep-to-buy');
+        dest.style.removeProperty('--sweep-delay');
+      }, Math.max(0, delay) + 700);
       const anim = dest.animate([
         { opacity: 0, transform: 'translateY(10px) scale(0.98)' },
         { opacity: 1, transform: 'translateY(0) scale(1)' }
@@ -2930,6 +3762,18 @@ body.light-mode .modal-panel{
         dest.classList.add('pantry-arrive');
         dest.addEventListener('animationend', () => dest.classList.remove('pantry-arrive'), { once: true });
       };
+    }
+    // Palomita que se dibuja con rebote sobre la tarjetita comprada,
+    // mientras vuela tipo carrito hacia En casa.
+    function addPantryCheckBadge(clone, delay) {
+      const badge = document.createElement('span');
+      badge.className = 'pantry-check-badge';
+      badge.setAttribute('aria-hidden', 'true');
+      badge.style.setProperty('--check-pop-delay', ((delay || 0) + 40) + 'ms');
+      badge.style.setProperty('--check-draw-delay', ((delay || 0) + 130) + 'ms');
+      badge.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+        '<path d="M4.5 12.5 L9.5 17.5 L19.5 6.5"></path></svg>';
+      clone.appendChild(badge);
     }
     // Ghost que se encoge en arco y "cae" en el destino; onArrive corre al aterrizar.
     function dropPantryGhost(cap, target, delay, onArrive) {
@@ -3005,11 +3849,12 @@ body.light-mode .modal-panel{
         const target = pantryDropTarget(targetStatus, startCenterX);
         const dest = Array.from(document.querySelectorAll(`[data-pantry-status="${targetStatus}"]`))
           .find(el => el.dataset.pantryKey === cap.key);
+        if (targetStatus === 'in_home') addPantryCheckBadge(cap.clone, delay);
         const duration = dropPantryGhost(cap, target, delay, () => popPantryReceive(target));
         // La tarjeta real aparece en su lugar justo cuando el ghost aterriza.
         if (dest && !revealed.has(dest)) {
           revealed.add(dest);
-          revealPantryDest(dest, delay + duration - 90);
+          revealPantryDest(dest, delay + duration - 90, targetStatus);
         }
       });
     }
@@ -3138,16 +3983,30 @@ body.light-mode .modal-panel{
 
       renderBanksList(bal.bankBalances);
       applyPendingPulse();
-      renderCategoryChart();
       populateFilterDropdowns();
-      renderTransactions();
-      renderPantry();
+      /* Punto de Mandado barato, sin reconstruir la lista oculta */
+      const navDot = document.getElementById('nav-mandado-dot');
+      if (navDot) {
+        const toBuyCount = state.pantry.filter(item => item.status === 'to_buy').length;
+        navDot.textContent = toBuyCount;
+        navDot.classList.toggle('hidden', toBuyCount === 0);
+      }
+      /* Las pestañas ocultas se marcan sucias y se renderizan al entrar:
+         guardar un gasto ya no reconstruye Movimientos+Gastos+Mandado. */
+      tabDirty.movimientos = true;
+      tabDirty.gastos = true;
+      tabDirty.mandado = true;
+      const activeTab = state.preferences.activeTab;
+      if (activeTab === 'movimientos') { renderTransactions(); tabDirty.movimientos = false; }
+      if (activeTab === 'gastos') { renderCategoryChart(); tabDirty.gastos = false; }
+      if (activeTab === 'mandado') { renderPantry(); tabDirty.mandado = false; }
     }
 
     function renderBanksList(bankBalances) {
       const container = document.getElementById('banks-list');
       if (!container) return;
       container.innerHTML = '';
+      const frag = document.createDocumentFragment();
 
       state.banks.forEach(bank => {
         const currentBal = bankBalances[bank.id] ?? 0;
@@ -3174,9 +4033,10 @@ body.light-mode .modal-panel{
             </button>
           </div>
         `;
-        container.appendChild(row);
+        frag.appendChild(row);
         animateMoneyEl(row.querySelector('[data-bank-balance]'), 'bank:' + bank.id, currentBal);
       });
+      container.appendChild(frag);
     }
 
     function renderApartadosList(apartadoSpent) {
@@ -3226,7 +4086,7 @@ body.light-mode .modal-panel{
           </div>
           <div class="battery-wrap">
             <div class="battery-body">
-              <div class="battery-fill" style="width: ${pct}%; background-color: ${fillColor};"></div>
+              <div class="battery-fill shine" style="width: ${pct}%; background-color: ${fillColor};"></div>
               <div class="battery-text tabular-nums">${Math.round(pct)}% disponible</div>
             </div>
             <div class="battery-tip"></div>
@@ -3429,7 +4289,6 @@ body.light-mode .modal-panel{
         container.innerHTML = `<div class="subcard text-center" style="padding: 16px 12px;">
           <div class="text-xs c-secondary">Todavía no hay gastos este mes.</div>
         </div>`;
-        renderAccountChart(prefix, 0);
         renderVsPrevMonth(prefix, 0);
         return;
       }
@@ -3447,7 +4306,7 @@ body.light-mode .modal-panel{
             <span class="text-xs font-bold c-primary truncate">${escapeHtml(name)}</span>
             <span class="text-xs font-extrabold c-primary tabular-nums shrink-0">${formatMoney(amt)} · ${pct}%</span>
           </div>
-          <div class="chart-track"><div class="chart-fill" data-width="${width}" style="width: 0%; background-color: ${escapeHtml(color)};"></div></div>
+          <div class="chart-track"><div class="chart-fill" data-width="${width}" style="width: ${width}%; transform: scaleX(0); background-color: ${escapeHtml(color)};"></div></div>
         `;
         container.appendChild(row);
       });
@@ -3500,6 +4359,8 @@ body.light-mode .modal-panel{
         container.innerHTML = `<div class="subcard text-center" style="padding: 16px 12px;">
           <div class="text-xs c-secondary">Todavía no hay gastos este mes.</div>
         </div>`;
+        renderAccountChart(prefix, 0);
+        renderVsPrevMonth(prefix, 0);
         return;
       }
       animateMoney('gastos-total-mes', grand);
@@ -3520,7 +4381,7 @@ body.light-mode .modal-panel{
             <span class="text-xs font-bold c-primary truncate">${escapeHtml(cat?.name || 'General')}</span>
             <span class="text-xs font-extrabold c-primary tabular-nums shrink-0">${formatMoney(amt)} · ${pct}%</span>
           </div>
-          <div class="chart-track"><div class="chart-fill" data-width="${width}" style="width: 0%; background-color: ${escapeHtml(color)};"></div></div>
+          <div class="chart-track"><div class="chart-fill" data-width="${width}" style="width: ${width}%; transform: scaleX(0); background-color: ${escapeHtml(color)};"></div></div>
         `;
         container.appendChild(row);
       });
@@ -3563,7 +4424,7 @@ body.light-mode .modal-panel{
           </div>
           <div class="battery-wrap">
             <div class="battery-body">
-              <div class="battery-fill" style="width: ${pct}%; background-color: var(--accent);"></div>
+              <div class="battery-fill shine" style="width: ${pct}%; background-color: var(--accent);"></div>
               <div class="battery-text tabular-nums">${Math.round(pct)}% ahorrado</div>
             </div>
             <div class="battery-tip"></div>
@@ -3779,8 +4640,8 @@ body.light-mode .modal-panel{
       document.querySelectorAll('.date-preset-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.preset === preset));
       document.querySelectorAll('.type-filter-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.type === type));
       saveState();
+      tabDirty.movimientos = true;
       switchTab('movimientos');
-      renderTransactions();
     }
 
     function toggleMovFilters(force) {
@@ -3809,7 +4670,9 @@ body.light-mode .modal-panel{
       if (!wrap) return;
       const method = document.querySelector('input[name="exp-method"]:checked')?.value || 'card';
       const bankId = document.getElementById('exp-bank-id')?.value || '';
-      wrap.innerHTML = '';
+      // Solo se quitan los chips: el resaltado deslizante se queda y viaja
+      // de la cuenta anterior a la nueva.
+      wrap.querySelectorAll('.account-chip').forEach(chip => chip.remove());
       state.banks.forEach(bank => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -3824,6 +4687,7 @@ body.light-mode .modal-panel{
       cashBtn.textContent = 'Efectivo';
       cashBtn.onclick = () => selectExpenseAccount('cash');
       wrap.appendChild(cashBtn);
+      syncSlideGroup(wrap);
     }
 
     function selectExpenseAccount(account) {
@@ -3895,6 +4759,7 @@ body.light-mode .modal-panel{
 
       toggleExpenseBankRow();
       renderExpenseAccountChips();
+      if (window.syncDateWheel) syncDateWheel('exp-date');
       openModal('modal-expense');
       setTimeout(() => document.getElementById('exp-name').focus(), 80);
     }
@@ -3985,6 +4850,7 @@ body.light-mode .modal-panel{
       }
 
       toggleIncomeBankRow();
+      if (window.syncDateWheel) syncDateWheel('inc-date');
       openModal('modal-income');
       setTimeout(() => document.getElementById('inc-amount').focus(), 80);
     }
@@ -4062,6 +4928,7 @@ body.light-mode .modal-panel{
         document.getElementById('with-date').value = getTodayISO();
         document.getElementById('with-note').value = '';
       }
+      if (window.syncDateWheel) syncDateWheel('with-date');
       openModal('modal-withdraw');
       setTimeout(() => document.getElementById('with-amount').focus(), 80);
     }
@@ -4131,6 +4998,7 @@ body.light-mode .modal-panel{
         document.getElementById('tr-amount').value = '';
         document.getElementById('tr-date').value = getTodayISO();
       }
+      if (window.syncDateWheel) syncDateWheel('tr-date');
       openModal('modal-transfer');
     }
 
@@ -4362,10 +5230,15 @@ body.light-mode .modal-panel{
     // =========================================================
     // TAB 2: MOVIMIENTOS & FILTERS
     // =========================================================
+    let filterDropdownsSig = '';
     function populateFilterDropdowns() {
       const accSel = document.getElementById('mov-account-filter');
       const catSel = document.getElementById('mov-category-filter');
       if (!accSel || !catSel) return;
+      const sig = state.banks.map(b => b.id + ':' + b.name).join('|') + '#' +
+        state.categories.map(c => c.id + ':' + c.name).join('|');
+      if (sig === filterDropdownsSig && accSel.options.length) return;
+      filterDropdownsSig = sig;
 
       const prevAcc = accSel.value || 'all';
       const prevCat = catSel.value || 'all';
@@ -4485,9 +5358,9 @@ body.light-mode .modal-panel{
         if (tx.type === 'expense') sumSpent += amt;
       });
 
-      document.getElementById('mov-sum-income').textContent = formatMoney(sumIncome);
-      document.getElementById('mov-sum-spent').textContent = formatMoney(sumSpent);
-      document.getElementById('mov-sum-net').textContent = formatMoney(sumIncome - sumSpent);
+      animateMoney('mov-sum-income', sumIncome);
+      animateMoney('mov-sum-spent', sumSpent);
+      animateMoney('mov-sum-net', sumIncome - sumSpent);
       document.getElementById('mov-count-badge').textContent = `${filtered.length} ${filtered.length === 1 ? 'registro' : 'registros'}`;
       updateMovFilterCount();
 
@@ -4508,6 +5381,7 @@ body.light-mode .modal-panel{
       });
 
       let lastDay = '';
+      const frag = document.createDocumentFragment();
       sorted.forEach(tx => {
         const txDay = tx.date || todayISO;
         if (txDay !== lastDay) {
@@ -4515,7 +5389,7 @@ body.light-mode .modal-panel{
           const title = document.createElement('div');
           title.className = 'day-group-title';
           title.textContent = txDay === todayISO ? 'Hoy' : txDay === yesterdayISO ? 'Ayer' : formatShortDate(txDay);
-          container.appendChild(title);
+          frag.appendChild(title);
         }
         const dateStr = formatShortDate(txDay);
         let badgeColor = 'var(--text-muted)';
@@ -4570,10 +5444,11 @@ body.light-mode .modal-panel{
         row.dataset.txId = tx.id;
         row.style.padding = '12px 14px';
         const movView = document.getElementById('view-movimientos');
-        if (pendingNewTxId && tx.id === pendingNewTxId && movView && !movView.classList.contains('hidden')) {
+        /* Con modal abierto el resaltado espera al cierre (flushSaveFeedback) */
+        if (pendingNewTxId && tx.id === pendingNewTxId && movView && !movView.classList.contains('hidden') && !isModalOpen()) {
           if (!prefersReducedMotion()) row.classList.add('tx-new');
           const shownId = pendingNewTxId;
-          setTimeout(() => { if (pendingNewTxId === shownId) pendingNewTxId = null; }, 450);
+          setTimeout(() => { if (pendingNewTxId === shownId) pendingNewTxId = null; }, 700);
         }
         row.innerHTML = `
           <div class="row gap-2 min-w-0">
@@ -4596,8 +5471,9 @@ body.light-mode .modal-panel{
             </button>
           </div>
         `;
-        container.appendChild(row);
+        frag.appendChild(row);
       });
+      container.appendChild(frag);
     }
 
     function deleteTransaction(id) {
@@ -5111,6 +5987,7 @@ body.light-mode .modal-panel{
         `;
       } else {
         toBuyContainer.innerHTML = '';
+        const fragBuy = document.createDocumentFragment();
         toBuy.forEach(item => {
           const qtyLabel = `${formatQty(item.qty)}${item.unit ? ' ' + item.unit : ''}`;
           const row = document.createElement('div');
@@ -5137,8 +6014,9 @@ body.light-mode .modal-panel{
               </button>
             </div>
           `;
-          toBuyContainer.appendChild(row);
+          fragBuy.appendChild(row);
         });
+        toBuyContainer.appendChild(fragBuy);
       }
 
       const inHomeContainer = document.getElementById('pantry-in-home-list');
@@ -5152,6 +6030,7 @@ body.light-mode .modal-panel{
         `;
       } else {
         inHomeContainer.innerHTML = '';
+        const fragHome = document.createDocumentFragment();
         inHome.forEach(item => {
           const qtyLabel = `${formatQty(item.qty)}${item.unit ? ' ' + item.unit : ''}`;
           const row = document.createElement('div');
@@ -5174,8 +6053,9 @@ body.light-mode .modal-panel{
               <button type="button" onclick="markSingleItemEmpty('${item.id}')" class="btn-danger-soft text-xs" style="padding: 7px 9px;">Se acabó</button>
             </div>
           `;
-          inHomeContainer.appendChild(row);
+          fragHome.appendChild(row);
         });
+        inHomeContainer.appendChild(fragHome);
       }
     }
 
@@ -5531,29 +6411,724 @@ body.light-mode .modal-panel{
   </script>
 
 <script>
-/* Liquid glass: gota activa de la barra inferior */
+/* ===== Burbuja de agua deslizable (canvas 2D) + rueda de fecha 3D — prueba Leo, sin librerías ===== */
 (function(){
-  var grid = document.querySelector('.nav-grid');
-  if(!grid || document.getElementById('liquidNavPill')) return;
-  var pill = document.createElement('div');
-  pill.id = 'liquidNavPill';
-  pill.className = 'liquid-nav-pill';
-  pill.setAttribute('aria-hidden','true');
-  grid.insertBefore(pill, grid.firstChild);
-  function move(){
-    var active = grid.querySelector('.nav-btn.active') || grid.querySelector('.nav-btn');
-    if(!active) return;
-    pill.style.width = active.offsetWidth + 'px';
-    pill.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+  "use strict";
+  var RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/* ================= BURBUJA DE AGUA DESLIZABLE EN LA BARRA =================
+     Burbuja translúcida del color acento (--accent, el que Leo elija) con
+     brillo, refracción y cuello líquido suave, dentro del cristal liquid
+     glass de la barra. Se arrastra con el dedo entre las 4 pestañas: lo
+     sigue suave (72% por evento, con offset de agarre, como en Calendario)
+     sin salir disparada, al soltar hace snap a la pestaña más cercana
+     (con proyección de flick suave) y cambia a
+     ella; el tap normal sigue funcionando (click de siempre) y la burbuja
+     responde desde el pointerdown. touch-action:pan-y (CSS) deja el scroll
+     vertical al navegador: si el gesto se vuelve vertical llega
+     pointercancel y la burbuja regresa sin cambiar de pestaña.
+     Optimización móvil: el rAF duerme en reposo (asentada, sin gotitas) y
+     despierta al tocar, arrastrar o cambiar de pestaña. Sin librerías. */
+  var nav = document.querySelector(".bottom-nav");
+  var canvas = document.getElementById("waterBubbleCanvas");
+  if (nav && canvas && canvas.getContext) {
+    var ctx = canvas.getContext("2d");
+    var tabs = Array.prototype.slice.call(nav.querySelectorAll(".nav-btn"));
+    var W = 0, H = 0, centers = [], blobY = 0, canvasRect = null, tabW = 84;
+    var active = 0, targetX = 0;
+    var head = { x: 0, vx: 0 }, tail = { x: 0, vx: 0 };
+    var pulse = 0, droplets = [], press = 0, pressTarget = 0;
+    var settled = true, running = false, last = 0;
+    var drag = null; /* {id, startX, startY, moved, lastX, lastT, vx} */
+    var suppressClickUntil = 0;
+    var accent = { r: 16, g: 185, b: 129 };
+
+    /* --- lógica pura (probable en Node): posición -> pestaña más cercana --- */
+    function nearestTabIndex(centersX, x){
+      var best = 0, bestD = Infinity;
+      for (var i = 0; i < centersX.length; i++){
+        var d = Math.abs(centersX[i] - x);
+        if (d < bestD){ bestD = d; best = i; }
+      }
+      return best;
+    }
+    function rubberBandX(x, minX, maxX){
+      if (x < minX) return minX - Math.min(14, (minX - x) * 0.18);
+      if (x > maxX) return maxX + Math.min(14, (x - maxX) * 0.18);
+      return x;
+    }
+    function centersX(){ return centers.map(function(c){ return c.x; }); }
+    function isLight(){ return document.body.classList.contains("light-mode"); }
+    function rgba(a){ return "rgba(" + accent.r + "," + accent.g + "," + accent.b + "," + a + ")"; }
+    function refreshAccent(){
+      var v = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+      var m = v.match(/^#([0-9a-f]{6})$/i) || v.match(/^#([0-9a-f]{3})$/i);
+      if (m){
+        var h = m[1];
+        if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+        accent = { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) };
+        return;
+      }
+      var rgb = v.match(/(\d+)\D+(\d+)\D+(\d+)/);
+      if (rgb) accent = { r: +rgb[1], g: +rgb[2], b: +rgb[3] };
+    }
+
+    function activeIndex(){
+      for (var i = 0; i < tabs.length; i++) if (tabs[i].classList.contains("active")) return i;
+      return 0;
+    }
+    function syncAria(){
+      tabs.forEach(function(t, i){
+        if (i === active) t.setAttribute("aria-current", "page");
+        else t.removeAttribute("aria-current");
+      });
+    }
+    function measure(snap){
+      var cr = canvas.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasRect = cr;
+      if (Math.abs(cr.width - W) > .5 || Math.abs(cr.height - H) > .5){
+        W = cr.width; H = cr.height;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      centers = tabs.map(function(t){
+        var r = t.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - cr.left, y: r.top + r.height / 2 - cr.top, w: r.width };
+      });
+      if (centers.length){ blobY = centers[0].y; tabW = centers[0].w; }
+      active = activeIndex();
+      if (snap && centers[active]){
+        head.x = tail.x = targetX = centers[active].x; head.vx = tail.vx = 0;
+        droplets.length = 0; settled = true; press = pressTarget = 0;
+        clearPreview(); syncAria();
+      }
+    }
+    function spawnDroplets(n, fromX, spread, power){
+      if (RM) return;
+      for (var i = 0; i < n; i++){
+        droplets.push({
+          x: fromX + (Math.random() - .5) * spread,
+          y: blobY + (Math.random() - .5) * 16,
+          vx: (Math.random() - .5) * power,
+          vy: -(24 + Math.random() * power * .7),
+          r: 1.6 + Math.random() * 3.2, age: 0
+        });
+      }
+      if (droplets.length > 26) droplets.splice(0, droplets.length - 26);
+    }
+    function setPreview(i){
+      tabs.forEach(function(t, j){ t.classList.toggle("bubble-preview", j === i); });
+    }
+    function clearPreview(){
+      tabs.forEach(function(t){ t.classList.remove("bubble-preview"); });
+    }
+    /* Mueve la burbuja a la pestaña i (sin cambiar de vista: eso lo hace switchTab) */
+    function goTo(i, splash){
+      if (!centers[i]) return;
+      var changed = i !== active;
+      active = i; targetX = centers[i].x; syncAria();
+      if (RM){
+        head.x = tail.x = targetX; head.vx = tail.vx = 0;
+        settled = true; draw(0); return;
+      }
+      if (!changed && settled){
+        if (splash){ spawnDroplets(5, head.x, 28, 70); pulse = Math.max(pulse, .55); wake(); }
+        return;
+      }
+      settled = false;
+      if (changed) spawnDroplets(5, tail.x, 22, 55);
+      wake();
+    }
+    var obs = new MutationObserver(function(){
+      var i = activeIndex();
+      if (i !== active) goTo(i, false);
+    });
+    tabs.forEach(function(t){
+      obs.observe(t, { attributes: true, attributeFilter: ["class"] });
+      t.addEventListener("click", function(){
+        /* tocar la pestaña ya activa: salpicadura chica (switchTab no cambia la clase) */
+        if (!drag && tabs.indexOf(t) === active && settled) goTo(active, true);
+      });
+    });
+    /* El color de la burbuja sigue al acento elegido y al modo claro/oscuro */
+    var themeObs = new MutationObserver(function(){
+      refreshAccent();
+      if (settled && !drag) draw(0); else wake();
+    });
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class"] });
+    themeObs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    /* ---------- arrastre con el dedo / mouse ---------- */
+    function fingerX(e){ return e.clientX - canvasRect.left; }
+    function clampToTabs(x){
+      if (!centers.length) return x;
+      return rubberBandX(x, centers[0].x, centers[centers.length - 1].x);
+    }
+    function onDown(e){
+      if (RM || drag || !centers.length) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (document.querySelector(".modal-backdrop:not(.hidden)")) return;
+      suppressClickUntil = 0; /* un gesto nuevo manda sobre el click suprimido anterior */
+      measure(false); /* centros frescos por si rotó o cambió el layout */
+      var x = fingerX(e);
+      drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY,
+               moved: false, lastT: performance.now(), vx: 0,
+               /* Offset de agarre (como Calendario): si agarras cerca de la
+                  burbuja, no salta al dedo; si tocas lejos, va hacia ahí. */
+               offset: Math.abs(x - head.x) <= 48 ? head.x - x : 0 };
+      pressTarget = 1; press = Math.max(press, .65); /* respuesta inmediata */
+      settled = false;
+      setPreview(nearestTabIndex(centersX(), head.x));
+      draw(performance.now() / 1000);
+      wake();
+      window.addEventListener("pointermove", onMove, { passive: true });
+      window.addEventListener("pointerup", onUp, { passive: true });
+      window.addEventListener("pointercancel", onCancel, { passive: true });
+    }
+    function onMove(e){
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+      if (!drag.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.15){
+        drag.moved = true;
+        nav.classList.add("bubble-dragging");
+      }
+      if (!drag.moved) return;
+      var x = clampToTabs(fingerX(e) + drag.offset);
+      var now = performance.now();
+      var dt = Math.max(1, now - drag.lastT) / 1000;
+      var prevX = head.x;
+      head.x += (x - head.x) * .72; /* pegada al dedo, sin lag ni disparo (Calendario) */
+      var instVx = Math.max(-1400, Math.min(1400, (head.x - prevX) / dt));
+      drag.vx = drag.vx * .55 + instVx * .45;
+      drag.lastT = now;
+      head.vx = drag.vx;
+      setPreview(nearestTabIndex(centersX(), x));
+      draw(now / 1000);
+      wake(); /* la cola/cuello líquido alcanza a la burbuja */
+    }
+    function endDragListeners(){
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+    }
+    function onUp(e){
+      if (!drag || e.pointerId !== drag.id) return;
+      var wasDrag = drag.moved;
+      var vx = performance.now() - drag.lastT > 90 ? 0 : drag.vx; /* sin flick si se quedó quieto */
+      drag = null; endDragListeners();
+      pressTarget = 0;
+      nav.classList.remove("bubble-dragging");
+      clearPreview();
+      if (!wasDrag){
+        /* Tap normal: el click de siempre cambia de pestaña y el observer
+           asienta la burbuja ahí. Solo dejamos el resorte listo. */
+        targetX = centers[active].x; settled = false; wake();
+        return;
+      }
+      /* Arrastre: snap a la más cercana y cambio de pestaña. El click que
+         sigue al pointerup se suprime para no disparar switchTab dos veces. */
+      suppressClickUntil = performance.now() + 350;
+      var flick = Math.max(-900, Math.min(900, vx)) * .12; /* proyección suave, como Calendario */
+      var idx = nearestTabIndex(centersX(), clampToTabs(head.x + flick));
+      head.vx = Math.max(-700, Math.min(700, vx));
+      if (idx !== active){
+        active = idx; targetX = centers[idx].x; settled = false; syncAria();
+        spawnDroplets(5, tail.x, 22, 55);
+        var name = tabs[idx].id.replace(/^nav-/, "");
+        if (typeof window.switchTab === "function") window.switchTab(name);
+      } else {
+        targetX = centers[idx].x; settled = false;
+        pulse = Math.max(pulse, .4);
+      }
+      wake();
+    }
+    function onCancel(e){
+      if (!drag || e.pointerId !== drag.id) return;
+      /* El gesto se volvió scroll vertical (pan-y): regresa sin cambiar nada */
+      drag = null; endDragListeners();
+      pressTarget = 0;
+      nav.classList.remove("bubble-dragging");
+      clearPreview();
+      targetX = centers[active].x; settled = false;
+      wake();
+    }
+    nav.addEventListener("pointerdown", onDown, { passive: true });
+    nav.addEventListener("click", function(e){
+      if (performance.now() < suppressClickUntil){
+        e.preventDefault(); e.stopPropagation();
+        suppressClickUntil = 0;
+      }
+    }, true);
+
+    function step(dt, t){
+      press += (pressTarget - press) * Math.min(1, dt * 14);
+      if (drag) head.vx *= Math.exp(-dt * 9); /* dedo quieto: se relaja el estiramiento */
+      if (Math.abs(pressTarget - press) < .01) press = pressTarget;
+      if (!drag){
+        /* Física de Calendario (k 222, zeta .715) escalada por el ancho de
+           pestaña: con 4 pestañas el recorrido es más largo y sin escalar
+           la burbuja salía disparada; así la velocidad pico se siente igual. */
+        var scaleK = Math.max(.55, Math.min(1, Math.pow(72 / Math.max(tabW, 1), 2)));
+        var k = 222 * scaleK, zeta = .715;
+        var c = 2 * Math.sqrt(k) * zeta;
+        head.vx += (k * (targetX - head.x) - c * head.vx) * dt;
+        head.x += head.vx * dt;
+        if (!settled && Math.abs(targetX - head.x) < .6 && Math.abs(head.vx) < 8 && Math.abs(head.x - tail.x) < 3){
+          settled = true; head.x = tail.x = targetX; head.vx = tail.vx = 0;
+          pulse = Math.max(pulse, .35);
+        }
+      }
+      var k2 = (drag ? 560 : 222 * Math.max(.55, Math.min(1, Math.pow(72 / Math.max(tabW, 1), 2)))) * .306;
+      var c2 = 2 * Math.sqrt(k2) * .82; /* misma razón cola/cabeza que Calendario */
+      tail.vx += (k2 * (head.x - tail.x) - c2 * tail.vx) * dt;
+      tail.x += tail.vx * dt;
+      pulse = Math.max(0, pulse - dt * 3.4);
+
+      for (var i = droplets.length - 1; i >= 0; i--){
+        var p = droplets[i];
+        p.age += dt;
+        var ax = head.x - p.x, ay = blobY - p.y;
+        var dist = Math.hypot(ax, ay) || 1;
+        var pull = p.age < .2 ? 50 : 560 + p.age * 800;
+        p.vx += (ax / dist) * pull * dt;
+        p.vy += (ay / dist) * pull * dt + 120 * dt;
+        var damp = Math.pow(.12, dt);
+        p.vx *= damp; p.vy *= damp;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (dist < 24 && p.age > .3){
+          droplets.splice(i, 1);
+          pulse = Math.min(1, pulse + .12);
+        } else if (p.age > 2.4) droplets.splice(i, 1);
+      }
+    }
+
+    function circle(x, y, r){
+      if (r <= .4) return;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    }
+    function ellipse(x, y, rx, ry, rot){
+      ctx.beginPath(); ctx.ellipse(x, y, Math.max(rx, .1), Math.max(ry, .1), rot || 0, 0, 6.2832); ctx.fill();
+    }
+
+    function draw(t){
+      ctx.clearRect(0, 0, W, H);
+      if (!centers.length) return;
+      var light = isLight();
+      var speed = Math.abs(head.vx);
+      var stretch = Math.min(15, speed * .016);
+      var squash = Math.min(4, speed * .005) + pulse * 1.8;
+      var baseRx = Math.max(33, Math.min(50, tabW * .45));
+      var headRx = baseRx + stretch + pulse * 3 + press * 3;
+      var headRy = 25.5 - squash + press * 2.6;
+      var hy = blobY;
+      var dist = head.x - tail.x, adist = Math.abs(dist);
+
+      /* Sombra suave teñida del acento (sin negro) */
+      var sh = ctx.createRadialGradient(head.x, blobY + 19, 2, head.x, blobY + 19, headRx + 13);
+      sh.addColorStop(0, rgba(light ? .30 : .38));
+      sh.addColorStop(1, rgba(0));
+      ctx.fillStyle = sh;
+      ellipse(head.x, blobY + 19, headRx + 13, 12);
+
+      /* Cuello líquido + tentáculos suaves de agua hacia la cola */
+      if (adist > 7){
+        var thin = Math.max(.22, 1 - Math.max(0, adist - 60) / 240);
+        ctx.strokeStyle = rgba(light ? .26 : .22);
+        ctx.lineWidth = headRy * 1.5 * thin;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(tail.x, hy);
+        ctx.quadraticCurveTo((tail.x + head.x) / 2, hy + Math.min(6, adist * .03), head.x, hy);
+        ctx.stroke();
+        if (adist > 42 && !RM){
+          for (var s = -1; s <= 1; s += 2){
+            ctx.strokeStyle = rgba(.34);
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            var steps = 14;
+            for (var j = 0; j <= steps; j++){
+              var w = j / steps;
+              var tx = tail.x + dist * .66 * w;
+              var ty = hy + s * (9 + Math.sin(t * 7 + w * 6 + s) * 3.5) * (1 - w * .5);
+              if (j === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+            }
+            ctx.stroke();
+          }
+        }
+        /* Cola: gota de agua que se va reabsorbiendo */
+        var tailScale = Math.max(.4, 1 - adist / 300);
+        ctx.fillStyle = rgba(light ? .34 : .28);
+        ellipse(tail.x, hy, 27 * tailScale + stretch * .3, 22 * tailScale, 0);
+        ctx.strokeStyle = "rgba(255,255,255,.45)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(tail.x, hy, 27 * tailScale + stretch * .3 - 1, 22 * tailScale - 1, 0, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.stroke();
+      }
+
+      /* Cuerpo de la burbuja: agua del acento, translúcida sobre el cristal */
+      var grad = ctx.createLinearGradient(0, hy - headRy, 0, hy + headRy);
+      grad.addColorStop(0, rgba(light ? .40 : .36));
+      grad.addColorStop(.42, rgba(light ? .20 : .17));
+      grad.addColorStop(.78, rgba(light ? .26 : .24));
+      grad.addColorStop(1, rgba(light ? .44 : .42));
+      ctx.fillStyle = grad;
+      ellipse(head.x, hy, headRx, headRy, 0);
+
+      /* Refracción interna: luz que entra arriba y se junta abajo (cáustica) */
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(head.x, hy, headRx, headRy, 0, 0, 6.2832); ctx.clip();
+      var refr = ctx.createRadialGradient(
+        head.x + headRx * .30, hy + headRy * .55, 2,
+        head.x + headRx * .30, hy + headRy * .55, headRx * .95);
+      refr.addColorStop(0, "rgba(255,255,255,.30)");
+      refr.addColorStop(.5, rgba(.16));
+      refr.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = refr;
+      ellipse(head.x + headRx * .22, hy + headRy * .42, headRx * .8, headRy * .72, .25);
+      var pool = ctx.createLinearGradient(0, hy + headRy * .25, 0, hy + headRy);
+      pool.addColorStop(0, rgba(0));
+      pool.addColorStop(1, rgba(light ? .34 : .38));
+      ctx.fillStyle = pool;
+      ctx.fillRect(head.x - headRx, hy, headRx * 2, headRy);
+      ctx.restore();
+
+      /* Gotitas de agua */
+      ctx.fillStyle = rgba(.5);
+      for (var dI = 0; dI < droplets.length; dI++) circle(droplets[dI].x, droplets[dI].y, droplets[dI].r);
+      ctx.fillStyle = "rgba(255,255,255,.65)";
+      for (var g = 0; g < droplets.length; g++){
+        var dp = droplets[g];
+        if (dp.r > 3.2) circle(dp.x - dp.r * .35, dp.y - dp.r * .4, dp.r * .28);
+      }
+
+      /* Brillo principal + punto especular */
+      var hl = ctx.createRadialGradient(
+        head.x - headRx * .38, hy - headRy * .52, 1,
+        head.x - headRx * .38, hy - headRy * .52, headRx * .62);
+      hl.addColorStop(0, "rgba(255,255,255,.65)");
+      hl.addColorStop(.45, "rgba(255,255,255,.16)");
+      hl.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = hl;
+      ellipse(head.x - headRx * .34, hy - headRy * .46, headRx * .52, headRy * .4, -.35);
+      ctx.fillStyle = "rgba(255,255,255,.92)";
+      ellipse(head.x - headRx * .46, hy - headRy * .58, 4.6, 2.4, -.5);
+
+      /* Bordes de vidrio/agua: luz arriba, acento abajo */
+      ctx.strokeStyle = "rgba(255,255,255,.78)";
+      ctx.lineWidth = 1.5; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.ellipse(head.x, hy, headRx - 1, headRy - 1, 0, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.stroke();
+      ctx.strokeStyle = rgba(light ? .75 : .85);
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.ellipse(head.x, hy, headRx - 1.2, headRy - 1.2, 0, Math.PI * .16, Math.PI * .84);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.35)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(head.x, hy, headRx - 3.4, headRy - 3.4, 0, Math.PI * .28, Math.PI * .72);
+      ctx.stroke();
+    }
+
+    function frame(now){
+      if (document.hidden){ running = false; return; }
+      var dt = Math.min(.033, (now - last) / 1000 || .016);
+      last = now;
+      if (!RM) step(dt, now / 1000);
+      draw(now / 1000);
+      /* Dormir cuando ya no hay nada que animar: cero costo en reposo.
+         Agarrada pero quieta también duerme; el siguiente move dibuja directo. */
+      var tailStill = Math.abs(head.x - tail.x) < 2.5 && Math.abs(tail.vx) < 9;
+      if (RM || ((settled || drag) && tailStill && !droplets.length && pulse === 0 && press === pressTarget && Math.abs(head.vx) < 14)){
+        running = false; draw(0); return;
+      }
+      requestAnimationFrame(frame);
+    }
+    function wake(){
+      if (running || RM) return;
+      running = true; last = performance.now();
+      requestAnimationFrame(frame);
+    }
+    document.addEventListener("visibilitychange", function(){
+      if (!document.hidden && (!settled || droplets.length)) wake();
+    });
+    if (window.matchMedia){
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var onMq = function(){ RM = !!mq.matches; if (RM) measure(true); draw(0); };
+      if (mq.addEventListener) mq.addEventListener("change", onMq);
+    }
+
+    refreshAccent();
+    measure(true);
+    draw(0);
+    window.addEventListener("load", function(){ if (!drag) { measure(true); draw(0); } });
+    var resizeTimer = null;
+    function onResize(){
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function(){ if (!drag){ measure(true); draw(0); } }, 90);
+    }
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
   }
-  var obs = new MutationObserver(move);
-  grid.querySelectorAll('.nav-btn').forEach(function(b){
-    obs.observe(b, {attributes:true, attributeFilter:['class']});
-  });
-  window.addEventListener('resize', move);
-  window.addEventListener('orientationchange', function(){ setTimeout(move, 60); });
-  requestAnimationFrame(move);
-  setTimeout(move, 120);
+
+  /* ================= RUEDA DE FECHA 3D =================
+     Tres cilindros (día, mes, año): el valor elegido va en grande y derecho,
+     los vecinos se inclinan (rotateX), se achican, se desvanecen y se
+     desenfocan según su distancia al centro. Arrastre + inercia + snap,
+     tocar un valor lo centra. La rueda escribe la fecha en el input nativo
+     existente (#exp-date / #inc-date / #with-date / #tr-date) en el mismo formato YYYY-MM-DD que
+     ya guarda la app, así que el guardado no cambia. */
+  var MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio",
+    "Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  var MONTHS_SHORT = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  var WEEKDAYS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  var STEP = 29; /* px de arrastre por valor (rueda compacta) */
+  var pickers = {};
+
+  function pad(n){ return String(n).padStart(2, "0"); }
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function daysInMonth(y, m){ return new Date(y, m, 0).getDate(); } /* m: 1-12 */
+
+  function buildItems(wheel){
+    wheel.el.innerHTML = "";
+    wheel.items = wheel.values.map(function(v, i){
+      var el = document.createElement("div");
+      el.className = "dw-item";
+      el.textContent = wheel.labels[i];
+      el.dataset.idx = i;
+      wheel.el.appendChild(el);
+      return el;
+    });
+  }
+
+  function renderWheel(wheel){
+    var off = wheel.offset;
+    for (var i = 0; i < wheel.items.length; i++){
+      var d = i - off, ad = Math.abs(d), el = wheel.items[i];
+      if (ad > 3.2){ if (el.style.display !== "none") el.style.display = "none"; continue; }
+      if (el.style.display === "none") el.style.display = "";
+      var y = Math.sin(d * .5) * 46;              /* compresión de cilindro */
+      var rot = Math.max(-68, Math.min(68, -d * 28));
+      var scale = Math.max(.54, 1.15 - ad * .21); /* elegido en grande */
+      var opacity = Math.max(.05, 1 - ad * .36);
+      var blur = RM ? 0 : Math.min(2.4, ad * 1.2);
+      el.style.transform = "translate(-50%, calc(-50% + " + y.toFixed(1) + "px)) rotateX(" +
+        rot.toFixed(1) + "deg) scale(" + scale.toFixed(3) + ")";
+      el.style.opacity = opacity.toFixed(3);
+      el.style.filter = blur > .15 ? "blur(" + blur.toFixed(2) + "px)" : "";
+      el.style.fontWeight = ad < .5 ? "800" : "700";
+      el.style.zIndex = String(10 - Math.round(ad * 2));
+    }
+  }
+
+  function selectedIndex(wheel){
+    return Math.max(0, Math.min(wheel.values.length - 1, Math.round(wheel.offset)));
+  }
+
+  function updatePicker(picker){
+    var dayW = picker.wheels.day, monW = picker.wheels.month, yrW = picker.wheels.year;
+    var year = yrW.values[selectedIndex(yrW)];
+    var month = monW.values[selectedIndex(monW)]; /* 1-12 */
+    var maxDay = daysInMonth(year, month);
+    /* Días que no existen en ese mes (31 en febrero) se marcan y se ajustan */
+    dayW.items.forEach(function(el, i){
+      el.classList.toggle("dw-invalid", dayW.values[i] > maxDay);
+    });
+    var day = dayW.values[selectedIndex(dayW)];
+    if (day > maxDay){
+      day = maxDay;
+      dayW.offset = day - 1;
+      renderWheel(dayW);
+    }
+    var iso = year + "-" + pad(month) + "-" + pad(day);
+    if (picker.input.value !== iso) picker.input.value = iso;
+    var wd = WEEKDAYS[new Date(year, month - 1, day).getDay()];
+    var tag = iso === todayISO() ? "<small>Hoy</small>" : "";
+    picker.big.innerHTML = wd + " " + day + " de " + MONTHS[month - 1].toLowerCase() + " " + year + tag;
+    dayW.el.setAttribute("aria-valuetext", String(day));
+    monW.el.setAttribute("aria-valuetext", MONTHS[month - 1]);
+    yrW.el.setAttribute("aria-valuetext", String(year));
+  }
+
+  function animateWheel(picker, wheel, target, velocity){
+    cancelAnimationFrame(wheel.raf);
+    target = Math.max(0, Math.min(wheel.values.length - 1, target));
+    if (RM){
+      wheel.offset = target; renderWheel(wheel); updatePicker(picker); return;
+    }
+    var vel = velocity || 0;
+    var lastT = performance.now();
+    var phase = Math.abs(vel) > 1.4 ? "inertia" : "snap";
+    function tick(now){
+      var dt = Math.min(.04, (now - lastT) / 1000 || .016);
+      lastT = now;
+      if (phase === "inertia"){
+        wheel.offset += vel * dt;
+        vel *= Math.exp(-2.3 * dt);
+        if (wheel.offset <= 0){ wheel.offset = 0; vel = 0; }
+        if (wheel.offset >= wheel.values.length - 1){ wheel.offset = wheel.values.length - 1; vel = 0; }
+        if (Math.abs(vel) < 1.4){
+          phase = "snap";
+          target = selectedIndex(wheel);
+        }
+      } else {
+        var diff = target - wheel.offset;
+        wheel.offset += diff * Math.min(1, dt * 14);
+        if (Math.abs(diff) < .002){
+          wheel.offset = target;
+          renderWheel(wheel); updatePicker(picker); return;
+        }
+      }
+      renderWheel(wheel); updatePicker(picker);
+      wheel.raf = requestAnimationFrame(tick);
+    }
+    wheel.raf = requestAnimationFrame(tick);
+  }
+
+  function setupWheel(picker, wheel){
+    var drag = null;
+    wheel.el.addEventListener("pointerdown", function(e){
+      cancelAnimationFrame(wheel.raf);
+      drag = {
+        id: e.pointerId, startY: e.clientY, startOffset: wheel.offset,
+        lastY: e.clientY, lastT: performance.now(), vel: 0, moved: 0
+      };
+      try { wheel.el.setPointerCapture(e.pointerId); } catch (err) {}
+      if (wheel.el.focus) wheel.el.focus({ preventScroll: true });
+      e.preventDefault();
+    });
+    wheel.el.addEventListener("pointermove", function(e){
+      if (!drag || e.pointerId !== drag.id) return;
+      var dy = e.clientY - drag.startY;
+      drag.moved = Math.max(drag.moved, Math.abs(dy));
+      var off = drag.startOffset - dy / STEP;
+      var max = wheel.values.length - 1;
+      if (off < 0) off *= .35;                        /* goma en los extremos */
+      if (off > max) off = max + (off - max) * .35;
+      var now = performance.now(), dt = (now - drag.lastT) / 1000;
+      if (dt > 0){
+        var instVel = -(e.clientY - drag.lastY) / STEP / dt;
+        drag.vel = drag.vel * .65 + instVel * .35;
+        drag.lastY = e.clientY; drag.lastT = now;
+      }
+      wheel.offset = off;
+      renderWheel(wheel); updatePicker(picker);
+    });
+    function endDrag(e){
+      if (!drag || e.pointerId !== drag.id) return;
+      var wasTap = drag.moved < 7;
+      var vel = drag.vel;
+      drag = null;
+      if (wasTap){
+        /* Tocar un valor lo centra: el más cercano a la altura del toque */
+        var rect = wheel.el.getBoundingClientRect();
+        var rel = (e.clientY - rect.top - rect.height / 2) / 22;
+        var idx = Math.round(wheel.offset + rel);
+        animateWheel(picker, wheel, idx, 0);
+      } else {
+        animateWheel(picker, wheel, selectedIndex(wheel), Math.max(-14, Math.min(14, vel)));
+      }
+    }
+    wheel.el.addEventListener("pointerup", endDrag);
+    wheel.el.addEventListener("pointercancel", endDrag);
+    wheel.el.addEventListener("wheel", function(e){
+      e.preventDefault();
+      var dir = e.deltaY > 0 ? 1 : -1;
+      animateWheel(picker, wheel, selectedIndex(wheel) + dir, 0);
+    }, { passive: false });
+    wheel.el.addEventListener("keydown", function(e){
+      var delta = 0;
+      if (e.key === "ArrowDown") delta = 1;
+      else if (e.key === "ArrowUp") delta = -1;
+      else if (e.key === "PageDown") delta = 5;
+      else if (e.key === "PageUp") delta = -5;
+      if (delta){ e.preventDefault(); animateWheel(picker, wheel, selectedIndex(wheel) + delta, 0); }
+    });
+  }
+
+  function makePicker(block){
+    var inputId = block.getAttribute("data-date-wheel");
+    var input = document.getElementById(inputId);
+    if (!input) return null;
+    var picker = {
+      input: input,
+      big: block.querySelector(".dw-big"),
+      wheels: {}
+    };
+    var nowY = new Date().getFullYear();
+    var defs = {
+      day:   { values: [], labels: [] },
+      month: { values: [], labels: MONTHS.slice() },
+      year:  { values: [], labels: [] }
+    };
+    for (var d = 1; d <= 31; d++){ defs.day.values.push(d); defs.day.labels.push(String(d)); }
+    for (var m = 1; m <= 12; m++) defs.month.values.push(m);
+    for (var y = Math.min(2020, nowY - 6); y <= Math.max(2035, nowY + 9); y++){
+      defs.year.values.push(y); defs.year.labels.push(String(y));
+    }
+    ["day", "month", "year"].forEach(function(unit){
+      var el = block.querySelector('.dw-wheel[data-unit="' + unit + '"]');
+      var wheel = { el: el, values: defs[unit].values, labels: defs[unit].labels, offset: 0, items: [], raf: 0 };
+      buildItems(wheel);
+      picker.wheels[unit] = wheel;
+      setupWheel(picker, wheel);
+    });
+    /* Respaldo accesible: si Leo usa el calendario nativo, la rueda se sincroniza */
+    input.addEventListener("change", function(){ syncPicker(picker, input.value); });
+    pickers[inputId] = picker;
+    syncPicker(picker, input.value || todayISO());
+    return picker;
+  }
+
+  function syncPicker(picker, iso){
+    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+    if (!match) iso = todayISO(), match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    var year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+    month = Math.max(1, Math.min(12, month));
+    day = Math.max(1, Math.min(daysInMonth(year, month), day));
+    var yrW = picker.wheels.year;
+    /* Si un movimiento viejo/futuro cae fuera del rango, el rango se estira */
+    if (year < yrW.values[0] || year > yrW.values[yrW.values.length - 1]){
+      var from = Math.min(yrW.values[0], year), to = Math.max(yrW.values[yrW.values.length - 1], year);
+      yrW.values = []; yrW.labels = [];
+      for (var y = from; y <= to; y++){ yrW.values.push(y); yrW.labels.push(String(y)); }
+      buildItems(yrW);
+    }
+    picker.wheels.day.offset = day - 1;
+    picker.wheels.month.offset = month - 1;
+    yrW.offset = yrW.values.indexOf(year);
+    ["day", "month", "year"].forEach(function(u){ renderWheel(picker.wheels[u]); });
+    updatePicker(picker);
+  }
+
+  document.querySelectorAll("[data-date-wheel]").forEach(function(block){ makePicker(block); });
+
+  /* Los modales fijan la fecha al abrir; esto centra la rueda ahí */
+  window.syncDateWheel = function(inputId){
+    var picker = pickers[inputId];
+    if (picker) syncPicker(picker, picker.input.value || todayISO());
+  };
+
+  /* Al guardar, la rueda se asienta en el valor elegido antes del submit */
+  document.addEventListener("submit", function(){
+    Object.keys(pickers).forEach(function(id){
+      var picker = pickers[id];
+      ["day", "month", "year"].forEach(function(u){
+        var wheel = picker.wheels[u];
+        cancelAnimationFrame(wheel.raf);
+        wheel.offset = selectedIndex(wheel);
+        renderWheel(wheel);
+      });
+      updatePicker(picker);
+    });
+  }, true);
 })();
 </script>
 
