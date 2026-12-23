@@ -20,6 +20,7 @@
       --accent-soft: rgba(16, 185, 129, 0.14);
       --accent-border: rgba(16, 185, 129, 0.36);
       --accent-contrast: #000000;
+      --accent-2: #0284c7;
       --blue: #3b82f6;
       --blue-soft: rgba(59, 130, 246, 0.14);
       --blue-border: rgba(59, 130, 246, 0.36);
@@ -411,6 +412,29 @@
     }
     .swatch-btn.active { border-color: var(--accent); background-color: var(--accent-soft); }
     .swatch-dot { width: 22px; height: 22px; border-radius: 999px; }
+
+    /* Saludo con nombre configurable (Resumen) */
+    .greeting-row { display: flex; align-items: center; gap: 10px; padding: 2px 2px 0; }
+    .greeting-dot { width: 10px; height: 34px; border-radius: 999px; flex-shrink: 0;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      box-shadow: 0 4px 14px var(--accent-border); }
+    .greeting-title { font-size: 22px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+
+    /* Color libre: deslizador de tono + vista previa (patrón Calendario) */
+    .hue-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; border-radius: 999px; outline: none; cursor: pointer;
+      background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+      border: 2px solid var(--bg-card); box-shadow: 0 3px 12px rgba(0,0,0,0.18); }
+    .hue-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%;
+      background: var(--accent); border: 3px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.3); cursor: pointer; }
+    .hue-slider::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--accent);
+      border: 3px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.3); cursor: pointer; }
+    .color-preview { height: 44px; border-radius: 14px; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 6px 18px var(--accent-border); }
+
+    /* Gráficas: tinte del acento sobre el color propio de cada barra */
+    .chart-fill { background-image: linear-gradient(90deg,
+      color-mix(in srgb, var(--accent) 38%, transparent),
+      color-mix(in srgb, var(--accent-2) 22%, transparent)); }
 
     /* Bottom Navigation + Floating Action Button */
     .bottom-nav {
@@ -1632,6 +1656,61 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
   .chart-fill, .slide-select-thumb{ transition: none !important; }
 }
 </style>
+
+<style>
+/* ===== Fondo entero y continuo (22 dic 2026, reporte Leo: partido en dos) =====
+   Causa: las manchas vivían en el background del body, cuya caja es TODO el
+   documento (no la pantalla), con círculos chicos (260-340px) y caída corta
+   (transparent al 70-72%). Al pasar background-attachment de fixed a scroll
+   por rendimiento, las posiciones en % se repartieron sobre el alto total de
+   la página: una parte de la pantalla quedaba con manchas fuertes y el resto
+   en negro plano, con el borde de la mancha como línea de corte. Igual en claro.
+   Arreglo: base sólida continua en html+body (también overscroll y pestañas
+   cortas) y manchas suaves en una capa fija del tamaño exacto de la pantalla
+   (body::before, inset:0): cubre siempre todo el viewport, no se mueve ni se
+   corta al hacer scroll y el vidrio de header/barra sigue teniendo color que
+   refractar arriba y abajo. Sin blur ni animación en la capa: se rasteriza
+   una vez al tamaño de la pantalla, más barato que repintar el fondo del
+   documento completo. El blur sigue solo en flotantes (barra/header/toast/
+   fondo de modal), como ya estaba. */
+html{ background-color: #000000; }
+html:has(body.light-mode){ background-color: #f4f5f7; }
+body, body.light-mode{
+  position: relative;
+  z-index: 0; /* contexto propio: la capa de manchas (z -1) queda sobre la base y bajo el contenido */
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--bg-app);
+  background-image: none;
+}
+body::before{
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(130% 60% at 0% -10%, color-mix(in srgb, var(--accent) 32%, transparent) 0%, color-mix(in srgb, var(--accent) 15%, transparent) 45%, transparent 78%),
+    radial-gradient(120% 55% at 100% 0%, color-mix(in srgb, var(--blue) 26%, transparent) 0%, color-mix(in srgb, var(--blue) 12%, transparent) 45%, transparent 78%),
+    radial-gradient(130% 62% at 92% 110%, color-mix(in srgb, var(--accent) 24%, transparent) 0%, color-mix(in srgb, var(--accent) 11%, transparent) 45%, transparent 80%),
+    radial-gradient(115% 55% at 0% 102%, color-mix(in srgb, var(--blue) 20%, transparent) 0%, color-mix(in srgb, var(--blue) 9%, transparent) 45%, transparent 80%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--accent) 6%, var(--bg-app)) 0%,
+      var(--bg-app) 42%,
+      color-mix(in srgb, var(--blue) 5%, var(--bg-app)) 100%);
+}
+body.light-mode::before{
+  background:
+    radial-gradient(130% 60% at 0% -10%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, color-mix(in srgb, var(--accent) 10%, transparent) 45%, transparent 78%),
+    radial-gradient(120% 55% at 100% 0%, color-mix(in srgb, var(--blue) 18%, transparent) 0%, color-mix(in srgb, var(--blue) 8%, transparent) 45%, transparent 78%),
+    radial-gradient(130% 62% at 92% 110%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, color-mix(in srgb, var(--accent) 7%, transparent) 45%, transparent 80%),
+    radial-gradient(115% 55% at 0% 102%, color-mix(in srgb, var(--blue) 14%, transparent) 0%, color-mix(in srgb, var(--blue) 6%, transparent) 45%, transparent 80%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--accent) 5%, var(--bg-app)) 0%,
+      var(--bg-app) 42%,
+      color-mix(in srgb, var(--blue) 5%, var(--bg-app)) 100%);
+}
+</style>
 </head>
 <body>
 
@@ -1655,7 +1734,7 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
         <button onclick="toggleThemeMode()" id="btn-theme-toggle" class="btn-icon" title="Cambiar Modo Oscuro / Claro" aria-label="Cambiar Modo Oscuro / Claro">
           <!-- Icon rendered by JS -->
         </button>
-        <button onclick="openModal('modal-theme')" class="btn-surface text-xs" title="Colores de acento">
+        <button onclick="openThemeModal()" class="btn-surface text-xs" title="Tu perfil y colores">
           <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="13.5" cy="6.5" r="1.5"></circle>
             <circle cx="17.5" cy="10.5" r="1.5"></circle>
@@ -1663,7 +1742,7 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
             <circle cx="6.5" cy="12.5" r="1.5"></circle>
             <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
           </svg>
-          <span class="hidden sm:inline">Colores</span>
+          <span class="hidden sm:inline">Ajustes</span>
         </button>
         <button onclick="openSettingsModal()" class="btn-surface text-xs" title="Respaldo y datos">
           <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1687,6 +1766,15 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
     <!-- PESTAÑA 1: RESUMEN                                        -->
     <!-- ========================================================= -->
     <div id="view-resumen" class="stack-md">
+
+      <!-- Saludo con el nombre guardado (genérico si no hay nombre) -->
+      <div class="greeting-row">
+        <span class="greeting-dot" aria-hidden="true"></span>
+        <div class="min-w-0">
+          <div id="greeting-title" class="greeting-title c-primary">Bienvenido</div>
+          <div class="text-xs c-secondary">Tu dinero de hoy, en un vistazo</div>
+        </div>
+      </div>
 
       <!-- Total Balance & Card vs Cash -->
       <section class="card stack-sm balance-glass">
@@ -2667,15 +2755,52 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
   </div>
 
   <!-- ========================================================= -->
+  <!-- MODAL: NOMBRE PARA EL SALUDO (tarjeta flotante)           -->
+  <!-- ========================================================= -->
+  <div id="modal-profile-name" class="modal-backdrop hidden">
+    <div class="modal-panel stack-md">
+      <div class="row-between" style="align-items: flex-start;">
+        <div>
+          <div class="text-xs font-extrabold c-accent" style="text-transform: uppercase; letter-spacing: 0.06em;">Mis Finanzas</div>
+          <h3 class="text-xl font-extrabold c-primary" style="margin: 3px 0 4px;">Bienvenido</h3>
+          <p class="text-xs c-secondary" style="margin: 0;">¿Cómo te llamas? Tu nombre se usa en el saludo de la app y queda solo en tu dispositivo y en tu respaldo. Puedes cambiarlo cuando quieras en Ajustes.</p>
+        </div>
+        <button type="button" onclick="skipProfileNamePrompt()" class="btn-icon shrink-0" aria-label="Omitir por ahora">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form onsubmit="saveProfileNameFromPrompt(event)" class="stack-sm">
+        <div>
+          <label for="profile-name-prompt-input" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Tu nombre</label>
+          <input type="text" id="profile-name-prompt-input" class="input-field" autocomplete="name" maxlength="40" placeholder="Tu nombre" />
+        </div>
+        <div class="row gap-2">
+          <button type="button" onclick="skipProfileNamePrompt()" class="btn-surface text-sm" style="flex: 1; padding: 12px;">Omitir por ahora</button>
+          <button type="submit" class="btn-accent text-sm" style="flex: 1; padding: 12px;">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- MODAL: APARIENCIA Y COLORES                               -->
   <!-- ========================================================= -->
   <div id="modal-theme" class="modal-backdrop hidden">
     <div class="modal-panel stack-md">
       <div class="row-between">
-        <h3 class="text-lg font-extrabold c-primary" style="margin: 0;">Apariencia y Colores</h3>
+        <h3 class="text-lg font-extrabold c-primary" style="margin: 0;">Tu perfil y colores</h3>
         <button onclick="closeModal('modal-theme')" class="btn-icon" aria-label="Cerrar">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
+      </div>
+
+      <div>
+        <label for="profile-name-settings-input" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 6px;">Tu nombre (para el saludo)</label>
+        <div class="row gap-2">
+          <input type="text" id="profile-name-settings-input" class="input-field" autocomplete="name" maxlength="40" placeholder="Tu nombre" style="flex: 1; min-width: 0;" />
+          <button type="button" onclick="saveProfileNameFromSettings()" class="btn-soft-accent text-xs shrink-0" style="padding: 10px 14px;">Guardar nombre</button>
+        </div>
+        <p class="text-xs c-muted" style="margin: 6px 0 0;">Queda solo en tu dispositivo y viaja en tu respaldo. Si lo dejas vacío, el saludo será genérico.</p>
       </div>
 
       <div>
@@ -2695,6 +2820,15 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
         <div id="accent-swatches-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
           <!-- Rendered by JS -->
         </div>
+      </div>
+
+      <div>
+        <div class="row-between" style="margin-bottom: 8px;">
+          <span class="text-xs font-bold c-secondary">O ajusta tu propio color</span>
+          <span id="custom-hue-label" class="text-xs font-bold c-muted">Desliza y se aplica al momento</span>
+        </div>
+        <input type="range" id="custom-hue-slider" min="0" max="360" step="1" class="hue-slider" value="160" oninput="setCustomHue(this.value)" aria-label="Ajustar color de acento" />
+        <div class="color-preview" style="margin-top: 10px;" aria-hidden="true"></div>
       </div>
     </div>
   </div>
@@ -2817,14 +2951,32 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
       'mis_finanzas_v6_data'
     ];
 
+    /* Swatches como en Calendario (mismos nombres/colores) + las claves que
+       Finanzas ya guardaba (pink/emerald/red/orange/yellow/purple/blue) con
+       su hex intacto, para respetar el acento ya elegido en el dispositivo.
+       soft/border/contrast y el color pareja (--accent-2, tono +38° como el
+       --primary-2 de Calendario) se calculan del hex en resolveAccent(). */
     const ACCENT_THEMES = {
-      pink:    { label: 'Rosa',     hex: '#ec4899', soft: 'rgba(236, 72, 153, 0.15)', border: 'rgba(236, 72, 153, 0.38)', contrast: '#ffffff' },
-      emerald: { label: 'Verde',    hex: '#10b981', soft: 'rgba(16, 185, 129, 0.15)', border: 'rgba(16, 185, 129, 0.38)', contrast: '#000000' },
-      red:     { label: 'Rojo',     hex: '#ef4444', soft: 'rgba(239, 68, 68, 0.15)',  border: 'rgba(239, 68, 68, 0.38)',  contrast: '#ffffff' },
-      orange:  { label: 'Naranja',  hex: '#f97316', soft: 'rgba(249, 115, 22, 0.15)', border: 'rgba(249, 115, 22, 0.38)', contrast: '#000000' },
-      yellow:  { label: 'Amarillo', hex: '#eab308', soft: 'rgba(234, 179, 8, 0.16)',  border: 'rgba(234, 179, 8, 0.42)',  contrast: '#000000' },
-      purple:  { label: 'Morado',   hex: '#8b5cf6', soft: 'rgba(139, 92, 246, 0.15)', border: 'rgba(139, 92, 246, 0.38)', contrast: '#ffffff' },
-      blue:    { label: 'Azul',     hex: '#3b82f6', soft: 'rgba(59, 130, 246, 0.15)', border: 'rgba(59, 130, 246, 0.38)', contrast: '#ffffff' }
+      emerald:  { label: 'Verde',          hex: '#10b981' },
+      menta:    { label: 'Menta',          hex: '#059669' },
+      teal:     { label: 'Verde Esmeralda', hex: '#0f766e' },
+      lima:     { label: 'Lima',           hex: '#65a30d' },
+      yellow:   { label: 'Amarillo',       hex: '#eab308' },
+      gold:     { label: 'Amarillo Solar', hex: '#d97706' },
+      durazno:  { label: 'Durazno',        hex: '#f59e0b' },
+      orange:   { label: 'Naranja',        hex: '#f97316' },
+      coral:    { label: 'Coral',          hex: '#fb7185' },
+      red:      { label: 'Rojo',           hex: '#ef4444' },
+      rose:     { label: 'Carmesí',        hex: '#be123c' },
+      pink:     { label: 'Rosa',           hex: '#ec4899' },
+      fucsia:   { label: 'Fucsia',         hex: '#c026d3' },
+      purple:   { label: 'Morado',         hex: '#8b5cf6' },
+      uacj:     { label: 'Morado UACJ',    hex: '#6b21a8' },
+      lavanda:  { label: 'Lavanda',        hex: '#7c3aed' },
+      indigo:   { label: 'Índigo',         hex: '#4f46e5' },
+      blue:     { label: 'Azul',           hex: '#3b82f6' },
+      ocean:    { label: 'Azul Océano',    hex: '#1d4ed8' },
+      cielo:    { label: 'Cielo',          hex: '#0284c7' }
     };
 
     const DEFAULT_CATEGORIES = [
@@ -2848,7 +3000,8 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
       transactions: [],
       pantry: [],
       aiLearnedRules: {},
-      theme: { mode: 'dark', accent: 'emerald' },
+      theme: { mode: 'dark', accent: 'emerald', customHue: 160 },
+      profile: { name: '', prompted: false, promptedAt: 0, skippedAt: 0 },
       preferences: {
         activeTab: 'resumen',
         datePreset: 'all',
@@ -2927,6 +3080,7 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
       renderAll();
       toggleMovFilters(!!state.preferences.movFiltersOpen);
       switchTab(state.preferences.activeTab || 'resumen', false);
+      setTimeout(maybeProfileNamePrompt, 500);
     }
 
     function requestPersistentStorage() {
@@ -2945,7 +3099,8 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
         transactions: [],
         pantry: [],
         aiLearnedRules: {},
-        theme: { mode: 'dark', accent: 'emerald' },
+        theme: { mode: 'dark', accent: 'emerald', customHue: 160 },
+        profile: { name: '', prompted: false, promptedAt: 0, skippedAt: 0 },
         preferences: {
           activeTab: 'resumen',
           datePreset: 'all',
@@ -3030,6 +3185,13 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
         saved: Math.max(0, Number(g.saved) || 0)
       }));
       remap(savingsGoals, 'goal');
+      const rawProfile = candidate.profile && typeof candidate.profile === 'object' && !Array.isArray(candidate.profile) ? candidate.profile : {};
+      const profile = {
+        name: String(rawProfile.name || candidate.userName || candidate.preferences?.name || '').trim().slice(0, 40),
+        prompted: !!rawProfile.prompted,
+        promptedAt: Math.max(0, Number(rawProfile.promptedAt) || 0),
+        skippedAt: Math.max(0, Number(rawProfile.skippedAt) || 0)
+      };
       const prefs = { ...base.preferences, ...(candidate.preferences && typeof candidate.preferences === 'object' ? candidate.preferences : {}) };
       if (!['resumen', 'movimientos', 'gastos', 'mandado'].includes(prefs.activeTab)) prefs.activeTab = 'resumen';
       // Filtros siempre limpios al abrir: nada de pantallas vacías sin explicación
@@ -3042,8 +3204,10 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
         aiLearnedRules: candidate.aiLearnedRules && typeof candidate.aiLearnedRules === 'object' && !Array.isArray(candidate.aiLearnedRules) ? candidate.aiLearnedRules : {},
         theme: {
           mode: candidate.theme?.mode === 'light' ? 'light' : 'dark',
-          accent: ACCENT_THEMES[candidate.theme?.accent] ? candidate.theme.accent : 'emerald'
+          accent: (ACCENT_THEMES[candidate.theme?.accent] || candidate.theme?.accent === 'custom') ? candidate.theme.accent : 'emerald',
+          customHue: Number.isFinite(Number(candidate.theme?.customHue)) ? Math.min(360, Math.max(0, Number(candidate.theme.customHue))) : 160
         },
+        profile,
         preferences: prefs
       };
     }
@@ -3093,16 +3257,75 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
     // =========================================================
     // THEME & ACCENT COLORS
     // =========================================================
+    function hexToRgb(hex) {
+      const h = String(hex || '').replace('#', '');
+      const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+      return { r: parseInt(full.slice(0, 2), 16) || 0, g: parseInt(full.slice(2, 4), 16) || 0, b: parseInt(full.slice(4, 6), 16) || 0 };
+    }
+    function hslToHex(h, s, l) {
+      h = ((h % 360) + 360) % 360; s /= 100; l /= 100;
+      const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+      const seg = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+      return '#' + seg.map(v => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
+    }
+    function hexToHsl(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn), l = (max + min) / 2;
+      if (max === min) return { h: 0, s: 0, l: l * 100 };
+      const d = max - min, s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      let h = max === rn ? ((gn - bn) / d + (gn < bn ? 6 : 0)) : max === gn ? (bn - rn) / d + 2 : (rn - gn) / d + 4;
+      return { h: h * 60, s: s * 100, l: l * 100 };
+    }
+    /* Texto legible sobre el acento: negro o blanco, el de mayor contraste */
+    function accentContrast(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+      return (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? '#000000' : '#ffffff';
+    }
+    /* Acento vigente + su pareja (--accent-2 = tono +38°, como --primary-2
+       en Calendario). Siempre hex: la burbuja de agua lee --accent y solo
+       entiende hex/rgb, un hsl() la pintaría mal. */
+    function resolveAccent() {
+      const isLight = state.theme.mode === 'light';
+      let hex, hex2;
+      if (state.theme.accent === 'custom') {
+        const hue = ((Number(state.theme.customHue) || 0) % 360 + 360) % 360;
+        hex = hslToHex(hue, 78, isLight ? 46 : 70);
+        hex2 = hslToHex(hue + 38, 85, isLight ? 56 : 76);
+      } else {
+        hex = (ACCENT_THEMES[state.theme.accent] || ACCENT_THEMES.emerald).hex;
+        const hsl = hexToHsl(hex);
+        /* Pareja análoga cercana, como los pares primary/primary-2 de
+           Calendario (el +38° completo es solo para el tono libre). */
+        const l2 = Math.min(70, Math.max(46, hsl.l + 10));
+        hex2 = hslToHex(hsl.h + 18, Math.min(85, Math.max(55, hsl.s)), isLight ? Math.min(l2, 42) : l2);
+      }
+      const a = hexToRgb(hex), b = hexToRgb(hex2);
+      return {
+        hex, hex2, contrast: accentContrast(hex),
+        soft: `rgba(${a.r}, ${a.g}, ${a.b}, 0.15)`, border: `rgba(${a.r}, ${a.g}, ${a.b}, 0.38)`,
+        soft2: `rgba(${b.r}, ${b.g}, ${b.b}, 0.14)`, border2: `rgba(${b.r}, ${b.g}, ${b.b}, 0.36)`
+      };
+    }
+
     function applyTheme(shouldSave = true) {
       const isLight = state.theme.mode === 'light';
       document.body.classList.toggle('light-mode', isLight);
 
-      const accentObj = ACCENT_THEMES[state.theme.accent] || ACCENT_THEMES.emerald;
+      const accentObj = resolveAccent();
       const root = document.documentElement;
       root.style.setProperty('--accent', accentObj.hex);
+      root.style.setProperty('--accent-2', accentObj.hex2);
       root.style.setProperty('--accent-soft', accentObj.soft);
       root.style.setProperty('--accent-border', accentObj.border);
       root.style.setProperty('--accent-contrast', accentObj.contrast);
+      /* El segundo tono del fondo/degradados (--blue) sigue al acento:
+         manchas, botones suaves y tarjetas se tiñen juntos sin tocar CSS. */
+      root.style.setProperty('--blue', accentObj.hex2);
+      root.style.setProperty('--blue-soft', accentObj.soft2);
+      root.style.setProperty('--blue-border', accentObj.border2);
 
       const metaTheme = document.getElementById('meta-theme-color');
       if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f4f5f7' : '#000000');
@@ -3124,6 +3347,12 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
       }
 
       renderAccentSwatches();
+      const hueSlider = document.getElementById('custom-hue-slider');
+      const hueLabel = document.getElementById('custom-hue-label');
+      if (hueSlider && document.activeElement !== hueSlider) hueSlider.value = Math.round(Number(state.theme.customHue) || 0);
+      if (hueLabel) hueLabel.textContent = state.theme.accent === 'custom'
+        ? `Tu color · ${Math.round(Number(state.theme.customHue) || 0)}°`
+        : 'Desliza y se aplica al momento';
       if (shouldSave) saveState();
     }
 
@@ -3159,6 +3388,83 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
         `;
         grid.appendChild(btn);
       });
+    }
+
+    /* Color libre como en Calendario: deslizador de tono 0-360 que se
+       aplica al momento (sin re-render: todo vive de variables CSS y la
+       burbuja escucha el cambio de estilo en <html>). */
+    let customHueSaveTimer = null;
+    function setCustomHue(hue) {
+      state.theme.accent = 'custom';
+      state.theme.customHue = Math.min(360, Math.max(0, Number(hue) || 0));
+      applyTheme(false); /* visual al momento; guardar con debounce (arrastre) */
+      clearTimeout(customHueSaveTimer);
+      customHueSaveTimer = setTimeout(saveState, 250);
+    }
+
+    function openThemeModal() {
+      const input = document.getElementById('profile-name-settings-input');
+      if (input) input.value = getProfileName();
+      applyTheme(false);
+      openModal('modal-theme');
+    }
+
+    // =========================================================
+    // PERFIL: NOMBRE CONFIGURABLE Y SALUDO
+    // Sin nombre fijo en código: si no hay nombre guardado el saludo es
+    // genérico ("Bienvenido") y al abrir se pide en tarjeta flotante;
+    // omitir no vuelve a preguntar hasta pasados 7 días (como Calendario).
+    // Vive en state.profile, así que viaja en el respaldo completo
+    // (código y JSON serializan todo el estado) y sanitizeStateData lo
+    // conserva; respaldos viejos sin profile caen al valor vacío.
+    // =========================================================
+    const PROFILE_REASK_MS = 7 * 24 * 60 * 60 * 1000;
+    function getProfileName() {
+      return String(state.profile?.name || '').trim();
+    }
+    function renderGreeting() {
+      const el = document.getElementById('greeting-title');
+      if (!el) return;
+      const name = getProfileName();
+      el.textContent = name ? `Bienvenido, ${name}` : 'Bienvenido';
+    }
+    function maybeProfileNamePrompt() {
+      if (getProfileName()) return;
+      const prof = state.profile || {};
+      const last = Math.max(Number(prof.skippedAt) || 0, Number(prof.promptedAt) || 0);
+      if (last && Date.now() - last < PROFILE_REASK_MS) return;
+      if (prof.prompted && !last) return; /* ya se preguntó en una versión anterior */
+      if (document.querySelector('.modal-backdrop:not(.hidden)')) return;
+      const input = document.getElementById('profile-name-prompt-input');
+      if (input) input.value = '';
+      openModal('modal-profile-name');
+      setTimeout(() => { if (input) input.focus({ preventScroll: true }); }, 340);
+    }
+    function saveProfileNameFromPrompt(event) {
+      event.preventDefault();
+      const input = document.getElementById('profile-name-prompt-input');
+      const name = String(input?.value || '').trim().slice(0, 40);
+      if (!name) { showToast('Escribe tu nombre o elige Omitir por ahora'); if (input) input.focus(); return; }
+      state.profile = { name, prompted: true, promptedAt: Date.now(), skippedAt: 0 };
+      saveState();
+      renderGreeting();
+      closeModal('modal-profile-name'); /* submit: progreso + palomita de siempre */
+      showToast(`Nombre guardado. Bienvenido, ${name}`);
+    }
+    function skipProfileNamePrompt() {
+      if (!getProfileName()) {
+        state.profile = { ...(state.profile || {}), name: '', prompted: true, skippedAt: Date.now() };
+        saveState();
+      }
+      closeModal('modal-profile-name');
+    }
+    function saveProfileNameFromSettings() {
+      const input = document.getElementById('profile-name-settings-input');
+      const name = String(input?.value || '').trim().slice(0, 40);
+      state.profile = { name, prompted: true, promptedAt: Date.now(), skippedAt: 0 };
+      saveState();
+      renderGreeting();
+      showToast(name ? `Nombre guardado. Bienvenido, ${name}` : 'Nombre borrado; el saludo será genérico');
     }
 
     // =========================================================
@@ -3348,6 +3654,7 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
     document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
       backdrop.addEventListener('click', (e) => {
         if (e.target !== backdrop) return;
+        if (backdrop.id === 'modal-profile-name') { skipProfileNamePrompt(); return; }
         if (saveCloseInFlight && saveCloseInFlight.modalId === backdrop.id) saveCloseInFlight.finish();
         else { backdrop.classList.add('hidden'); requestAnimationFrame(flushSaveFeedback); }
       });
@@ -3358,6 +3665,7 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
       const open = document.querySelectorAll('.modal-backdrop:not(.hidden)');
       if (!open.length) return;
       const top = open[open.length - 1];
+      if (top.id === 'modal-profile-name') { skipProfileNamePrompt(); return; }
       if (saveCloseInFlight && saveCloseInFlight.modalId === top.id) saveCloseInFlight.finish();
       else { top.classList.add('hidden'); requestAnimationFrame(flushSaveFeedback); }
     });
@@ -3950,6 +4258,7 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
     }
 
     function renderAll() {
+      renderGreeting();
       const bal = calculateAllBalances();
 
       animateMoney('resumen-total', bal.totalAvailable);
@@ -4281,7 +4590,7 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
             key,
             amt,
             name: key === 'cash' ? 'Efectivo' : (bank?.name || 'Tarjeta'),
-            color: key === 'cash' ? '#f59e0b' : (/^#[0-9a-fA-F]{3,8}$/.test(String(bank?.color || '')) ? bank.color : '#3b82f6')
+            color: key === 'cash' ? 'var(--accent)' : (/^#[0-9a-fA-F]{3,8}$/.test(String(bank?.color || '')) ? bank.color : '#3b82f6')
           };
         })
         .sort((a, b) => b.amt - a.amt);
@@ -6271,8 +6580,10 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
           aiLearnedRules: incoming.aiLearnedRules || {},
           theme: {
             mode: incoming.theme?.mode === 'light' ? 'light' : 'dark',
-            accent: ACCENT_THEMES[incoming.theme?.accent] ? incoming.theme.accent : 'emerald'
-          }
+            accent: (ACCENT_THEMES[incoming.theme?.accent] || incoming.theme?.accent === 'custom') ? incoming.theme.accent : 'emerald',
+            customHue: Number.isFinite(Number(incoming.theme?.customHue)) ? Math.min(360, Math.max(0, Number(incoming.theme.customHue))) : 160
+          },
+          profile: incoming.profile || base.profile
         };
         showToast('Respaldo restaurado por completo');
       } else {
@@ -6308,6 +6619,7 @@ body.light-mode .balance-glass .subcard{ background-color: rgba(255,255,255,.62)
           if (!pantryNames.has(key)) { pantryNames.add(key); state.pantry.push(p); }
         });
         state.aiLearnedRules = { ...state.aiLearnedRules, ...(incoming.aiLearnedRules || {}) };
+        if (!getProfileName() && incoming.profile?.name) state.profile = incoming.profile;
         showToast('Datos fusionados sin duplicar');
       }
 
