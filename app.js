@@ -76,6 +76,171 @@
     let pendingCodePayload = null;
 
     // =========================================================
+    // RESORTES (física real, sin librerías) — pulido 23 dic 2026
+    // Un solo rAF compartido que duerme cuando no hay resortes
+    // activos. Integración semi-implícita con subpasos (estable
+    // aunque el frame venga largo). Solo transform/opacity en DOM.
+    // zeta < 1 = rebote frágil y bonito; zeta >= 1 = asienta seco.
+    // =========================================================
+    const SpringKit = (() => {
+      const active = new Set();
+      let raf = 0, last = 0;
+      const reduced = () => !!(window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      function frame(now) {
+        const dt = Math.min(0.033, Math.max(0.001, (now - last) / 1000 || 0.016));
+        last = now;
+        const steps = Math.max(1, Math.ceil(dt / 0.008));
+        const h = dt / steps;
+        active.forEach(sp => {
+          for (let i = 0; i < steps; i++) {
+            const c = 2 * Math.sqrt(sp.k) * sp.zeta;
+            sp.v += (sp.k * (sp.target - sp.x) - c * sp.v) * h;
+            sp.x += sp.v * h;
+          }
+          const eps = sp.eps || 0.001;
+          if (Math.abs(sp.target - sp.x) < eps && Math.abs(sp.v) < eps * 14) {
+            sp.x = sp.target; sp.v = 0;
+            active.delete(sp);
+            if (sp.onUpdate) sp.onUpdate(sp.x, sp.v);
+            if (sp.onRest) sp.onRest();
+          } else if (sp.onUpdate) sp.onUpdate(sp.x, sp.v);
+        });
+        if (active.size) raf = requestAnimationFrame(frame);
+        else raf = 0; /* a dormir: cero costo en reposo */
+      }
+      function wake() {
+        if (raf) return;
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+      function create(opts) {
+        const sp = {
+          x: opts.from ?? 0, v: opts.velocity || 0,
+          target: opts.to ?? opts.from ?? 0,
+          k: opts.k || 240, zeta: opts.zeta ?? 0.72,
+          eps: opts.eps, onUpdate: opts.onUpdate, onRest: opts.onRest,
+          setTarget(to, k, zeta) {
+            sp.target = to;
+            if (k) sp.k = k;
+            if (zeta !== undefined) sp.zeta = zeta;
+            if (reduced()) { sp.jump(to); if (sp.onRest) sp.onRest(); return; }
+            active.add(sp); wake();
+          },
+          jump(x) { sp.x = sp.target = x; sp.v = 0; active.delete(sp); if (sp.onUpdate) sp.onUpdate(x, 0); },
+          stop() { active.delete(sp); }
+        };
+        return sp;
+      }
+      /* Respuesta de un resorte amortiguado (zeta .85) normalizada a
+         t 0..1: para conteos que asientan sin pasarse del monto. */
+      function ease(t) {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        const z = 0.85, w = 5.6, wd = w * Math.sqrt(1 - z * z);
+        const y = 1 - Math.exp(-z * w * t) *
+          (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
+        return Math.min(1, y / 1.0058);
+      }
+      return { create, ease, reduced };
+    })();
+
+    /* --- Botones: escala con resorte desde el pointerdown --- */
+    const pressSprings = new WeakMap();
+    function pressTargetEl(e) {
+      const el = e.target && e.target.closest
+        ? e.target.closest('button, .btn-label, .radio-pill') : null;
+      if (!el || el.disabled) return null;
+      if (el.closest('.bottom-nav, .dw-wheel, .pantry-ghost')) return null;
+      if (el.classList.contains('is-saving') || el.dataset.saveInFlight === '1') return null;
+      return el;
+    }
+    function pressSpringFor(el) {
+      let sp = pressSprings.get(el);
+      if (!sp) {
+        sp = SpringKit.create({
+          from: 1, to: 1, k: 300, zeta: 0.62, eps: 0.0008,
+          onUpdate: x => { el.style.transform = `scale(${x.toFixed(4)})`; },
+          onRest: () => {
+            if (sp.target === 1 && !el.dataset.pressHeld) {
+              el.classList.remove('spring-pressing');
+              el.style.transform = '';
+            }
+          }
+        });
+        pressSprings.set(el, sp);
+      }
+      return sp;
+    }
+    function pressDown(el, clientX) {
+      if (SpringKit.reduced()) return;
+      const sp = pressSpringFor(el);
+      el.dataset.pressHeld = '1';
+      el.classList.add('spring-pressing');
+      /* Botones grandes se hunden menos que los chicos */
+      const w = el.offsetWidth || 80;
+      const depth = w > 220 ? 0.972 : w > 110 ? 0.955 : 0.935;
+      sp.setTarget(depth, 460, 0.86); /* respuesta inmediata, casi sin rebote al hundir */
+      /* Brillo que barre desde donde tocó el dedo (una sola vez) */
+      if (clientX !== undefined && el.matches('.btn-accent, .btn-soft-accent, .btn-soft-blue, .btn-surface, .btn-danger-soft, .fab-expense, .btn-label, .filter-pill, .account-chip, .radio-pill, .qty-step-btn, .btn-icon, .swatch-btn')) {
+        const r = el.getBoundingClientRect();
+        if (r.width) el.style.setProperty('--shine-x', (((clientX - r.left) / r.width) * 100).toFixed(1) + '%');
+        el.classList.remove('spring-shine');
+        void el.offsetWidth;
+        el.classList.add('spring-shine');
+        clearTimeout(el._shineTimer);
+        el._shineTimer = setTimeout(() => el.classList.remove('spring-shine'), 560);
+      }
+    }
+    function pressUp(el) {
+      if (!el) return;
+      delete el.dataset.pressHeld;
+      const sp = pressSprings.get(el);
+      if (sp) sp.setTarget(1, 265, 0.58); /* rebote frágil al soltar */
+    }
+    document.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const el = pressTargetEl(e);
+      if (el) pressDown(el, e.clientX);
+    }, { passive: true });
+    ['pointerup', 'pointercancel'].forEach(type =>
+      document.addEventListener(type, e => pressUp(pressTargetEl(e)), { passive: true }));
+    document.addEventListener('pointerout', e => {
+      const el = pressTargetEl(e);
+      if (el && el.dataset.pressHeld && !el.contains(e.relatedTarget)) pressUp(el);
+    }, { passive: true });
+    document.addEventListener('keydown', e => {
+      if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
+      const el = pressTargetEl(e);
+      if (el) pressDown(el);
+    });
+    document.addEventListener('keyup', e => {
+      if (e.key === 'Enter' || e.key === ' ') pressUp(pressTargetEl(e));
+    });
+
+    /* --- Tarjeta flotante (modal): entra con resorte, no con easing --- */
+    const modalSprings = new WeakMap();
+    function animateModalPanelIn(panel) {
+      if (!panel || SpringKit.reduced()) return;
+      let sp = modalSprings.get(panel);
+      if (!sp) {
+        sp = SpringKit.create({
+          from: 0, to: 1, k: 215, zeta: 0.74, eps: 0.0012,
+          onUpdate: x => {
+            panel.style.opacity = String(Math.max(0, Math.min(1, x * 1.6)));
+            panel.style.transform =
+              `translateY(${((1 - x) * 10).toFixed(2)}px) scale(${(0.955 + 0.045 * x).toFixed(4)})`;
+          },
+          onRest: () => { panel.style.opacity = ''; panel.style.transform = ''; }
+        });
+        modalSprings.set(panel, sp);
+      }
+      sp.jump(0);
+      sp.setTarget(1, 215, 0.74);
+    }
+
+
+    // =========================================================
     // DATE & CLOCK HELPERS
     // =========================================================
     function getTodayISO() {
@@ -602,6 +767,7 @@
           void el.offsetWidth;
           el.classList.add('modal-enter');
           setTimeout(() => el.classList.remove('modal-enter'), 320);
+          animateModalPanelIn(panel);
         }
       }
     }
@@ -760,6 +926,7 @@
       return group.querySelector('.filter-pill.active, .account-chip.active, #btn-mode-dark.active, #btn-mode-light.active')
         || group.querySelector('input:checked + .radio-pill');
     }
+    const slideSprings = new WeakMap();
     function syncSlideGroup(group, instant) {
       if (!group) return;
       // Grupo oculto (modal cerrado, filtros colapsados, otra pestaña):
@@ -769,26 +936,44 @@
       const active = slideActiveEl(group);
       if (!thumb || !active || !active.offsetWidth) return;
       const prevW = thumb.offsetWidth;
-      const place = (scaleX) => {
-        thumb.style.width = active.offsetWidth + 'px';
-        thumb.style.height = active.offsetHeight + 'px';
-        thumb.style.borderRadius = getComputedStyle(active).borderRadius;
-        thumb.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px) scaleX(${scaleX})`;
-        thumb.style.opacity = '1';
-      };
+      thumb.style.transition = 'none'; /* manda el resorte, no CSS */
+      thumb.style.width = active.offsetWidth + 'px';
+      thumb.style.height = active.offsetHeight + 'px';
+      thumb.style.borderRadius = getComputedStyle(active).borderRadius;
+      thumb.style.opacity = '1';
+      let st = slideSprings.get(group);
+      if (!st) {
+        st = { x: active.offsetLeft, y: active.offsetTop, sx: 1 };
+        st.springX = SpringKit.create({ from: st.x, to: st.x, k: 250, zeta: 0.74, eps: 0.05,
+          onUpdate: (x, v) => {
+            st.x = x;
+            /* Aplasta leve según velocidad: líquido, no gelatina dura */
+            const sy = 1 - Math.min(0.055, Math.abs(v) * 0.00011);
+            thumb.style.transform =
+              `translate(${x.toFixed(1)}px, ${st.y}px) scale(${st.sx.toFixed(3)}, ${sy.toFixed(3)})`;
+          } });
+        st.springSx = SpringKit.create({ from: 1, to: 1, k: 210, zeta: 0.68, eps: 0.001,
+          onUpdate: sx => {
+            st.sx = sx;
+            const sy = 1 - Math.min(0.055, Math.abs(st.springX.v) * 0.00011);
+            thumb.style.transform =
+              `translate(${st.x.toFixed(1)}px, ${st.y}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+          } });
+        slideSprings.set(group, st);
+      }
       if (instant || prefersReducedMotion() || !group.classList.contains('slide-ready') || !prevW) {
-        thumb.style.transition = 'none';
-        place(1);
+        st.y = active.offsetTop;
+        st.springX.jump(active.offsetLeft);
+        st.springSx.jump(1);
         group.classList.add('slide-ready');
-        requestAnimationFrame(() => { thumb.style.transition = ''; });
       } else {
         /* Ancho nuevo al instante pero estirado desde el anterior con
-           scaleX: la selección se desliza/estira solo con transform. */
-        thumb.style.transition = 'none';
-        place(prevW / active.offsetWidth);
-        void thumb.offsetWidth;
-        thumb.style.transition = '';
-        thumb.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px) scaleX(1)`;
+           scaleX: dos resortes (posición y estiramiento) solo con
+           transform; el de posición rebota tantito al llegar. */
+        st.y = active.offsetTop;
+        st.springSx.jump(prevW / active.offsetWidth);
+        st.springSx.setTarget(1, 210, 0.68);
+        st.springX.setTarget(active.offsetLeft, 250, 0.74);
       }
     }
     let slideSyncQueued = false;
@@ -827,7 +1012,7 @@
     }
 
     // --- Animaciones: números que cuentan, barras, pulso y movimiento nuevo ---
-    /* Tiempos (ajuste Leo): números ~1050ms easeOutCubic para alcanzar a ver
+    /* Tiempos (ajuste Leo): números ~1050ms con respuesta de resorte para alcanzar a ver
        subir/bajar el dinero; barras ~900ms con scaleX; entrada de pestaña
        con cascada leve y números desde $0 en cada visita (versión corta si
        se regresó hace <1s). Al guardar, la animación espera a que cierre el
@@ -857,7 +1042,7 @@
       const start = performance.now();
       const step = (now) => {
         const t = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - t, 3); /* easeOutCubic */
+        const eased = SpringKit.ease(t); /* resorte amortiguado: asienta sin pasarse del monto */
         const current = from + (target - from) * eased;
         moneyAnim.shown[key] = current;
         el.textContent = formatMoney(current);
@@ -926,7 +1111,7 @@
       requestAnimationFrame(() => requestAnimationFrame(() => {
         fills.forEach((f, i) => {
           f.style.transition = '';
-          f.style.transitionDuration = fast ? '.45s' : '.9s';
+          f.style.transitionDuration = fast ? '.5s' : '.95s';
           f.style.transitionDelay = (i * (fast ? 25 : 60)) + 'ms';
           f.style.transform = 'scaleX(1)';
           f.classList.add('shine');
@@ -1102,12 +1287,12 @@
       pops.forEach(({ el, scale, origin }) => {
         if (!el || !rectInViewport(el.getBoundingClientRect())) return;
         el.style.transformOrigin = origin;
-        el.animate([
-          { transform: 'scale(1)' },
-          { transform: `scale(${scale})`, offset: 0.42 },
-          { transform: `scale(${1 - (scale - 1) * 0.35})`, offset: 0.72 },
-          { transform: 'scale(1)' }
-        ], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', composite: 'replace' });
+        /* Impulso + resorte: rebota y se asienta como burbuja frágil */
+        const sp = SpringKit.create({ from: scale, to: 1, k: 320, zeta: 0.42, eps: 0.001,
+          onUpdate: x => { el.style.transform = `scale(${x.toFixed(4)})`; },
+          onRest: () => { el.style.transform = ''; } });
+        sp.v = (scale - 1) * 6;
+        sp.setTarget(1, 320, 0.42);
       });
     }
     function revealPantryDest(dest, delay, targetStatus) {
@@ -1161,13 +1346,14 @@
       let arc = clampNum(dist * 0.16, 34, 96);
       const maxArcByTop = (startY + dy * 0.42 - 30) / 0.99;
       if (maxArcByTop < arc) arc = Math.max(0, maxArcByTop);
-      const tilt = dx >= 0 ? 1 : -1;
+      const tilt = dx >= 0 ? 1 : -1; /* inclinación leve: frágil, no acrobacia */
       const steps = [0, 0.18, 0.42, 0.68, 0.86, 1];
       const keyframes = steps.map(t => {
         const x = dx * t;
         const y = dy * t - arc * Math.sin(Math.PI * t);
-        const scale = 1 - 0.82 * Math.pow(t, 1.15);
-        const rotate = tilt * 7 * Math.sin(Math.PI * t);
+        const land = t > 0.86 ? Math.sin((t - 0.86) / 0.14 * Math.PI) : 0;
+        const scale = (1 - 0.82 * Math.pow(t, 1.15)) * (1 + land * 0.10);
+        const rotate = tilt * 4.5 * Math.sin(Math.PI * t);
         return {
           transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${scale.toFixed(3)}) rotate(${rotate.toFixed(1)}deg)`,
           opacity: t < 0.86 ? 1 : 0,
@@ -1175,7 +1361,7 @@
           offset: t
         };
       });
-      const duration = 620;
+      const duration = 640;
       const anim = ghost.animate(keyframes, {
         duration, delay: delay || 0, easing: 'linear', fill: 'both'
       });
@@ -3758,16 +3944,25 @@
     }
 
     let toastTimer = null;
+    let toastSpring = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
-      if (el.classList.contains('show') && !prefersReducedMotion() && el.animate) {
-        el.animate([
-          { transform: 'translateX(-50%) translateY(0) scale(0.97)' },
-          { transform: 'translateX(-50%) translateY(0) scale(1)' }
-        ], { duration: 200, easing: 'ease-out' });
-      }
+      const wasShown = el.classList.contains('show');
       el.classList.add('show');
+      if (!prefersReducedMotion()) {
+        if (!toastSpring) {
+          toastSpring = SpringKit.create({ from: 0, to: 1, k: 260, zeta: 0.66, eps: 0.0012,
+            onUpdate: x => {
+              el.style.transform =
+                `translateX(-50%) translateY(${((1 - x) * -12).toFixed(2)}px) scale(${(0.94 + 0.06 * x).toFixed(4)})`;
+            },
+            onRest: () => { el.style.transform = ''; el.classList.remove('spring-driven'); } });
+        }
+        el.classList.add('spring-driven');
+        toastSpring.jump(wasShown ? 0.82 : 0);
+        toastSpring.setTarget(1, 260, 0.66);
+      }
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
     }
@@ -3779,19 +3974,19 @@
   "use strict";
   var RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-/* ================= BURBUJA DE AGUA DESLIZABLE EN LA BARRA =================
-     Burbuja translúcida del color acento (--accent, el que Leo elija) con
-     brillo, refracción y cuello líquido suave, dentro del cristal liquid
-     glass de la barra. Se arrastra con el dedo entre las 4 pestañas: lo
-     sigue suave (72% por evento, con offset de agarre, como en Calendario)
-     sin salir disparada, al soltar hace snap a la pestaña más cercana
-     (con proyección de flick suave) y cambia a
-     ella; el tap normal sigue funcionando (click de siempre) y la burbuja
-     responde desde el pointerdown. touch-action:pan-y (CSS) deja el scroll
-     vertical al navegador: si el gesto se vuelve vertical llega
-     pointercancel y la burbuja regresa sin cambiar de pestaña.
-     Optimización móvil: el rAF duerme en reposo (asentada, sin gotitas) y
-     despierta al tocar, arrastrar o cambiar de pestaña. Sin librerías. */
+/* ================= BURBUJA LÍQUIDA DESLIZABLE EN LA BARRA =================
+     Lente de liquid glass tipo iPhone (pulido 23 dic 2026): burbuja
+     frágil y bonita, translúcida del color acento (--accent), sin
+     cuello, tentáculos ni gotitas (nada de Venom/alien). Se deforma
+     con resortes reales: se estira según la velocidad, se aplasta
+     leve al presionar/aterrar y el brillo especular se mueve con su
+     posición y velocidad. Se arrastra con el dedo entre las 4
+     pestañas (offset de agarre), al soltar hace snap con resorte a
+     la más cercana (proyección de flick suave) y cambia a ella; el
+     tap normal sigue funcionando y responde desde el pointerdown.
+     touch-action:pan-y deja el scroll vertical al navegador: si el
+     gesto se vuelve vertical llega pointercancel y regresa sin
+     cambiar de pestaña. El rAF duerme en reposo. Sin librerías. */
   var nav = document.querySelector(".bottom-nav");
   var canvas = document.getElementById("waterBubbleCanvas");
   if (nav && canvas && canvas.getContext) {
@@ -3800,7 +3995,7 @@
     var W = 0, H = 0, centers = [], blobY = 0, canvasRect = null, tabW = 84;
     var active = 0, targetX = 0;
     var head = { x: 0, vx: 0 }, tail = { x: 0, vx: 0 };
-    var pulse = 0, droplets = [], press = 0, pressTarget = 0;
+    var pulse = 0, pulseV = 0, press = 0, pressV = 0, pressTarget = 0, dragTargetX = 0;
     var settled = true, running = false, last = 0;
     var drag = null; /* {id, startX, startY, moved, lastX, lastT, vx} */
     var suppressClickUntil = 0;
@@ -3863,23 +4058,10 @@
       if (centers.length){ blobY = centers[0].y; tabW = centers[0].w; }
       active = activeIndex();
       if (snap && centers[active]){
-        head.x = tail.x = targetX = centers[active].x; head.vx = tail.vx = 0;
-        droplets.length = 0; settled = true; press = pressTarget = 0;
+        head.x = tail.x = targetX = dragTargetX = centers[active].x; head.vx = tail.vx = 0;
+        settled = true; press = pressTarget = pressV = pulse = pulseV = 0;
         clearPreview(); syncAria();
       }
-    }
-    function spawnDroplets(n, fromX, spread, power){
-      if (RM) return;
-      for (var i = 0; i < n; i++){
-        droplets.push({
-          x: fromX + (Math.random() - .5) * spread,
-          y: blobY + (Math.random() - .5) * 16,
-          vx: (Math.random() - .5) * power,
-          vy: -(24 + Math.random() * power * .7),
-          r: 1.6 + Math.random() * 3.2, age: 0
-        });
-      }
-      if (droplets.length > 26) droplets.splice(0, droplets.length - 26);
     }
     function setPreview(i){
       tabs.forEach(function(t, j){ t.classList.toggle("bubble-preview", j === i); });
@@ -3897,11 +4079,10 @@
         settled = true; draw(0); return;
       }
       if (!changed && settled){
-        if (splash){ spawnDroplets(5, head.x, 28, 70); pulse = Math.max(pulse, .55); wake(); }
+        if (splash){ pulseV += 3.2; wake(); } /* toquecito frágil, sin salpicar */
         return;
       }
       settled = false;
-      if (changed) spawnDroplets(5, tail.x, 22, 55);
       wake();
     }
     var obs = new MutationObserver(function(){
@@ -3911,7 +4092,7 @@
     tabs.forEach(function(t){
       obs.observe(t, { attributes: true, attributeFilter: ["class"] });
       t.addEventListener("click", function(){
-        /* tocar la pestaña ya activa: salpicadura chica (switchTab no cambia la clase) */
+        /* tocar la pestaña ya activa: pulso chico (switchTab no cambia la clase) */
         if (!drag && tabs.indexOf(t) === active && settled) goTo(active, true);
       });
     });
@@ -3941,7 +4122,8 @@
                /* Offset de agarre (como Calendario): si agarras cerca de la
                   burbuja, no salta al dedo; si tocas lejos, va hacia ahí. */
                offset: Math.abs(x - head.x) <= 48 ? head.x - x : 0 };
-      pressTarget = 1; press = Math.max(press, .65); /* respuesta inmediata */
+      pressTarget = 1; pressV += 7; /* respuesta inmediata: se aplasta tantito */
+      dragTargetX = head.x;
       settled = false;
       setPreview(nearestTabIndex(centersX(), head.x));
       draw(performance.now() / 1000);
@@ -3961,15 +4143,12 @@
       var x = clampToTabs(fingerX(e) + drag.offset);
       var now = performance.now();
       var dt = Math.max(1, now - drag.lastT) / 1000;
-      var prevX = head.x;
-      head.x += (x - head.x) * .72; /* pegada al dedo, sin lag ni disparo (Calendario) */
-      var instVx = Math.max(-1400, Math.min(1400, (head.x - prevX) / dt));
+      var instVx = Math.max(-1400, Math.min(1400, (x - dragTargetX) / dt));
       drag.vx = drag.vx * .55 + instVx * .45;
       drag.lastT = now;
-      head.vx = drag.vx;
+      dragTargetX = x; /* step() la persigue con resorte: estira al acelerar */
       setPreview(nearestTabIndex(centersX(), x));
-      draw(now / 1000);
-      wake(); /* la cola/cuello líquido alcanza a la burbuja */
+      wake();
     }
     function endDragListeners(){
       window.removeEventListener("pointermove", onMove);
@@ -3993,17 +4172,17 @@
       /* Arrastre: snap a la más cercana y cambio de pestaña. El click que
          sigue al pointerup se suprime para no disparar switchTab dos veces. */
       suppressClickUntil = performance.now() + 350;
-      var flick = Math.max(-900, Math.min(900, vx)) * .12; /* proyección suave, como Calendario */
+      var flick = Math.max(-900, Math.min(900, vx)) * .12; /* proyección suave */
       var idx = nearestTabIndex(centersX(), clampToTabs(head.x + flick));
-      head.vx = Math.max(-700, Math.min(700, vx));
+      /* La velocidad del resorte ya trae el impulso; se mezcla con la del dedo */
+      head.vx = Math.max(-760, Math.min(760, head.vx * .55 + vx * .45));
       if (idx !== active){
         active = idx; targetX = centers[idx].x; settled = false; syncAria();
-        spawnDroplets(5, tail.x, 22, 55);
         var name = tabs[idx].id.replace(/^nav-/, "");
         if (typeof window.switchTab === "function") window.switchTab(name);
       } else {
         targetX = centers[idx].x; settled = false;
-        pulse = Math.max(pulse, .4);
+        pulseV += 2.4;
       }
       wake();
     }
@@ -4026,44 +4205,36 @@
     }, true);
 
     function step(dt, t){
-      press += (pressTarget - press) * Math.min(1, dt * 14);
-      if (drag) head.vx *= Math.exp(-dt * 9); /* dedo quieto: se relaja el estiramiento */
-      if (Math.abs(pressTarget - press) < .01) press = pressTarget;
-      if (!drag){
-        /* Física de Calendario (k 222, zeta .715) escalada por el ancho de
-           pestaña: con 4 pestañas el recorrido es más largo y sin escalar
-           la burbuja salía disparada; así la velocidad pico se siente igual. */
+      var steps = Math.max(1, Math.ceil(dt / .008)), h = dt / steps, i;
+      for (i = 0; i < steps; i++){
+        /* Press: resorte rápido que se pasa tantito (frágil) */
+        pressV += (420 * (pressTarget - press) - 2 * Math.sqrt(420) * .72 * pressV) * h;
+        press += pressV * h;
+        /* Pulso de aterrizaje: oscilador suave que se apaga solo */
+        pulseV += (190 * (0 - pulse) - 2 * Math.sqrt(190) * .34 * pulseV) * h;
+        pulse += pulseV * h;
+        /* Cabeza: agarrada persigue al dedo con resorte firme; suelta,
+           snap con resorte (zeta .68 = rebote bonito sin dispararse).
+           k escala por ancho de pestaña para que la velocidad pico se
+           sienta igual con 4 pestañas. */
         var scaleK = Math.max(.55, Math.min(1, Math.pow(72 / Math.max(tabW, 1), 2)));
-        var k = 222 * scaleK, zeta = .715;
-        var c = 2 * Math.sqrt(k) * zeta;
-        head.vx += (k * (targetX - head.x) - c * head.vx) * dt;
-        head.x += head.vx * dt;
-        if (!settled && Math.abs(targetX - head.x) < .6 && Math.abs(head.vx) < 8 && Math.abs(head.x - tail.x) < 3){
-          settled = true; head.x = tail.x = targetX; head.vx = tail.vx = 0;
-          pulse = Math.max(pulse, .35);
-        }
+        var k = drag ? 540 : 235 * scaleK;
+        var zeta = drag ? .88 : .68;
+        var goal = drag ? dragTargetX : targetX;
+        head.vx += (k * (goal - head.x) - 2 * Math.sqrt(k) * zeta * head.vx) * h;
+        head.x += head.vx * h;
+        /* Eco: sigue con retraso suave; solo pinta el rastro y mueve
+           el brillo, ya no hay cuello ni tentáculos. */
+        var k2 = 150 * scaleK;
+        tail.vx += (k2 * (head.x - tail.x) - 2 * Math.sqrt(k2) * .86 * tail.vx) * h;
+        tail.x += tail.vx * h;
       }
-      var k2 = (drag ? 560 : 222 * Math.max(.55, Math.min(1, Math.pow(72 / Math.max(tabW, 1), 2)))) * .306;
-      var c2 = 2 * Math.sqrt(k2) * .82; /* misma razón cola/cabeza que Calendario */
-      tail.vx += (k2 * (head.x - tail.x) - c2 * tail.vx) * dt;
-      tail.x += tail.vx * dt;
-      pulse = Math.max(0, pulse - dt * 3.4);
-
-      for (var i = droplets.length - 1; i >= 0; i--){
-        var p = droplets[i];
-        p.age += dt;
-        var ax = head.x - p.x, ay = blobY - p.y;
-        var dist = Math.hypot(ax, ay) || 1;
-        var pull = p.age < .2 ? 50 : 560 + p.age * 800;
-        p.vx += (ax / dist) * pull * dt;
-        p.vy += (ay / dist) * pull * dt + 120 * dt;
-        var damp = Math.pow(.12, dt);
-        p.vx *= damp; p.vy *= damp;
-        p.x += p.vx * dt; p.y += p.vy * dt;
-        if (dist < 24 && p.age > .3){
-          droplets.splice(i, 1);
-          pulse = Math.min(1, pulse + .12);
-        } else if (p.age > 2.4) droplets.splice(i, 1);
+      if (Math.abs(pressTarget - press) < .01 && Math.abs(pressV) < .08){ press = pressTarget; pressV = 0; }
+      if (Math.abs(pulse) < .01 && Math.abs(pulseV) < .08){ pulse = 0; pulseV = 0; }
+      if (!drag && !settled && Math.abs(targetX - head.x) < .6 && Math.abs(head.vx) < 9 &&
+          Math.abs(head.x - tail.x) < 3){
+        settled = true; head.x = tail.x = targetX; head.vx = tail.vx = 0;
+        pulseV += 2.0; /* aterriza y respira tantito */
       }
     }
 
@@ -4080,120 +4251,104 @@
       if (!centers.length) return;
       var light = isLight();
       var speed = Math.abs(head.vx);
-      var stretch = Math.min(15, speed * .016);
-      var squash = Math.min(4, speed * .005) + pulse * 1.8;
+      var dir = head.vx >= 0 ? 1 : -1;
+      /* Deformación líquida: estira con la velocidad y conserva
+         volumen (si crece a lo ancho, baja a lo alto); press la
+         infla tantito y el pulso la aplasta/estira al aterrizar. */
       var baseRx = Math.max(33, Math.min(50, tabW * .45));
-      var headRx = baseRx + stretch + pulse * 3 + press * 3;
-      var headRy = 25.5 - squash + press * 2.6;
+      var stretch = Math.min(17, speed * .019);
+      var headRx = baseRx + stretch + press * 3.2 + pulse * 3.4;
+      var headRy = Math.max(19, 25.5 * (baseRx / headRx) + press * 1.6 - pulse * 2.2);
       var hy = blobY;
-      var dist = head.x - tail.x, adist = Math.abs(dist);
+      var lean = Math.max(-.05, Math.min(.05, head.vx * .000045)); /* inclinación leve */
+      var adist = Math.abs(head.x - tail.x);
 
-      /* Sombra suave teñida del acento (sin negro) */
+      /* Sombra suave teñida del acento (sin negro, nada alien) */
       var sh = ctx.createRadialGradient(head.x, blobY + 19, 2, head.x, blobY + 19, headRx + 13);
-      sh.addColorStop(0, rgba(light ? .30 : .38));
+      sh.addColorStop(0, rgba(light ? .26 : .34));
       sh.addColorStop(1, rgba(0));
       ctx.fillStyle = sh;
       ellipse(head.x, blobY + 19, headRx + 13, 12);
 
-      /* Cuello líquido + tentáculos suaves de agua hacia la cola */
-      if (adist > 7){
-        var thin = Math.max(.22, 1 - Math.max(0, adist - 60) / 240);
-        ctx.strokeStyle = rgba(light ? .26 : .22);
-        ctx.lineWidth = headRy * 1.5 * thin;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(tail.x, hy);
-        ctx.quadraticCurveTo((tail.x + head.x) / 2, hy + Math.min(6, adist * .03), head.x, hy);
-        ctx.stroke();
-        if (adist > 42 && !RM){
-          for (var s = -1; s <= 1; s += 2){
-            ctx.strokeStyle = rgba(.34);
-            ctx.lineWidth = 2.6;
-            ctx.beginPath();
-            var steps = 14;
-            for (var j = 0; j <= steps; j++){
-              var w = j / steps;
-              var tx = tail.x + dist * .66 * w;
-              var ty = hy + s * (9 + Math.sin(t * 7 + w * 6 + s) * 3.5) * (1 - w * .5);
-              if (j === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
-            }
-            ctx.stroke();
-          }
-        }
-        /* Cola: gota de agua que se va reabsorbiendo */
-        var tailScale = Math.max(.4, 1 - adist / 300);
-        ctx.fillStyle = rgba(light ? .34 : .28);
-        ellipse(tail.x, hy, 27 * tailScale + stretch * .3, 22 * tailScale, 0);
-        ctx.strokeStyle = "rgba(255,255,255,.45)";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.ellipse(tail.x, hy, 27 * tailScale + stretch * .3 - 1, 22 * tailScale - 1, 0, Math.PI * 1.1, Math.PI * 1.9);
-        ctx.stroke();
+      /* Rastro: eco translúcido que se desvanece con la distancia.
+         Es luz en movimiento, no un cuello que la jale. */
+      if (adist > 10){
+        var echoA = Math.min(.16, adist / 520);
+        ctx.fillStyle = rgba(light ? echoA * .8 : echoA);
+        ellipse(tail.x, hy, headRx * .82, headRy * .86, lean);
+        var midX = tail.x + (head.x - tail.x) * .55;
+        ctx.fillStyle = rgba(echoA * .55);
+        ellipse(midX, hy, headRx * .9, headRy * .92, lean);
       }
 
-      /* Cuerpo de la burbuja: agua del acento, translúcida sobre el cristal */
+      /* Cuerpo: lente de vidrio casi invisible, acento translúcido;
+         el desenfoque del fondo lo pone la barra (backdrop-filter). */
       var grad = ctx.createLinearGradient(0, hy - headRy, 0, hy + headRy);
-      grad.addColorStop(0, rgba(light ? .40 : .36));
-      grad.addColorStop(.42, rgba(light ? .20 : .17));
-      grad.addColorStop(.78, rgba(light ? .26 : .24));
-      grad.addColorStop(1, rgba(light ? .44 : .42));
+      grad.addColorStop(0, rgba(light ? .34 : .30));
+      grad.addColorStop(.42, rgba(light ? .15 : .12));
+      grad.addColorStop(.78, rgba(light ? .20 : .18));
+      grad.addColorStop(1, rgba(light ? .38 : .36));
       ctx.fillStyle = grad;
-      ellipse(head.x, hy, headRx, headRy, 0);
+      ellipse(head.x, hy, headRx, headRy, lean);
 
-      /* Refracción interna: luz que entra arriba y se junta abajo (cáustica) */
+      /* Refracción interna: cáustica suave abajo, se mueve con la
+         velocidad (la luz "llega tarde" como en el vidrio real). */
       ctx.save();
-      ctx.beginPath(); ctx.ellipse(head.x, hy, headRx, headRy, 0, 0, 6.2832); ctx.clip();
+      ctx.beginPath(); ctx.ellipse(head.x, hy, headRx, headRy, lean, 0, 6.2832); ctx.clip();
+      var lagX = Math.max(-10, Math.min(10, (tail.x - head.x) * .16));
       var refr = ctx.createRadialGradient(
-        head.x + headRx * .30, hy + headRy * .55, 2,
-        head.x + headRx * .30, hy + headRy * .55, headRx * .95);
-      refr.addColorStop(0, "rgba(255,255,255,.30)");
-      refr.addColorStop(.5, rgba(.16));
+        head.x + headRx * .28 + lagX, hy + headRy * .58, 2,
+        head.x + headRx * .28 + lagX, hy + headRy * .58, headRx * .95);
+      refr.addColorStop(0, "rgba(255,255,255,.26)");
+      refr.addColorStop(.5, rgba(.13));
       refr.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = refr;
-      ellipse(head.x + headRx * .22, hy + headRy * .42, headRx * .8, headRy * .72, .25);
+      ellipse(head.x + headRx * .2 + lagX, hy + headRy * .42, headRx * .8, headRy * .72, .25 + lean);
       var pool = ctx.createLinearGradient(0, hy + headRy * .25, 0, hy + headRy);
       pool.addColorStop(0, rgba(0));
-      pool.addColorStop(1, rgba(light ? .34 : .38));
+      pool.addColorStop(1, rgba(light ? .30 : .34));
       ctx.fillStyle = pool;
       ctx.fillRect(head.x - headRx, hy, headRx * 2, headRy);
+      /* Velo superior: el cristal refleja el cielo de la pantalla */
+      var sheen = ctx.createLinearGradient(head.x - headRx, hy - headRy, head.x + headRx, hy + headRy * .2);
+      sheen.addColorStop(0, "rgba(255,255,255," + (light ? .34 : .26) + ")");
+      sheen.addColorStop(.45, "rgba(255,255,255,.05)");
+      sheen.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = sheen;
+      ctx.fillRect(head.x - headRx, hy - headRy, headRx * 2, headRy * 1.25);
       ctx.restore();
 
-      /* Gotitas de agua */
-      ctx.fillStyle = rgba(.5);
-      for (var dI = 0; dI < droplets.length; dI++) circle(droplets[dI].x, droplets[dI].y, droplets[dI].r);
-      ctx.fillStyle = "rgba(255,255,255,.65)";
-      for (var g = 0; g < droplets.length; g++){
-        var dp = droplets[g];
-        if (dp.r > 3.2) circle(dp.x - dp.r * .35, dp.y - dp.r * .4, dp.r * .28);
-      }
-
-      /* Brillo principal + punto especular */
-      var hl = ctx.createRadialGradient(
-        head.x - headRx * .38, hy - headRy * .52, 1,
-        head.x - headRx * .38, hy - headRy * .52, headRx * .62);
-      hl.addColorStop(0, "rgba(255,255,255,.65)");
-      hl.addColorStop(.45, "rgba(255,255,255,.16)");
+      /* Brillo especular: viaja con la posición en la barra y se
+         corre contra la velocidad, como reflejo en una burbuja. */
+      var specX = head.x - headRx * .36 +
+        Math.max(-7, Math.min(7, -head.vx * .008)) +
+        (W ? (head.x / W - .5) * 7 : 0);
+      var specY = hy - headRy * .52 + Math.min(2.5, speed * .002);
+      var hl = ctx.createRadialGradient(specX, specY, 1, specX, specY, headRx * .62);
+      hl.addColorStop(0, "rgba(255,255,255," + (.58 + press * .22) + ")");
+      hl.addColorStop(.45, "rgba(255,255,255,.14)");
       hl.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = hl;
-      ellipse(head.x - headRx * .34, hy - headRy * .46, headRx * .52, headRy * .4, -.35);
+      ellipse(specX + headRx * .04, specY + headRy * .06, headRx * .52, headRy * .4, -.35 + lean);
       ctx.fillStyle = "rgba(255,255,255,.92)";
-      ellipse(head.x - headRx * .46, hy - headRy * .58, 4.6, 2.4, -.5);
+      ellipse(specX - headRx * .1, specY - headRy * .08,
+        4.6 + stretch * .12, 2.4, -.5 + lean);
 
-      /* Bordes de vidrio/agua: luz arriba, acento abajo */
-      ctx.strokeStyle = "rgba(255,255,255,.78)";
+      /* Bordes de vidrio: luz arriba, acento abajo, filo interno leve */
+      ctx.strokeStyle = "rgba(255,255,255," + (.72 + press * .2) + ")";
       ctx.lineWidth = 1.5; ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.ellipse(head.x, hy, headRx - 1, headRy - 1, 0, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.ellipse(head.x, hy, headRx - 1, headRy - 1, lean, Math.PI * 1.08, Math.PI * 1.92);
       ctx.stroke();
-      ctx.strokeStyle = rgba(light ? .75 : .85);
+      ctx.strokeStyle = rgba(light ? .68 : .78);
       ctx.lineWidth = 1.7;
       ctx.beginPath();
-      ctx.ellipse(head.x, hy, headRx - 1.2, headRy - 1.2, 0, Math.PI * .16, Math.PI * .84);
+      ctx.ellipse(head.x, hy, headRx - 1.2, headRy - 1.2, lean, Math.PI * .16, Math.PI * .84);
       ctx.stroke();
-      ctx.strokeStyle = "rgba(255,255,255,.35)";
+      ctx.strokeStyle = "rgba(255,255,255,.30)";
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.ellipse(head.x, hy, headRx - 3.4, headRy - 3.4, 0, Math.PI * .28, Math.PI * .72);
+      ctx.ellipse(head.x, hy, headRx - 3.4, headRy - 3.4, lean, Math.PI * .28, Math.PI * .72);
       ctx.stroke();
     }
 
@@ -4206,7 +4361,8 @@
       /* Dormir cuando ya no hay nada que animar: cero costo en reposo.
          Agarrada pero quieta también duerme; el siguiente move dibuja directo. */
       var tailStill = Math.abs(head.x - tail.x) < 2.5 && Math.abs(tail.vx) < 9;
-      if (RM || ((settled || drag) && tailStill && !droplets.length && pulse === 0 && press === pressTarget && Math.abs(head.vx) < 14)){
+      if (RM || ((settled || drag) && tailStill && pulse === 0 && pulseV === 0 &&
+          press === pressTarget && pressV === 0 && Math.abs(head.vx) < 14)){
         running = false; draw(0); return;
       }
       requestAnimationFrame(frame);
@@ -4217,7 +4373,7 @@
       requestAnimationFrame(frame);
     }
     document.addEventListener("visibilitychange", function(){
-      if (!document.hidden && (!settled || droplets.length)) wake();
+      if (!document.hidden && !settled) wake();
     });
     if (window.matchMedia){
       var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -4239,10 +4395,14 @@
   }
 
   /* ================= RUEDA DE FECHA 3D =================
-     Tres cilindros (día, mes, año): el valor elegido va en grande y derecho,
-     los vecinos se inclinan (rotateX), se achican, se desvanecen y se
-     desenfocan según su distancia al centro. Arrastre + inercia + snap,
-     tocar un valor lo centra. La rueda escribe la fecha en el input nativo
+     Tres cilindros (día, mes, año) compactos, tipo reloj de iPhone
+     (pulido 23 dic 2026): el elegido va en grande y derecho; los
+     vecinos giran sobre el cilindro (rotateX + translateZ con
+     perspectiva), se comprimen, achican, desvanecen y desenfocan
+     según su distancia. Arrastre + inercia y snap con resorte real
+     (se pasa tantito y se asienta), tick visual leve al cambiar de
+     valor (sin sonido; no había háptico que conservar), tocar un
+     valor lo centra. La rueda escribe la fecha en el input nativo
      existente (#exp-date / #inc-date / #with-date / #tr-date) en el mismo formato YYYY-MM-DD que
      ya guarda la app, así que el guardado no cambia. */
   var MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio",
@@ -4277,17 +4437,25 @@
       var d = i - off, ad = Math.abs(d), el = wheel.items[i];
       if (ad > 3.2){ if (el.style.display !== "none") el.style.display = "none"; continue; }
       if (el.style.display === "none") el.style.display = "";
-      var y = Math.sin(d * .5) * 46;              /* compresión de cilindro */
-      var rot = Math.max(-68, Math.min(68, -d * 28));
-      var scale = Math.max(.54, 1.15 - ad * .21); /* elegido en grande */
-      var opacity = Math.max(.05, 1 - ad * .36);
-      var blur = RM ? 0 : Math.min(2.4, ad * 1.2);
-      el.style.transform = "translate(-50%, calc(-50% + " + y.toFixed(1) + "px)) rotateX(" +
-        rot.toFixed(1) + "deg) scale(" + scale.toFixed(3) + ")";
-      el.style.opacity = opacity.toFixed(3);
-      el.style.filter = blur > .15 ? "blur(" + blur.toFixed(2) + "px)" : "";
-      el.style.fontWeight = ad < .5 ? "800" : "700";
-      el.style.zIndex = String(10 - Math.round(ad * 2));
+      /* Cilindro: ángulo por valor, compresión vertical por seno y
+         profundidad real (translateZ) para que la perspectiva muerda */
+      var ang = Math.max(-74, Math.min(74, d * 25));
+      var y = Math.sin(ang * Math.PI / 180) * 52;
+      var z = -Math.min(46, ad * ad * 7 + ad * 9);
+      var scale = Math.max(.54, 1.14 - ad * .20 - ad * ad * .025);
+      var opacity = ad < 1 ? 1 - ad * .36 : .64 * Math.pow(.56, ad - 1);
+      var blur = RM ? 0 : Math.min(2.2, Math.max(0, ad - .55) * 1.45);
+      var transform = "translate(-50%, -50%) translateY(" + y.toFixed(1) + "px) translateZ(" +
+        z.toFixed(1) + "px) rotateX(" + (-ang).toFixed(1) + "deg) scale(" + scale.toFixed(3) + ")";
+      if (el._dwT !== transform){ el._dwT = transform; el.style.transform = transform; }
+      var op = Math.max(.04, opacity).toFixed(3);
+      if (el._dwO !== op){ el._dwO = op; el.style.opacity = op; }
+      var filter = blur > .15 ? "blur(" + blur.toFixed(2) + "px)" : "";
+      if (el._dwF !== filter){ el._dwF = filter; el.style.filter = filter; }
+      var weight = ad < .5 ? "800" : "700";
+      if (el._dwW !== weight){ el._dwW = weight; el.style.fontWeight = weight; }
+      var zi = String(10 - Math.round(ad * 2));
+      if (el._dwZ !== zi){ el._dwZ = zi; el.style.zIndex = zi; }
     }
   }
 
@@ -4300,10 +4468,14 @@
     var year = yrW.values[selectedIndex(yrW)];
     var month = monW.values[selectedIndex(monW)]; /* 1-12 */
     var maxDay = daysInMonth(year, month);
-    /* Días que no existen en ese mes (31 en febrero) se marcan y se ajustan */
-    dayW.items.forEach(function(el, i){
-      el.classList.toggle("dw-invalid", dayW.values[i] > maxDay);
-    });
+    /* Días que no existen en ese mes (31 en febrero) se marcan y se ajustan;
+       solo cuando cambia el mes/año, no en cada frame del giro */
+    if (picker._maxDay !== maxDay){
+      picker._maxDay = maxDay;
+      dayW.items.forEach(function(el, i){
+        el.classList.toggle("dw-invalid", dayW.values[i] > maxDay);
+      });
+    }
     var day = dayW.values[selectedIndex(dayW)];
     if (day > maxDay){
       day = maxDay;
@@ -4311,6 +4483,8 @@
       renderWheel(dayW);
     }
     var iso = year + "-" + pad(month) + "-" + pad(day);
+    if (picker._iso === iso) return; /* giro sin cambio de valor: cero DOM */
+    picker._iso = iso;
     if (picker.input.value !== iso) picker.input.value = iso;
     var wd = WEEKDAYS[new Date(year, month - 1, day).getDay()];
     var tag = iso === todayISO() ? "<small>Hoy</small>" : "";
@@ -4320,36 +4494,62 @@
     yrW.el.setAttribute("aria-valuetext", String(year));
   }
 
+  /* Tick visual sutil al cruzar un valor (banda central que respira).
+     Con throttle: en un giro rápido no se reinicia la animación a
+     cada valor ni se fuerza reflow de más. */
+  function wheelTick(wheel){
+    if (RM) return;
+    var now = performance.now();
+    if (wheel._lastTick && now - wheel._lastTick < 75) return;
+    wheel._lastTick = now;
+    wheel.el.classList.remove("dw-tick");
+    void wheel.el.offsetWidth;
+    wheel.el.classList.add("dw-tick");
+  }
+  function noteWheelIndex(wheel){
+    var idx = selectedIndex(wheel);
+    if (wheel._tickIdx !== undefined && idx !== wheel._tickIdx) wheelTick(wheel);
+    wheel._tickIdx = idx;
+  }
+
   function animateWheel(picker, wheel, target, velocity){
     cancelAnimationFrame(wheel.raf);
     target = Math.max(0, Math.min(wheel.values.length - 1, target));
     if (RM){
-      wheel.offset = target; renderWheel(wheel); updatePicker(picker); return;
+      wheel.offset = target; wheel._tickIdx = target;
+      renderWheel(wheel); updatePicker(picker); return;
     }
-    var vel = velocity || 0;
+    var vel = velocity || 0; /* valores/segundo, hereda el impulso del dedo */
     var lastT = performance.now();
-    var phase = Math.abs(vel) > 1.4 ? "inertia" : "snap";
+    var phase = Math.abs(vel) > 2.2 ? "inertia" : "snap";
     function tick(now){
       var dt = Math.min(.04, (now - lastT) / 1000 || .016);
       lastT = now;
-      if (phase === "inertia"){
-        wheel.offset += vel * dt;
-        vel *= Math.exp(-2.3 * dt);
-        if (wheel.offset <= 0){ wheel.offset = 0; vel = 0; }
-        if (wheel.offset >= wheel.values.length - 1){ wheel.offset = wheel.values.length - 1; vel = 0; }
-        if (Math.abs(vel) < 1.4){
-          phase = "snap";
-          target = selectedIndex(wheel);
-        }
-      } else {
-        var diff = target - wheel.offset;
-        wheel.offset += diff * Math.min(1, dt * 14);
-        if (Math.abs(diff) < .002){
-          wheel.offset = target;
-          renderWheel(wheel); updatePicker(picker); return;
+      var steps = Math.max(1, Math.ceil(dt / .008)), h = dt / steps;
+      for (var i = 0; i < steps; i++){
+        if (phase === "inertia"){
+          wheel.offset += vel * h;
+          vel *= Math.exp(-2.05 * h); /* fricción del cilindro */
+          if (wheel.offset <= 0){ wheel.offset = 0; vel = Math.abs(vel) * .25; phase = "snap"; target = 0; }
+          if (wheel.offset >= wheel.values.length - 1){
+            wheel.offset = wheel.values.length - 1; vel = -Math.abs(vel) * .25;
+            phase = "snap"; target = wheel.values.length - 1;
+          }
+          if (Math.abs(vel) < 2.2){ phase = "snap"; target = selectedIndex(wheel); }
+        } else {
+          /* Snap con resorte: llega con la velocidad que traía, se
+             pasa un pelo y se asienta frágil en el valor. */
+          var k = 175, zeta = .72;
+          vel += (k * (target - wheel.offset) - 2 * Math.sqrt(k) * zeta * vel) * h;
+          wheel.offset += vel * h;
         }
       }
-      renderWheel(wheel); updatePicker(picker);
+      if (phase === "snap" && Math.abs(target - wheel.offset) < .0015 && Math.abs(vel) < .05){
+        wheel.offset = target;
+        renderWheel(wheel); updatePicker(picker); noteWheelIndex(wheel);
+        return;
+      }
+      renderWheel(wheel); updatePicker(picker); noteWheelIndex(wheel);
       wheel.raf = requestAnimationFrame(tick);
     }
     wheel.raf = requestAnimationFrame(tick);
@@ -4361,8 +4561,10 @@
       cancelAnimationFrame(wheel.raf);
       drag = {
         id: e.pointerId, startY: e.clientY, startOffset: wheel.offset,
-        lastY: e.clientY, lastT: performance.now(), vel: 0, moved: 0
+        vel: 0, moved: 0,
+        samples: [{ y: e.clientY, t: performance.now() }]
       };
+      wheel._tickIdx = selectedIndex(wheel);
       try { wheel.el.setPointerCapture(e.pointerId); } catch (err) {}
       if (wheel.el.focus) wheel.el.focus({ preventScroll: true });
       e.preventDefault();
@@ -4373,21 +4575,23 @@
       drag.moved = Math.max(drag.moved, Math.abs(dy));
       var off = drag.startOffset - dy / STEP;
       var max = wheel.values.length - 1;
-      if (off < 0) off *= .35;                        /* goma en los extremos */
-      if (off > max) off = max + (off - max) * .35;
-      var now = performance.now(), dt = (now - drag.lastT) / 1000;
-      if (dt > 0){
-        var instVel = -(e.clientY - drag.lastY) / STEP / dt;
-        drag.vel = drag.vel * .65 + instVel * .35;
-        drag.lastY = e.clientY; drag.lastT = now;
-      }
+      if (off < 0) off = Math.max(-.6, off * .28);    /* goma suave en extremos */
+      if (off > max) off = max + Math.min(.6, (off - max) * .28);
+      /* Velocidad de los últimos ~90ms: el flick sale parejo aunque
+         el dedo acelere/frene al final del gesto */
+      var now = performance.now();
+      drag.samples.push({ y: e.clientY, t: now });
+      while (drag.samples.length > 2 && now - drag.samples[0].t > 90) drag.samples.shift();
+      var first = drag.samples[0], span = (now - first.t) / 1000;
+      if (span > .01) drag.vel = -(e.clientY - first.y) / STEP / span;
       wheel.offset = off;
-      renderWheel(wheel); updatePicker(picker);
+      renderWheel(wheel); updatePicker(picker); noteWheelIndex(wheel);
     });
     function endDrag(e){
       if (!drag || e.pointerId !== drag.id) return;
       var wasTap = drag.moved < 7;
       var vel = drag.vel;
+      var samples = drag.samples;
       drag = null;
       if (wasTap){
         /* Tocar un valor lo centra: el más cercano a la altura del toque */
@@ -4396,7 +4600,10 @@
         var idx = Math.round(wheel.offset + rel);
         animateWheel(picker, wheel, idx, 0);
       } else {
-        animateWheel(picker, wheel, selectedIndex(wheel), Math.max(-14, Math.min(14, vel)));
+        /* Si el dedo se quedó quieto antes de soltar, no hay flick */
+        var lastSample = samples[samples.length - 1];
+        if (lastSample && performance.now() - lastSample.t > 90) vel = 0;
+        animateWheel(picker, wheel, selectedIndex(wheel), Math.max(-15, Math.min(15, vel)));
       }
     }
     wheel.el.addEventListener("pointerup", endDrag);
@@ -4467,6 +4674,9 @@
     picker.wheels.day.offset = day - 1;
     picker.wheels.month.offset = month - 1;
     yrW.offset = yrW.values.indexOf(year);
+    picker.wheels.day._tickIdx = day - 1;
+    picker.wheels.month._tickIdx = month - 1;
+    yrW._tickIdx = yrW.offset;
     ["day", "month", "year"].forEach(function(u){ renderWheel(picker.wheels[u]); });
     updatePicker(picker);
   }
