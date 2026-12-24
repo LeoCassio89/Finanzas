@@ -594,6 +594,13 @@
           <select id="exp-category-id" onchange="handleManualCategorySelect()" class="input-field"></select>
         </div>
 
+        <div id="exp-person-row" class="hidden">
+          <label for="exp-person" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">¿A quién le pasaste el dinero?</label>
+          <input type="text" id="exp-person" autocomplete="off" maxlength="60"
+            placeholder="Ej. Ani, mamá, Juan..."
+            class="input-field" />
+        </div>
+
         <div id="exp-apartado-row" class="hidden">
           <label for="exp-apartado-id" class="text-xs font-bold c-secondary" style="display: block; margin-bottom: 4px;">Vincular a Apartado (Opcional)</label>
           <select id="exp-apartado-id" class="input-field"></select>

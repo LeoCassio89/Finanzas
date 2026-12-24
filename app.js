@@ -49,6 +49,7 @@
       { id: 'cat-ropa', name: 'Ropa y Personal', color: '#06b6d4', keywords: ['ropa', 'playera', 'pantalon', 'tenis', 'zapatos', 'corte', 'barberia', 'peluqueria', 'uñas', 'maquillaje', 'perfume', 'crema'] },
       { id: 'cat-educacion', name: 'Educación y Trabajo', color: '#6366f1', keywords: ['escuela', 'colegiatura', 'libro', 'libros', 'cuaderno', 'papeleria', 'copias', 'curso', 'trabajo', 'oficina'] },
       { id: 'cat-suscripciones', name: 'Suscripciones y Apps', color: '#14b8a6', keywords: ['netflix', 'spotify', 'youtube', 'disney', 'hbo', 'max', 'prime', 'amazon', 'icloud', 'google', 'suscripcion', 'app'] },
+      { id: 'cat-transferencias', name: 'Transferencias', color: '#0ea5e9', keywords: ['transferencia', 'transferencias', 'le pase', 'le pasé', 'pase dinero', 'le di dinero', 'le mande', 'le mandé'] },
       { id: 'cat-general', name: 'Gastos Generales', color: '#71717a', keywords: ['general', 'varios', 'otro', 'comision'] }
     ];
 
@@ -368,6 +369,14 @@
         color: /^#[0-9a-fA-F]{3,8}$/.test(String(c.color || '')) ? c.color : '#94a3b8'
       }));
       const catMap = remap(categories, 'cat');
+      // Categoría Transferencias (24 dic 2026): los datos ya guardados y los
+      // respaldos viejos no la traen; se agrega sin tocar las demás.
+      if (categories.length && !categories.some(c => c.id === 'cat-transferencias')) {
+        const transferCat = DEFAULT_CATEGORIES.find(c => c.id === 'cat-transferencias');
+        const generalIdx = categories.findIndex(c => c.id === 'cat-general');
+        if (generalIdx >= 0) categories.splice(generalIdx, 0, { ...transferCat });
+        else categories.push({ ...transferCat });
+      }
       const apartados = objs(candidate.apartados).map(a => ({ ...a, name: String(a.name || 'Apartado'), budget: Number(a.budget) || 0 }));
       const apMap = remap(apartados, 'ap');
       const transactions = objs(candidate.transactions).map(tx => ({
@@ -379,7 +388,8 @@
         fromBankId: bankMap[tx.fromBankId] || tx.fromBankId,
         toBankId: bankMap[tx.toBankId] || tx.toBankId,
         categoryId: catMap[tx.categoryId] || tx.categoryId,
-        apartadoId: apMap[tx.apartadoId] || tx.apartadoId
+        apartadoId: apMap[tx.apartadoId] || tx.apartadoId,
+        person: typeof tx.person === 'string' ? tx.person.trim().slice(0, 60) : ''
       }));
       remap(transactions, 'tx');
       const pantry = objs(candidate.pantry).map(it => ({
@@ -2140,11 +2150,27 @@
       } else {
         badge.classList.add('hidden');
       }
+      toggleExpensePersonRow();
     }
 
     function handleManualCategorySelect() {
       manualCategoryOverridden = true;
       document.getElementById('ai-detected-badge').classList.add('hidden');
+      toggleExpensePersonRow();
+    }
+
+    // Transferencias a otra persona: gasto con categoría propia y campo de
+    // persona. El concepto se vuelve opcional (se arma "Transferencia a X").
+    function toggleExpensePersonRow() {
+      const isTransfer = document.getElementById('exp-category-id')?.value === 'cat-transferencias';
+      document.getElementById('exp-person-row')?.classList.toggle('hidden', !isTransfer);
+      const nameInput = document.getElementById('exp-name');
+      if (nameInput) {
+        nameInput.required = !isTransfer;
+        nameInput.placeholder = isTransfer
+          ? 'Concepto opcional, ej. para la renta, préstamo...'
+          : 'Ej. Tacos, Súper, Gasolina, Regalo, Netflix...';
+      }
     }
 
     // =========================================================
@@ -2293,12 +2319,14 @@
         document.querySelector(`input[name="exp-method"][value="${tx.method || 'card'}"]`).checked = true;
         if (tx.bankId) bankSelect.value = tx.bankId;
         if (tx.categoryId) catSelect.value = tx.categoryId;
+        document.getElementById('exp-person').value = tx.person || '';
         if (tx.apartadoId && state.apartados.length > 0) apSelect.value = tx.apartadoId;
         manualCategoryOverridden = true;
       } else {
         document.getElementById('modal-expense-title').textContent = 'Registrar Gasto';
         document.getElementById('exp-edit-id').value = '';
         document.getElementById('exp-name').value = '';
+        document.getElementById('exp-person').value = '';
         document.getElementById('exp-amount').value = '';
         document.getElementById('exp-date').value = getTodayISO();
         const lastAcc = state.preferences.lastExpenseAccount || '';
@@ -2312,6 +2340,7 @@
       }
 
       toggleExpenseBankRow();
+      toggleExpensePersonRow();
       renderExpenseAccountChips();
       if (window.syncDateWheel) syncDateWheel('exp-date');
       openModal('modal-expense');
@@ -2325,14 +2354,21 @@
     function handleExpenseSubmit(e) {
       e.preventDefault();
       const editId = document.getElementById('exp-edit-id').value;
-      const name = document.getElementById('exp-name').value.trim();
+      const categoryId = document.getElementById('exp-category-id').value;
+      const isTransfer = categoryId === 'cat-transferencias';
+      const person = isTransfer ? document.getElementById('exp-person').value.trim().slice(0, 60) : '';
+      const name = document.getElementById('exp-name').value.trim() || (isTransfer && person ? `Transferencia a ${person}` : '');
       const amount = parseFloat(document.getElementById('exp-amount').value);
       const date = document.getElementById('exp-date').value || getTodayISO();
       const method = document.querySelector('input[name="exp-method"]:checked').value;
       const bankId = method === 'card' ? (document.getElementById('exp-bank-id').value || state.banks[0]?.id) : null;
-      const categoryId = document.getElementById('exp-category-id').value;
       const apartadoId = false ? (document.getElementById('exp-apartado-id').value || null) : null;
 
+      if (isTransfer && !person) {
+        showToast('¿A quién le pasaste el dinero?');
+        document.getElementById('exp-person').focus();
+        return;
+      }
       if (!name || isNaN(amount) || amount <= 0) return;
 
       if (manualCategoryOverridden && categoryId) {
@@ -2353,6 +2389,7 @@
           existing.bankId = bankId;
           existing.categoryId = categoryId;
           existing.apartadoId = apartadoId;
+          existing.person = person;
         }
         showToast('Gasto actualizado');
       } else {
@@ -2367,9 +2404,10 @@
           bankId,
           categoryId,
           apartadoId,
+          person,
           timestamp: Date.now()
         });
-        showToast(`Gasto de ${formatMoney(amount)} registrado`);
+        showToast(isTransfer ? `Transferencia a ${person} de ${formatMoney(amount)} registrada` : `Gasto de ${formatMoney(amount)} registrado`);
       }
 
       state.preferences.lastExpenseAccount = method === 'cash' ? 'cash' : (bankId || '');
@@ -2774,6 +2812,7 @@
       if (expCatSel) {
         populateCategorySelect(expCatSel, newCat.id);
         manualCategoryOverridden = true;
+        toggleExpensePersonRow();
       }
 
       populateFilterDropdowns();
@@ -2897,7 +2936,7 @@
           const bankNames = [tx.bankId, tx.fromBankId, tx.toBankId]
             .map(id => state.banks.find(b => b.id === id)?.name || '')
             .join(' ');
-          const haystack = normalizeText(`${tx.name} ${cat?.name || ''} ${bankNames} ${formatShortDate(txDate)}`);
+          const haystack = normalizeText(`${tx.name} ${tx.person || ''} ${cat?.name || ''} ${bankNames} ${formatShortDate(txDate)}`);
           if (!haystack.includes(search)) return false;
         }
 
@@ -2951,13 +2990,20 @@
         let amountStr = '';
         let amountColor = 'var(--text-primary)';
         let canEdit = false;
+        let displayName = tx.name;
 
         if (tx.type === 'expense') {
           const cat = state.categories.find(c => c.id === tx.categoryId);
           const bank = state.banks.find(b => b.id === tx.bankId);
           badgeColor = cat?.color || 'var(--accent)';
           const accLabel = tx.method === 'cash' ? 'Efectivo' : (bank?.name || 'Tarjeta');
-          subtitle = `${cat?.name || 'General'} · ${accLabel}`;
+          if (tx.categoryId === 'cat-transferencias' && tx.person) {
+            displayName = `Transferencia a ${tx.person}`;
+            const concept = tx.name && tx.name !== displayName ? ` · ${tx.name}` : '';
+            subtitle = `${cat?.name || 'Transferencias'} · ${accLabel}${concept}`;
+          } else {
+            subtitle = `${cat?.name || 'General'} · ${accLabel}`;
+          }
           amountStr = `-${formatMoney(tx.amount)}`;
           amountColor = 'var(--danger)';
           canEdit = true;
@@ -3008,7 +3054,7 @@
           <div class="row gap-2 min-w-0">
             <span style="width: 10px; height: 10px; border-radius: 999px; background-color: ${escapeHtml(badgeColor)}; flex-shrink: 0;"></span>
             <div class="min-w-0">
-              <div class="text-sm font-bold c-primary truncate">${escapeHtml(tx.name)}</div>
+              <div class="text-sm font-bold c-primary truncate">${escapeHtml(displayName)}</div>
               <div class="text-xs c-secondary truncate" style="margin-top: 2px;">${escapeHtml(subtitle)}</div>
             </div>
           </div>
